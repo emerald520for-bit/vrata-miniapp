@@ -2184,7 +2184,7 @@ svg.ab-boss{width:150px;height:150px;mix-blend-mode:normal}
 .ab-fight{margin-top:8px;font-size:19px;padding:16px}
 .ab-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:10px;text-align:center}
 .ab-note b{color:var(--text)}
-.ab-tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--void);border-top:2px solid var(--line);padding:0 0 var(--sa-bottom)}
+.ab-tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:var(--void);border-top:2px solid var(--line);padding:0 0 var(--sa-bottom)}
 .ab-tabs button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 10px;font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .ab-tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ab-tabs button.on{color:var(--mana);box-shadow:inset 0 2px 0 var(--mana)}
@@ -2385,6 +2385,50 @@ svg.abf-win-img{height:70%}
 .ab-pk-r small{font-size:9px;color:var(--muted);letter-spacing:.1em}
 .ab-pk-r .ab-gemc{display:inline-flex;align-items:center;gap:4px}
 
+/* ---- рейтинг Бездны ---- */
+.ab-rk-hd{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:2px solid var(--line);padding:10px 12px}
+.ab-rk-hd .k{font-family:Oswald,sans-serif;font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.ab-rk-hd .v{font-family:Oswald,sans-serif;font-size:17px;margin-top:3px}
+.ab-rk-prize{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted);line-height:1.25;text-align:left}
+.ab-chest{width:22px;height:22px;flex:none}
+.ab-rk-prize .ab-chest{width:30px;height:30px}
+.ab-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:8px 0}
+.ab-seg button{background:var(--panel);border:2px solid var(--line);color:var(--muted);padding:9px 0;font-family:Oswald,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.ab-seg button.on{background:var(--text);border-color:var(--text);color:#0B0A10}
+.ab-lgs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ab-lgs button{position:relative;background:var(--panel);border:2px solid var(--line);border-top:3px solid var(--lc);color:var(--muted);padding:7px 2px 6px;font-family:inherit;cursor:pointer;min-width:0}
+.ab-lgs button b{display:block;font-family:Oswald,sans-serif;font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-lgs button small{font-size:9.5px}
+.ab-lgs button.on{border-color:var(--lc);background:#1c1832}
+.ab-lgs button i{position:absolute;right:-2px;top:-9px;font-style:normal;font-family:Oswald,sans-serif;font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--mana);color:#0B0A10;padding:1px 5px}
+.ab-rk-me{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;padding:8px 12px;border-left:4px solid var(--mana);background:rgba(142,107,255,.12);font-size:12.5px}
+.ab-rk-me b{font-family:Oswald,sans-serif;font-size:15px;font-weight:500}
+.ab-rk-me span{display:inline-flex;align-items:center;gap:5px}
+.ab-rk-list{display:flex;flex-direction:column;gap:4px}
+.ab-rk-row{display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 10px 5px 6px;background:var(--panel);border-left:4px solid var(--line)}
+.ab-rk-row.prize{border-left-color:var(--gold)}
+.ab-rk-row.me{background:#1c1832;border-left-color:var(--mana);box-shadow:inset 0 0 0 1px var(--mana)}
+.ab-rk-p{width:26px;text-align:center;font-family:Oswald,sans-serif;font-size:16px;color:var(--muted);flex:none}
+.ab-rk-p.top{color:#0B0A10;background:var(--gold);height:24px;line-height:24px;font-size:14px}
+.ab-rk-p.top.p2{background:#c9d0da}.ab-rk-p.top.p3{background:#c98a5a}
+.ab-rk-a{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+.ab-rk-l{width:34px;height:34px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-size:16px;color:var(--mana)}
+.ab-rk-n{flex:1;min-width:0}
+.ab-rk-n b{display:block;font-family:Oswald,sans-serif;font-weight:500;font-size:14.5px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-rk-n small{font-size:10.5px;color:var(--muted)}
+.ab-rk-v{display:inline-flex;align-items:center;gap:4px;font-family:Oswald,sans-serif;font-size:15px;color:var(--gem);flex:none}
+.ab-rk-v.reps{color:var(--text);flex-direction:column;align-items:flex-end;gap:0;line-height:1.1}
+.ab-rk-v.reps small{font-family:'Golos Text',sans-serif;font-size:9.5px;color:var(--muted)}
+.ab-tabs button{font-size:10.5px}
+.ab-rk-n small .ab-gem-i{width:9px;height:9px;display:inline-block;vertical-align:-1px}
+
+
+/* Любое окно поверх экрана прокручивается, если не влезает. Выравнивание по
+   верху + margin:auto у содержимого: влезает — стоит по центру, не влезает —
+   начинается сверху и листается (при align-items:center верх обрезался бы). */
+.mdl{align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:calc(16px + var(--sa-top))!important;padding-bottom:calc(16px + var(--sa-bottom))!important}
+.mdl > *{margin:auto}
 </style>
 </head>
 <body>
@@ -2918,7 +2962,7 @@ function abyssBackAction(){
   if(S.abyssPage){ S.abyssPage = null; render(); return; }
   go(S.abyssBack && S.abyssBack !== 'abyss' && S.abyssBack !== 'abyssFight' ? S.abyssBack : 'map');
 }
-function abyssTab(t){ S.abyssTab = t; S.abyssPage = null; render(); }
+function abyssTab(t){ S.abyssTab = t; S.abyssPage = null; render(); if(t === 'rating') abyssRatingLoad(); }
 function abyssPage(p){ S.abyssPage = p; render(); }
 
 function abBoss(){ return AB.cfg.bosses[AB.st.boss]; }
@@ -3056,6 +3100,7 @@ function abTabsHTML(){
     ${b('boss','Босс','<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>')}
     ${b('weapon','Оружие','<svg viewBox="0 0 24 24"><path d="M5 19L19 5M14 5h5v5M5 19l2-6 4 4z"/></svg>')}
     ${b('progress','Прогресс','<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6h4v6M11 20V9h4v11M15 20v-8h4"/></svg>')}
+    ${b('rating','Рейтинг','<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg>')}
   </div>`;
 }
 function abAccessHTML(){
@@ -3094,6 +3139,7 @@ function rAbyss(){
   if(S.abyssPage === 'battery') return rAbyssBattery();
   if(S.abyssTab === 'weapon') return rAbyssWeapon();
   if(S.abyssTab === 'progress') return rAbyssProgress();
+  if(S.abyssTab === 'rating') return rAbyssRating();
   rAbyssBoss();
 }
 
@@ -3138,7 +3184,7 @@ function rAbyssBoss(){
       <button class="btn" id="abCollectBtn" onclick="abyssCollectNow()" ${(p.gems > 0 || p.dmg > 0) ? '' : 'disabled'}>Забрать</button>
     </div>` : ''}
     <button class="btn ab-fight" onclick="abyssStartFight()">В бой</button>
-    <div class="ab-note">Одно отжимание — удар мечом на <b>${abFmt(cfg.swords[st.sword].dmg)}</b> урона. Время не ограничено: вышел из боя — урон по боссу сохранился.</div>
+    <div class="ab-note">Одно отжимание — удар мечом на <b>${abFmt(cfg.swords[st.sword].dmg)}</b> урона. Время не ограничено: вышел из боя — урон по боссу сохранился. Отжимания идут в общий рейтинг, серию и цель гильдии.</div>
     ${abTabsHTML()}
   </div>`);
 }
@@ -3268,6 +3314,92 @@ function rAbyssBattery(){
   });
 }
 
+/* ============ РЕЙТИНГ БЕЗДНЫ (недельный) ============
+   Три списка: игроки своей лиги по гемам, свой клан, кланы между собой.
+   Всё приходит с сервера готовым (AB.rk) — места, лиги, призы, остаток недели.
+   Лиги нужны потому, что гемы растут в 10 раз с каждым боссом: в общем списке
+   новичок никогда не догнал бы ветерана. */
+const AB_LEAGUE_ICON = ['#5FD39A','#F08A4B','#A98BFF','#5FD0F2'];
+function abyssRatingLoad(force){
+  if(!TG || !TG.initData) return;
+  if(AB.rkLoading) return;
+  if(!force && AB.rk && Date.now() - (AB.rkAt || 0) < 20000 && AB.rk.league === (S.abRkLeague || AB.rk.league)) return;
+  AB.rkLoading = true;
+  const lg = S.abRkLeague ? '&league=' + S.abRkLeague : '';
+  fetch(ABYSS_API_URL + '?rating=1' + lg, { headers:{ 'X-Init-Data':TG.initData } })
+    .then(r=>{ if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(d=>{ AB.rkLoading = false; AB.rk = d.rating; AB.rkAt = Date.now(); AB.rkError = false;
+      if(S.screen === 'abyss' && S.abyssTab === 'rating') render({ keepScroll:true }); })
+    .catch(()=>{ AB.rkLoading = false; AB.rkError = true;
+      if(S.screen === 'abyss' && S.abyssTab === 'rating') render({ keepScroll:true }); });
+}
+function abRkView(v){ S.abRkView = v; render(); }
+function abRkLeague(n){ S.abRkLeague = n; AB.rkAt = 0; render({ keepScroll:true }); abyssRatingLoad(true); }
+function abLeftText(ms){
+  const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
+  return d >= 1 ? `${d} д ${h % 24} ч` : (h >= 1 ? `${h} ч` : 'меньше часа');
+}
+function abChestSVG(c){ return `<svg class="ab-chest" viewBox="0 0 24 24"><path d="M3 10a5 5 0 015-5h8a5 5 0 015 5v9H3z" fill="none" stroke="${c||'#E9B861'}" stroke-width="1.6"/><path d="M3 12h18M12 10v4" stroke="${c||'#E9B861'}" stroke-width="1.6"/></svg>`; }
+function abRkAva(row){
+  if(row.avatar || row.frame || row.aura) return avatarBadge({ size:34, avatar:row.avatar, frame:row.frame, aura:row.aura, name:row.name });
+  return `<span class="ab-rk-l">${escapeHtml(((row.name || '?').trim().charAt(0) || '?').toUpperCase())}</span>`;
+}
+function abRkPlace(p){ return p <= 3 ? `<span class="ab-rk-p top p${p}">${p}</span>` : `<span class="ab-rk-p">${p}</span>`; }
+
+function rAbyssRating(){
+  const rk = AB.rk;
+  const view = S.abRkView || 'players';
+  const seg = (k, lbl)=>`<button class="${view===k?'on':''}" onclick="abRkView('${k}')">${lbl}</button>`;
+  if(!rk){
+    h(`<div class="screen ab">${abTopHTML('Рейтинг')}
+      <div class="hb-empty" style="margin-top:30px">${AB.rkError ? 'Не удалось загрузить рейтинг. Проверь интернет.' : 'Загружаю рейтинг недели…'}
+        ${AB.rkError ? `<button class="btn ghost" style="margin-top:14px;width:auto;padding:10px 20px" onclick="AB.rkError=false;abyssRatingLoad(true);render()">Повторить</button>` : ''}</div>
+      ${abTabsHTML()}</div>`);
+    if(!AB.rkLoading && !AB.rkError) abyssRatingLoad(true);
+    return;
+  }
+  const head = `<div class="ab-rk-hd">
+      <div><div class="k">Неделя Бездны</div><div class="v">до конца ${abLeftText(rk.endsInMs)}</div></div>
+      <div class="ab-rk-prize">${abChestSVG()}<span>сундуки<br>за топ-3 и клану</span></div>
+    </div>
+    <div class="ab-seg">${seg('players','Игроки')}${seg('guild','Мой клан')}${seg('guilds','Кланы')}</div>`;
+  let body = '';
+  if(view === 'players'){
+    const lg = rk.league;
+    body = `<div class="ab-lgs">${rk.leagues.map(l=>`<button class="${l.id===lg?'on':''}" onclick="abRkLeague(${l.id})" style="--lc:${AB_LEAGUE_ICON[l.id-1]}">
+        <b>${escapeHtml(l.name)}</b><small>боссы ${l.bosses}</small>${l.id===rk.myLeague ? '<i>твоя</i>' : ''}</button>`).join('')}</div>
+      <div class="ab-rk-me">
+        ${rk.me && lg === rk.myLeague
+          ? `<span>Твоё место: <b>${rk.me.place || '—'}</b></span><span>${AB_GEM_SVG}<b>${abFmt(rk.me.gems)}</b> за неделю</span>`
+          : `<span>Ты в лиге «${escapeHtml(rk.leagues[rk.myLeague-1].name)}»</span><span class="sub">здесь — чужая лига</span>`}
+      </div>
+      ${rk.players.length ? `<div class="ab-rk-list">${rk.players.map(r=>`<div class="ab-rk-row ${r.me?'me':''} ${r.place<=3?'prize':''}">
+        ${abRkPlace(r.place)}<span class="ab-rk-a">${abRkAva(r)}</span>
+        <span class="ab-rk-n"><b>${escapeHtml(r.name)}</b><small>${r.tag ? '[' + escapeHtml(r.tag) + '] · ' : ''}босс ${r.boss}</small></span>
+        ${r.place<=3 ? abChestSVG() : ''}<span class="ab-rk-v">${AB_GEM_SVG}${abFmt(r.gems)}</span></div>`).join('')}</div>`
+        : `<div class="hb-empty">В этой лиге на этой неделе ещё никто не добыл гемы. Стань первым.</div>`}
+      <div class="ab-note">Считаются гемы, выбитые из боссов своими отжиманиями за неделю. Шахта и «Мрак» в рейтинг не идут. Топ-3 каждой лиги получают сундук в понедельник.</div>`;
+  } else if(view === 'guild'){
+    const g = rk.guild;
+    body = !g ? `<div class="hb-empty" style="margin-top:14px">Ты пока не в клане.<br>В личном рейтинге ты участвуешь и так, а клановый сундук получают только участники клана.
+        <button class="btn" style="display:block;margin:14px auto 0;width:auto;padding:11px 22px" onclick="openGuild()">Найти клан</button></div>`
+      : `<div class="ab-rk-me"><span><b>${escapeHtml(g.name)}</b> ${g.tag ? '[' + escapeHtml(g.tag) + ']' : ''}</span><span>место среди кланов: <b>${g.place || '—'}</b></span></div>
+        <div class="ab-rk-list">${g.rows.slice().sort((a, b)=>b.reps - a.reps || b.gems - a.gems).map((r, i)=>`<div class="ab-rk-row ${r.me?'me':''}">
+          <span class="ab-rk-p">${i + 1}</span><span class="ab-rk-a">${abRkAva(r)}</span>
+          <span class="ab-rk-n"><b>${escapeHtml(r.name)}</b><small>${AB_GEM_SVG} ${abFmt(r.gems)} гемов за неделю</small></span>
+          <span class="ab-rk-v reps">${Math.min(r.reps, rk.cap)}<small>${r.reps >= rk.cap ? 'потолок' : 'отжим.'}</small></span></div>`).join('')}</div>
+        <div class="ab-note">В зачёт клана идут отжимания в Бездне, не больше ${rk.cap} с человека за неделю. Клан сейчас набрал <b>${abFmt(g.reps)}</b>.</div>`;
+  } else {
+    body = (rk.guilds.length ? `<div class="ab-rk-list">${rk.guilds.map(r=>`<div class="ab-rk-row ${r.mine?'me':''} ${r.place===1?'prize':''}">
+        ${abRkPlace(r.place)}
+        <span class="ab-rk-n"><b>${escapeHtml(r.name)}</b><small>${r.tag ? '[' + escapeHtml(r.tag) + '] · ' : ''}в бою ${r.active} из ${r.members}</small></span>
+        ${r.place===1 ? abChestSVG() : ''}<span class="ab-rk-v reps">${abFmt(r.reps)}<small>отжим.</small></span></div>`).join('')}</div>`
+      : `<div class="hb-empty" style="margin-top:14px">На этой неделе кланы ещё не начали бой в Бездне.</div>`)
+      + `<div class="ab-note">Кланы соревнуются по отжиманиям в Бездне (не больше ${rk.cap} с человека за неделю). Клан-победитель получает сундук каждому, кто отжимался в Бездне на этой неделе.</div>`;
+  }
+  h(`<div class="screen ab">${abTopHTML('Рейтинг')}${head}${body}${abTabsHTML()}</div>`);
+}
+
 /* ============ БОЙ ============ */
 function abyssStartFight(){
   if(!AB.st) return;
@@ -3279,6 +3411,7 @@ function abyssStartFight(){
     calibState:'searching', calibPct:0, stableSince:null,
     pendingStrike:0, strikeBy:0, lastSendAt: Date.now(),
   };
+  ensureDay();   // бой мог начаться после полуночи — «сегодня» должно быть сегодняшним
   trackEvent('abyss_fight', AB.fight.ex, 'b' + (AB.st.boss + 1));
   go('abyssFight');
 }
@@ -3381,6 +3514,17 @@ function abyssOnRep(){
   const f = AB.fight;
   if(!f || f.phase !== 'fight') return;
   f.reps++; f.queue++;
+  /* ОБЩИЙ ЗАЧЁТ (15.11.2026). Отжимание в Бездне — такое же отжимание, как во
+     вратах, и идёт в те же счётчики: «Сегодня» на хабе, профиль, общий
+     рейтинг, серия дней, эссенции, недельная цель и война гильдий, Разлом.
+     Всё это сервер считает из дневного счёта, который клиент шлёт через
+     sendScore, — поэтому достаточно прибавить здесь и отправить счёт.
+     В Бездне считает только камера, так что камерные счётчики растут парой.
+     Опыт и уровень не трогаем: их дают врата. */
+  S.totalPush++; S.pushToday++; S.pushWeek++;
+  S.pushupsTotal++; S.pushupsToday++; S.pushupsWeek++;
+  S.pushupsCamTotal++; S.pushupsCamToday++; S.pushupsCamWeek++;
+  f.credited = (f.credited || 0) + 1;
   f.pendingStrike++;
   f.strikeBy = performance.now() + 1100;
   const el = document.getElementById('abfReps'); if(el) el.textContent = f.reps;
@@ -3460,6 +3604,9 @@ function abyssFlushHits(keepalive){
   if(!f || f.queue <= 0 || f.sending) return Promise.resolve();
   const reps = f.queue;
   f.queue = 0; f.sending = true; f.lastSendAt = Date.now();
+  // Заодно сохраняем прогресс и шлём общий счёт (он сам себя придерживает,
+  // не чаще раза в 15 секунд).
+  saveState(); sendScoreThrottled(false);
   return abyssPost({ action:'hit', reps, ex: f.ex }, keepalive).then(j=>{
     f.sending = false;
     if(j._status === 402){
@@ -3490,6 +3637,8 @@ function abyssExitFight(){
   if(f && f.pendingStrike){ f.pendingStrike = 0; }
   const done = ()=>{
     if(f && f.reps) trackEvent('abyss_fight_end', String(f.reps), 'b' + (f.boss + 1));
+    // Конец боя: общий счёт уходит на сервер сразу, не дожидаясь паузы.
+    if(f && f.credited){ saveState(); sendScoreThrottled(true); }
     AB.fight = null;
     S.abyssTab = 'boss'; S.abyssPage = null;
     go('abyss');
@@ -3503,6 +3652,7 @@ function abyssExitFight(){
 // Свернули приложение посреди боя — отправляем накопленное сразу.
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'hidden' && AB.fight && AB.fight.queue > 0) abyssFlushHits(true);
+  if(document.visibilityState === 'hidden' && AB.fight && AB.fight.credited) sendScoreThrottled(true);
 });
 
 /* ---- вход с хаба и карты ---- */
@@ -3747,7 +3897,7 @@ function drainContractTitleQueue(){
   contractTitleShowing = true;
   modalOpenCount++;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.8);padding:24px';
+  wrap.className = 'mdl'; wrap.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.8);padding:24px';
   const already = S.selectedTitle === t.id;
   wrap.innerHTML = `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid);text-align:center">
     ${paywallEmblemHTML()}
@@ -6572,7 +6722,7 @@ function sysNotice(message){
 function sysChoice(message, options){
   modalOpenCount++;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
+  wrap.className = 'mdl'; wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
   wrap.innerHTML = `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid)">
     <div class="sys-tag"><span class="bang">!</span> СИСТЕМА</div>
     <div style="font-size:14px;line-height:1.5;margin-bottom:16px">${escapeHtml(message)}</div>
@@ -6597,7 +6747,7 @@ function showModal(html){
   closeModal();
   modalOpenCount++;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:20px;overflow-y:auto';
+  wrap.className = 'mdl'; wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:20px;overflow-y:auto';
   wrap.innerHTML = `<div style="max-width:340px;width:100%">${html}</div>`;
   document.body.appendChild(wrap);
   _modalEl = wrap;
@@ -6613,7 +6763,7 @@ function closeModal(){
 function sysConfirm(message, onConfirm){
   modalOpenCount++;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
+  wrap.className = 'mdl'; wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
   wrap.innerHTML = `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid)">
     <div class="sys-tag"><span class="bang">!</span> ПОДТВЕРЖДЕНИЕ</div>
     <div style="font-size:14px;line-height:1.5;margin-bottom:16px">${escapeHtml(message)}</div>
@@ -6684,7 +6834,7 @@ function showTrackIntro(track, onDone){
   const exercise = (TRACKS[track] || TRACKS.strength).exercise;
   modalOpenCount++;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.82);padding:24px';
+  wrap.className = 'mdl'; wrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.82);padding:24px';
   // Первая строка — центрированный акцент покрупнее, остальные — обычные
   // левовыровненные пункты инструкции (тот же паттерн, что был у прежней
   // одноразовой showSitupIntro()). Фото-галерея и текст — 1:1 с «Инструкциями»
@@ -6951,7 +7101,7 @@ function payFromWall(){
   saveState();
   modalOpenCount++;
   paywallWrap = document.createElement('div');
-  paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
+  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
   paywallWrap.innerHTML = paywallCheckingHTML();
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
   document.body.appendChild(paywallWrap);
@@ -6968,7 +7118,7 @@ function showPaywallModal(from){
   trackEvent('paywall_view', paywallFrom);
   modalOpenCount++;
   paywallWrap = document.createElement('div');
-  paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
+  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
   paywallWrap.innerHTML = paywallOfferHTML();
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
   document.body.appendChild(paywallWrap);
@@ -9586,6 +9736,8 @@ const REP_THRESH = {
   // человек поднимается) — возможно, потребует подстройки по факту.
   situp:  { down:90,  up:150 },
 };
+// Для каких упражнений повтор засчитывается на подъёме, а не на опускании.
+function repCountsOnUp(ex){ return ex === 'pushup' || ex === 'squat'; }
 const REP_CONFIRM_FRAMES = 3;
 /* ПОДТВЕРЖДЕНИЕ ПО ВРЕМЕНИ — ВТОРОЙ ПУТЬ К ТОМУ ЖЕ.
 
@@ -9674,17 +9826,49 @@ function getPlankHold(keypoints){
   const body = (L && R) ? { line:(L.line + R.line) / 2, sag:(L.sag + R.sag) / 2 } : (L || R);
   const elbow = getElbowAngle(keypoints);
   if(!body) return { held:false, why:'nobody', line:null, elbow };
+  // Сначала «лежит»: у лежащего с вытянутыми руками локоть тоже прямой, и
+  // подсказка про прямые руки увела бы его не туда.
+  if(body.line >= PLANK_LINE_MIN_DEG && !plankLifted(pts))
+    return { held:false, why:'lying', line:body.line, elbow };
   if(elbow != null && elbow > PLANK_ELBOW_MAX_DEG)
     return { held:false, why:'straightarm', line:body.line, elbow };
   if(body.line < PLANK_LINE_MIN_DEG)
     return { held:false, why:(body.sag > 0 ? 'sag' : 'pike'), line:body.line, elbow };
   return { held:true, why:null, line:body.line, elbow };
 }
+/* ЛЕЖИТ ИЛИ СТОИТ В ПЛАНКЕ (15.11.2026).
+   У человека, который просто лёг на пол, линия плечо-таз-стопа такая же
+   прямая, как в планке, — и время шло. Отличие одно: в планке корпус оторван
+   от пола, плечи стоят НАД локтями на длину плеча руки.
+   Мерим в долях длины тела (плечо-стопа), чтобы не зависеть от расстояния до
+   телефона. В планке на локтях плечо выше локтя примерно на 0.2 длины тела,
+   у лежащего — около нуля. Порог 0.07 оставляет большой запас на дрожание
+   скелета.
+   Локтя не видно — судим по наклону тела: в планке плечи заметно выше стоп,
+   у лежащего тело горизонтально. Этот признак слабее (на него влияет наклон
+   самого телефона), поэтому он запасной и порог у него мягче в пользу
+   человека: сомневаемся — засчитываем. */
+const PLANK_LIFT_ELBOW_MIN = 0.07;
+const PLANK_LIFT_TILT_MIN = 0.05;
+function plankLifted(pts){
+  let seen = false;
+  for(const s of ['left','right']){
+    const sh = pts[s+'_shoulder'], an = pts[s+'_ankle'], el = pts[s+'_elbow'];
+    if(!sh || !an || sh.score < 0.3 || an.score < 0.3) continue;
+    const span = Math.hypot(an.x - sh.x, an.y - sh.y) || 1;
+    seen = true;
+    if(el && el.score >= 0.3){
+      if((el.y - sh.y) / span >= PLANK_LIFT_ELBOW_MIN) return true;
+    } else if((an.y - sh.y) / span >= PLANK_LIFT_TILT_MIN) return true;
+  }
+  return !seen;
+}
 /* Отказ обязан называть причину. Молчащий отказ в планке хуже, чем в повторах:
    человек лежит лицом в пол и не видит ни скелета, ни статуса — если Система
    просто перестанет засчитывать время, он решит, что она сломалась. */
 function plankHint(why){
   if(why === 'straightarm') return 'Встань на локти — сейчас руки прямые';
+  if(why === 'lying') return 'Поднимись на локти — лёжа на полу время не идёт';
   if(why === 'sag') return 'Таз вниз — выровняй спину в линию';
   if(why === 'pike') return 'Таз вверх — опусти его в линию';
   return 'Не вижу тебя целиком — нужны плечи, таз и стопы в кадре';
@@ -9991,17 +10175,37 @@ function camLoop(){
       }
       else { Cam.downStreak=0; Cam.upStreak=0; Cam.downSince=0; Cam.upSince=0; }
 
-      // Урон наносится в момент ОПУСКАНИЯ (переход вверх→вниз) — как просил
-      // пользователь, а не когда рука снова выпрямляется наверх. Подъём наверх
-      // только перевзводит счётчик для следующего повторения, без урона.
+      /* КОГДА ЗАСЧИТЫВАЕТСЯ ПОВТОР (решение 15.11.2026).
+         Отжимания и приседания — НАВЕРХУ: опустился до нужной глубины и
+         поднялся обратно. До этого повтор засчитывался в момент опускания,
+         и человек получал удар, ещё не закончив движение.
+         Пресс — как раньше, в момент, когда корпус поднят (у него «низ» угла
+         и есть вершина движения).
+         Cam._repCycleDone — один повтор на один цикл «вниз-вверх»: у отжиманий
+         два независимых детектора (угол локтя и наклон головы), и без этой
+         отметки оба могли бы засчитать один и тот же подъём с разницей больше
+         общей паузы в 450 мс. Отметку снимает новое подтверждённое опускание. */
+      const countOnUp = repCountsOnUp(ex);
       if(Cam.armState!=='down' && repConfirmed(Cam.downStreak, Cam.downSince)){
         Cam.armState='down';
-        const now=performance.now();
-        if(now - Cam.lastRepAt > 450){
-          Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓ · вниз'); onCameraRep();
+        Cam._repCycleDone = false;
+        if(countOnUp){
+          setCamStatus('Глубина есть — поднимайся ↑');
+        } else {
+          const now=performance.now();
+          if(now - Cam.lastRepAt > 450){
+            Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓'); onCameraRep();
+          }
         }
       } else if(Cam.armState==='down' && repConfirmed(Cam.upStreak, Cam.upSince)){
-        Cam.armState='up'; setCamStatus('Вверху — опускайся вниз ↓ · '+Math.round(Cam.emaAngle)+'°');
+        Cam.armState='up';
+        const now=performance.now();
+        if(countOnUp && !Cam._repCycleDone && now - Cam.lastRepAt > 450){
+          Cam._repCycleDone = true;
+          Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓'); onCameraRep();
+        } else {
+          setCamStatus('Вверху — опускайся вниз ↓ · '+Math.round(Cam.emaAngle)+'°');
+        }
       } else if(Cam.armState!=='down'){
         // Постоянная обратная связь по углу, пока стоим в состоянии "вверху" —
         // видно, отслеживает ли вообще Система позу, а не тишина до срабатывания.
@@ -10024,14 +10228,20 @@ function camLoop(){
         // (человек мог чуть сменить дистанцию до телефона между подходами).
         Cam.depthBaseline += (depth - Cam.depthBaseline) * 0.06;
         if(Math.abs(dev) > DEPTH_TRIGGER){
+          // Опустился. Повтор засчитаем, когда вернётся наверх (см. выше).
+          // Если локтевой детектор уже отметил этот цикл опусканием, отметку
+          // «засчитано» не трогаем — иначе вернули бы право на второй зачёт.
           Cam.depthDisplaced = true;
-          const now = performance.now();
-          if(now - Cam.lastRepAt > 450){
-            Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓ · вниз'); onCameraRep();
-          }
+          if(Cam.armState!=='down') Cam._repCycleDone = false;
+          setCamStatus('Глубина есть — поднимайся ↑');
         }
       } else if(Math.abs(dev) < DEPTH_RETURN){
         Cam.depthDisplaced = false;
+        const now = performance.now();
+        if(!Cam._repCycleDone && now - Cam.lastRepAt > 450){
+          Cam._repCycleDone = true;
+          Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓'); onCameraRep();
+        }
       }
     }
 
