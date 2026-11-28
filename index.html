@@ -2429,6 +2429,43 @@ svg.abf-win-img{height:70%}
 .mdl{align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding-top:calc(16px + var(--sa-top))!important;padding-bottom:calc(16px + var(--sa-bottom))!important}
 .mdl > *{margin:auto}
+
+/* ---- доступ к камере: подсказка системного окна и экран блокировки ---- */
+.cam-ios-mock{margin-top:13px;background:rgba(255,255,255,.05);border:1px solid rgba(233,184,97,.28);padding:10px 11px 9px}
+.cam-ios-cap{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:rgba(244,231,200,.68);margin-bottom:8px;text-align:center}
+.cam-ios-alert{background:#1d1e26;border:1px solid #343647;border-radius:12px;overflow:hidden;text-align:center}
+.cam-ios-txt{padding:9px 10px 8px;font-size:12px;line-height:1.35;color:#e8e9f0}
+.cam-ios-btns{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #343647}
+.cam-ios-no{padding:8px 6px;font-size:12px;color:#77798c;text-decoration:line-through;border-right:1px solid #343647;opacity:.65}
+.cam-ios-yes{padding:8px 6px;font-size:12.5px;font-weight:800;color:var(--ok);background:rgba(95,211,154,.14)}
+.cam-tap-hint{margin-top:6px;display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11.5px;font-weight:700;color:var(--ok);padding-right:8px}
+
+.cam-err-ico{width:44px;height:44px;border:1.5px solid rgba(229,72,77,.55);background:rgba(229,72,77,.1);color:var(--danger);display:flex;align-items:center;justify-content:center;flex:none}
+.cam-err-title{font-family:Oswald,sans-serif;font-size:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.cam-err-sub{font-size:12.5px;line-height:1.45;color:var(--muted);max-width:270px}
+.cam-err-acts{width:100%;max-width:252px;display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.cam-err-acts .btn{width:100%;padding:12px 14px;font-size:14px;margin:0}
+.cam-err-acts .btn.ghost{padding:9px 12px;font-size:12.5px}
+.cam-err-fb{display:none;font-size:12px;line-height:1.4;color:var(--gold);background:rgba(233,184,97,.1);border:1px solid rgba(233,184,97,.35);padding:8px 10px;max-width:276px}
+.cam-err-fb.show{display:block;animation:camFbIn .2s ease}
+@keyframes camFbIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+.cam-err-foot{font-size:11.5px;color:#7c788c;max-width:270px;line-height:1.35}
+
+.abf .cam-fallback{gap:7px;padding:10px 10px}
+.abf .cam-err-ico{width:34px;height:34px}
+.abf .cam-err-title{font-size:15px}
+.abf .cam-err-sub{font-size:11.5px;line-height:1.35}
+.abf .cam-err-acts{max-width:228px;gap:6px}
+.abf .cam-err-acts .btn{padding:9px 10px;font-size:13px}
+.abf .cam-err-acts .btn.ghost{padding:7px 10px;font-size:12px}
+.abf .cam-err-fb{font-size:11px;padding:6px 8px}
+.abf .cam-err-foot{font-size:10.5px}
+
+.cam-step{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid rgba(233,184,97,.2)}
+.cam-step-n{width:22px;height:22px;flex:none;background:rgba(233,184,97,.18);border:1px solid var(--gold);color:var(--gold);font-family:Oswald,sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cam-step-t{font-size:12.5px;line-height:1.45;color:#F4E7C8}
+.cam-step-p{display:inline-block;background:rgba(142,107,255,.16);border:1px solid rgba(142,107,255,.4);color:#e6ddff;padding:1px 6px;font-size:11.5px;font-weight:600;margin:2px 0}
+.cam-last-resort{margin-top:10px;padding:9px 10px;background:rgba(229,72,77,.08);border:1px solid rgba(229,72,77,.32);font-size:12px;line-height:1.45;color:rgba(244,231,200,.88)}
 </style>
 </head>
 <body>
@@ -3426,10 +3463,7 @@ function rAbyssFight(){
   if(!f || !AB.st || !AB.cfg){ go('abyss'); return; }
   const b = AB.cfg.bosses[f.boss];
   const camInner = Cam.error
-    ? `<div class="cam-fallback">${escapeHtml(Cam.error)}
-        <div class="sub" style="margin-top:8px;font-size:12px">В Бездне урон засчитывает только камера.</div>
-        <button class="btn ghost" style="margin-top:12px;padding:8px 18px" onclick="retryCamera()">Попробовать снова</button>
-      </div>`
+    ? camFallbackHTML('abyssFight')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas>`;
   const ticks = Array.from({ length: 11 }, (_, k)=>`<i style="top:${k * 10}%"></i>`).join('');
   h(`<div class="screen abf">
@@ -8472,8 +8506,8 @@ const POSE_BAD_CONFIDENCE = 0.5;
 // чтобы он бросил попытки.
 const POSE_WASM_AFTER_MS = 6000;
 const Cam = {
-  stream:null, detector:null, videoEl:null, canvasEl:null,
-  running:false, initializing:false, error:null,
+  stream:null, _preStream:null, detector:null, videoEl:null, canvasEl:null,
+  running:false, initializing:false, error:null, errorCode:null, retryFeedback:'',
   armState:'up', emaAngle:null, lastRepAt:0, rafId:null, downStreak:0, upStreak:0,
   /* Планка: накопленный хвост удержания меньше секунды, отметка предыдущего
      кадра, начало провиса и последнее известное состояние позы (нужно, чтобы
@@ -8801,31 +8835,183 @@ function camErrSlug(err){
     .trim()
     .slice(0, 48) || '(без текста)';
 }
-function showCamError(msg){
+const CAM_GUM_CONSTRAINTS = { video:{ facingMode:'user', width:{max:1280}, height:{max:1280} }, audio:false };
+
+function camPlatform(){
+  const p = (TG && TG.platform) || '';
+  if(p === 'ios' || /iPhone|iPad|iPod/i.test(navigator.userAgent)) return 'ios';
+  if(p === 'android' || /Android/i.test(navigator.userAgent)) return 'android';
+  return 'other';
+}
+
+function camFallbackHTML(screen){
+  const scr = screen || S.screen;
+  const foot = scr === 'abyssFight'
+    ? 'В Бездне урон засчитывает только камера.'
+    : scr === 'duel'
+      ? 'В Арене считает только камера — без неё дуэль не пойдёт.'
+      : 'Во Вратах пока можно считать вручную кнопкой «+» справа.';
+  if(Cam.errorCode === 'NotAllowedError'){
+    const icoSize = scr === 'abyssFight' ? 18 : 22;
+    return `<div class="cam-fallback">
+      <div class="cam-err-ico">
+        <svg width="${icoSize}" height="${icoSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M16 16v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+          <path d="M10.5 5H14a2 2 0 0 1 2 2v3.5l5-3v9l-3.2-1.9"/>
+          <line x1="2" y1="2" x2="22" y2="22"/>
+        </svg>
+      </div>
+      <div class="cam-err-title">Камера заблокирована</div>
+      <div class="cam-err-sub">Телефон запомнил отказ и не показывает окно доступа повторно.</div>
+      <div class="cam-err-acts">
+        <button class="btn" onclick="openCamHelpModal()">Как вернуть доступ</button>
+        <button class="btn ghost" id="camRetryBtn" onclick="retryCamera()">Попробовать снова</button>
+      </div>
+      <div class="cam-err-fb${Cam.retryFeedback ? ' show' : ''}" id="camRetryFb">${escapeHtml(Cam.retryFeedback || '')}</div>
+      <div class="cam-err-foot">${foot}</div>
+    </div>`;
+  }
+  return `<div class="cam-fallback">${escapeHtml(Cam.error || 'Не удалось запустить камеру.')}
+    <div class="sub" style="margin-top:4px;font-size:12px">${foot}</div>
+    <button class="btn ghost" style="margin-top:8px;padding:9px 18px" onclick="retryCamera()">Попробовать снова</button>
+  </div>`;
+}
+
+function openCamHelpModal(){
+  const os = camPlatform();
+  trackEvent('cam_help', os);
+  let tag = 'КАК ВЕРНУТЬ КАМЕРУ';
+  let body = '';
+  if(os === 'ios'){
+    tag = 'КАК ВЕРНУТЬ КАМЕРУ · IPHONE';
+    body = `
+      <div style="font-size:12.5px;line-height:1.45;color:rgba(244,231,200,.78);margin-bottom:10px">
+        iPhone запомнил отказ для мини-приложения. Выполни по шагам:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="cam-step">
+          <div class="cam-step-n">1</div>
+          <div class="cam-step-t">Открой <span class="cam-step-p">Настройки iPhone → Telegram → Камера</span> и убедись, что тумблер включён.</div>
+        </div>
+        <div class="cam-step">
+          <div class="cam-step-n">2</div>
+          <div class="cam-step-t">В Telegram: <span class="cam-step-p">Настройки → Данные и память → Браузер → Очистить cookies</span>, затем полностью закрой Telegram (смахни вверх) и открой снова.</div>
+        </div>
+        <div class="cam-step">
+          <div class="cam-step-n">3</div>
+          <div class="cam-step-t">Проверь <span class="cam-step-p">Настройки iPhone → Safari → Камера</span> — выбери «Спрашивать» или «Разрешить».</div>
+        </div>
+      </div>
+      <div class="cam-last-resort">
+        <b>Если не помогло:</b> переустанови Telegram из App Store — это сбрасывает застрявший запрет iOS. Прогресс, ранг и Контракт хранятся на сервере и не пропадут.
+      </div>`;
+  } else if(os === 'android'){
+    tag = 'КАК ВЕРНУТЬ КАМЕРУ · ANDROID';
+    body = `
+      <div style="font-size:12.5px;line-height:1.45;color:rgba(244,231,200,.78);margin-bottom:10px">
+        Android запомнил отказ — нужно включить камеру в настройках:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="cam-step">
+          <div class="cam-step-n">1</div>
+          <div class="cam-step-t">Открой <span class="cam-step-p">Настройки → Приложения → Telegram → Разрешения → Камера</span> и выбери «Разрешить».</div>
+        </div>
+        <div class="cam-step">
+          <div class="cam-step-n">2</div>
+          <div class="cam-step-t">Вернись во ВРАТА и нажми <b>«Попробовать снова»</b>.</div>
+        </div>
+        <div class="cam-step">
+          <div class="cam-step-n">3</div>
+          <div class="cam-step-t">Если всё ещё не пускает — полностью закрой Telegram и открой заново.</div>
+        </div>
+      </div>`;
+  } else {
+    body = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="cam-step">
+          <div class="cam-step-n">1</div>
+          <div class="cam-step-t">Разреши доступ к камере для <b>gatesyou.ru</b> в настройках браузера (значок замка рядом с адресом) или в настройках Telegram.</div>
+        </div>
+        <div class="cam-step">
+          <div class="cam-step-n">2</div>
+          <div class="cam-step-t">Обнови страницу и нажми <b>«Попробовать снова»</b>.</div>
+        </div>
+      </div>`;
+  }
+  showModal(`<div class="syswin">
+    <div class="sys-tag"><span class="bang">!</span> ${tag}</div>
+    ${body}
+    <button class="btn" style="width:100%;margin-top:13px" onclick="closeModal()">Понятно</button>
+  </div>`);
+}
+
+function showCamError(msg, code){
   Cam.error = msg;
+  Cam.errorCode = code || null;
   const wrap = document.getElementById('camWrap');
   if(!wrap) return;
   // На отдыхе ручной кнопки быть не должно — она бы сразу списывала HP
   // следующему мобу ещё до начала боя с ним. Там просто прячем камеру.
   if(S.screen==='rest'){ wrap.remove(); return; }
-  /* Кнопка «Попробовать снова» — не украшение. Раньше сбой камеры был
-     тупиком: человек уходил в настройки телефона, включал разрешение,
-     возвращался, а приложение всё ещё показывало ошибку, потому что
-     повторить попытку было нечем. Единственным выходом оставался перезапуск,
-     до которого доходили немногие.
-     Особенно важно при NotAllowedError — это три четверти всех сбоев, и
-     чинится он ровно так: разрешить в настройках и попробовать ещё раз. */
-  wrap.innerHTML = `<div class="cam-fallback">${escapeHtml(msg)}
-    <div class="sub" style="margin-top:8px;font-size:12px">${S.screen==='abyssFight' ? 'В Бездне урон засчитывает только камера.' : 'Или считай повторы кнопкой «+» внизу — вручную.'}</div>
-    <button class="btn ghost" style="margin-top:12px;padding:8px 18px" onclick="retryCamera()">Попробовать снова</button>
-  </div>`;
+  if(S.screen==='abyssFight'){
+    const cal = document.getElementById('abCalib'); if(cal) cal.remove();
+    const st = document.getElementById('camStatus'); if(st) st.remove();
+  }
+  wrap.innerHTML = camFallbackHTML(S.screen);
 }
-/* Повторная попытка после сбоя. Полностью сбрасываем состояние камеры —
-   иначе startCamera() увидит недоделанный прошлый запуск и выйдет сразу. */
-function retryCamera(){
+/* Повторная попытка после сбоя.
+   При NotAllowedError НЕ сносим экран ошибки и НЕ вызываем render() заранее:
+   на iOS WKWebView повторный getUserMedia() мгновенно возвращает отказ за ~10 мс,
+   и старый render() выглядел как пустое мигание экрана. Вместо этого тихо
+   пробуем getUserMedia прямо по клику: если доступ появился — сразу запускаем
+   камеру; если снова отказ — спокойно показываем отклик прямо под кнопкой. */
+async function retryCamera(){
   trackEvent('cam_retry', Cam.error ? 'after_fail' : 'manual');
+  if(Cam.errorCode === 'NotAllowedError' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    const btn = document.getElementById('camRetryBtn');
+    const fb = document.getElementById('camRetryFb');
+    if(btn && btn.disabled) return;
+    if(btn){ btn.disabled = true; btn.textContent = 'Проверяю доступ…'; }
+    if(fb) fb.classList.remove('show');
+    const startedAt = performance.now();
+    const screenAtClick = S.screen;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia(CAM_GUM_CONSTRAINTS);
+      if(S.screen !== screenAtClick){
+        try{ stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+        return;
+      }
+      stopCamera();
+      Cam._preStream = stream;
+      Cam.error = null;
+      Cam.errorCode = null;
+      Cam.retryFeedback = '';
+      render();
+    }catch(err){
+      const name = (err && err.name) || 'unknown';
+      const elapsed = performance.now() - startedAt;
+      const wait = Math.max(0, 220 - elapsed);
+      setTimeout(()=>{
+        if(S.screen !== screenAtClick) return;
+        if(name === 'NotAllowedError'){
+          Cam.retryFeedback = 'Телефон всё ещё блокирует камеру. Открой «Как вернуть доступ» выше.';
+          const b = document.getElementById('camRetryBtn');
+          const f = document.getElementById('camRetryFb');
+          if(b){ b.disabled = false; b.textContent = 'Попробовать снова'; }
+          if(f){ f.textContent = Cam.retryFeedback; f.classList.add('show'); }
+        } else {
+          showCamError(name === 'NotReadableError'
+            ? 'Камеру занято другое приложение. Закрой камеру или видеозвонок и попробуй снова.'
+            : 'Не удалось запустить камеру.', name);
+        }
+      }, wait);
+    }
+    return;
+  }
   stopCamera();
   Cam.error = null;
+  Cam.errorCode = null;
+  Cam.retryFeedback = '';
   render();
 }
 function attachCamRefs(){
@@ -8886,28 +9072,31 @@ function playCamVideo(v){
    в голове: зачем и куда уйдёт видео.
    Показывается ровно один раз за всё время — дальше только мешал бы. */
 function showCameraIntro(onDone){
-  showModal(`<div class="syswin" style="background:var(--panel-solid)">
+  showModal(`<div class="syswin">
     <div class="sys-tag"><span class="bang">!</span> ДОСТУП К КАМЕРЕ</div>
-    <div style="font-size:14px;line-height:1.55">
-      Система считает повторы по камере — иначе засчитывать нечего.
-      <div style="margin-top:12px;display:flex;gap:9px;align-items:flex-start">
-        <span style="color:var(--ok);font-size:15px">✓</span>
-        <span>Видео обрабатывается прямо на твоём телефоне.</span>
+    <div style="font-size:13.5px;line-height:1.45">
+      Система считает повторы по позе через камеру телефона.
+      <div style="margin-top:11px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--ok);font-weight:700">✓</span><span>Обработка идёт прямо на телефоне</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--ok);font-weight:700">✓</span><span>Видео никуда не отправляется</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--ok);font-weight:700">✓</span><span>Записи нет — только счёт повторов</span></div>
       </div>
-      <div style="margin-top:8px;display:flex;gap:9px;align-items:flex-start">
-        <span style="color:var(--ok);font-size:15px">✓</span>
-        <span>Никуда не отправляется и нигде не сохраняется.</span>
+      <div class="cam-ios-mock">
+        <div class="cam-ios-cap">Следующим появится окно телефона</div>
+        <div class="cam-ios-alert">
+          <div class="cam-ios-txt"><b>«gatesyou.ru»</b> запрашивает доступ к камере</div>
+          <div class="cam-ios-btns">
+            <div class="cam-ios-no">Запретить</div>
+            <div class="cam-ios-yes">Разрешить</div>
+          </div>
+        </div>
+        <div class="cam-tap-hint">▲ Нажми «Разрешить»</div>
       </div>
-      <div style="margin-top:8px;display:flex;gap:9px;align-items:flex-start">
-        <span style="color:var(--ok);font-size:15px">✓</span>
-        <span>Записи не ведётся — только счёт повторов.</span>
-      </div>
-      <div class="sub" style="margin-top:14px;font-size:12.5px;line-height:1.45">
-        Сейчас телефон спросит разрешение. Без него придётся считать повторы
-        вручную кнопкой — это работает, но медленнее и без контроля техники.
+      <div class="sub" style="margin-top:10px;font-size:11.5px;line-height:1.4;text-align:center">
+        Если нажать «Запретить», телефон запомнит отказ и второй раз не спросит.
       </div>
     </div>
-    <button class="btn" style="width:100%;margin-top:16px" id="camIntroOk">Разрешить доступ</button>
+    <button class="btn" style="width:100%;margin-top:13px" id="camIntroOk">Далее — включить камеру</button>
   </div>`);
   const btn = document.getElementById('camIntroOk');
   if(btn) btn.onclick = ()=>{
@@ -8989,10 +9178,15 @@ async function startCamera(){
     // navigator.mediaDevices отсутствует в небезопасном контексте и в старых
     // WebView. Без этой проверки обращение к нему даёт TypeError, неотличимый
     // от прочих, — а причина здесь совсем другая и лечится иначе.
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      const e = new Error('mediaDevices unavailable'); e.name = 'NoMediaDevices'; throw e;
+    if(Cam._preStream){
+      Cam.stream = Cam._preStream;
+      Cam._preStream = null;
+    } else {
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        const e = new Error('mediaDevices unavailable'); e.name = 'NoMediaDevices'; throw e;
+      }
+      Cam.stream = await navigator.mediaDevices.getUserMedia(CAM_GUM_CONSTRAINTS);
     }
-    Cam.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{max:1280}, height:{max:1280} }, audio:false });
     attachCamRefs();
     stage = 'libs';
     setCamStatus('Загружаю модуль распознавания…');
@@ -9085,6 +9279,8 @@ async function startCamera(){
     Cam.detector = await createPoseDetector();
     Cam.running = true;
     Cam.error = null;
+    Cam.errorCode = null;
+    Cam.retryFeedback = '';
     Cam._backendSince = performance.now();
     trackEvent('cam_ok', Cam.backend || '', gateTag(S.raid && S.raid.gate));
     const readyEx = currentExercise();
@@ -9147,7 +9343,7 @@ async function startCamera(){
     if(stage === 'libs' || stage === 'model' || name === 'unknown'){
       trackEvent('cam_err', camErrSlug(err), stage + ':' + name);
     }
-    showCamError(msg);
+    showCamError(msg, name);
   }finally{
     Cam.initializing = false;
   }
@@ -9226,8 +9422,9 @@ function stopCamera(){
     try{ if(Cam.detector.dispose) Cam.detector.dispose(); }catch(e){}
   }
   reportCamPerf();
-  Cam.stream = null; Cam.detector = null; Cam.videoEl = null; Cam.canvasEl = null;
-  Cam.running = false; Cam.initializing = false; Cam.error = null;
+  if(Cam._preStream){ try{ Cam._preStream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+  Cam.stream = null; Cam._preStream = null; Cam.detector = null; Cam.videoEl = null; Cam.canvasEl = null;
+  Cam.running = false; Cam.initializing = false; Cam.error = null; Cam.errorCode = null; Cam.retryFeedback = '';
   Cam.armState = 'up'; Cam.emaAngle = null; Cam._lastPoseAt = null; Cam.downStreak = 0; Cam.upStreak = 0;
   /* Хвост удержания сбрасывается ВМЕСТЕ со сменой упражнения. Оставь мы его —
      недодержанные полсекунды из планки перетекли бы в следующий трек, а при
@@ -11287,10 +11484,7 @@ function rRaid(){
     return `<span class="raid-qdot ${state}${mm.isBoss?' boss':''}"></span>`;
   }).join('');
   const camInner = Cam.error
-    ? `<div class="cam-fallback">${escapeHtml(Cam.error)}
-        <div class="sub" style="margin-top:8px;font-size:12px">Или считай повторы кнопкой «+» внизу — вручную.</div>
-        <button class="btn ghost" style="margin-top:12px;padding:8px 18px" onclick="retryCamera()">Попробовать снова</button>
-      </div>`
+    ? camFallbackHTML('raid')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Включаю сканер Системы…</div>`;
   h(`<div class="screen raid-fullbleed">
     <div class="cam-wrap" id="camWrap">${camInner}
@@ -13390,10 +13584,7 @@ function rDuel(){
   const d = S.duel;
   if(!d){ go('duelHome'); return; }
   const camInner = Cam.error
-    ? `<div class="cam-fallback">${escapeHtml(Cam.error)}
-        <div class="sub" style="margin-top:8px;font-size:12px">Дуэль засчитывает только повторы, распознанные камерой — без неё бой не пойдёт.</div>
-        <button class="btn ghost" style="margin-top:12px;padding:8px 18px" onclick="retryCamera()">Попробовать снова</button>
-      </div>`
+    ? camFallbackHTML('duel')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Включаю сканер Системы…</div>`;
   /* «КОМИКС VS»: раскол по диагонали, лица, огромный счёт, таймер в ромбе.
      Под именами — ступень и ELO: человек видит, с кем дерётся, и почему
