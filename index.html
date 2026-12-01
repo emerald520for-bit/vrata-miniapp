@@ -2689,7 +2689,7 @@ const inTelegram = !!(TG && TG.initData);
    Мини-апп сам ничего не присылает — он только сообщает боту-воркеру на
    Cloudflare, во сколько (по UTC) написать пользователю. Сам пуш шлёт бот,
    по Cron Trigger, см. vrata-bot-worker.js. */
-const REMINDER_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/reminder';
+const REMINDER_API_URL = 'https://api.gatesyou.ru/api/reminder';
 
 function localTimeToUTC(hhmm){
   if(!hhmm) return null;
@@ -2719,13 +2719,13 @@ function syncReminder(){
 // Фиксирует на сервере факт открытия мини-аппа (для /stats) — отдельно от
 // напоминаний, чтобы учитывать всех уникальных пользователей, а не только
 // тех, кто писал /start боту.
-const TRACK_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/track';
+const TRACK_API_URL = 'https://api.gatesyou.ru/api/track';
 /* Событие воронки. Отправляется «в никуда»: ответ не ждём и ошибки гасим —
    аналитика не должна ни тормозить приложение, ни ломать его при отсутствии
    сети. Список названий закрыт на сервере, неизвестные там отбрасываются.
    Зачем это вообще: до сих пор про путь пользователя было известно только
    «зашёл» и «оплатил», а всё между — вслепую. */
-const EVENT_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/event';
+const EVENT_API_URL = 'https://api.gatesyou.ru/api/event';
 /* Третий параметр — where — это метка врат ('E/1', 'E/exam'). Он появился
    отдельным полем, а не приклеенным к detail, по конкретной причине: в /cam
    причины сбоя камеры считаются группировкой ровно по detail, и стоило
@@ -2759,7 +2759,7 @@ function trackOpen(){
    (см. saveState()/applyStateFromRaw() выше), чтобы врата рангов D+ не
    мигали замком туда-сюда и чтобы подписчик не упирался в замок, если
    на секунду пропала сеть — см. isSubActive(). */
-const ME_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/me';
+const ME_API_URL = 'https://api.gatesyou.ru/api/me';
 /* Единственное место, где ответ /api/me превращается в S.sub.
    Раньше его разбирали в трёх местах независимо, и два из них теряли
    payments — число оплат, от которого зависят титулы «Верный контракту».
@@ -2920,7 +2920,7 @@ const AB_IMG = {
 
    Экраны: 'abyss' (вкладки Босс / Оружие / Прогресс и внутренние страницы
    Помощник / Шахта / Батарея) и 'abyssFight' (бой с камерой). */
-const ABYSS_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/abyss';
+const ABYSS_API_URL = 'https://api.gatesyou.ru/api/abyss';
 const AB = { st:null, cfg:null, loading:false, error:false, loadedAt:0, busy:false, fight:null, tickT:null };
 
 const AB_GEM_SVG = '<svg class="ab-gem-i" viewBox="0 0 16 16"><path d="M8 1l6 5-6 9-6-9z"/></svg>';
@@ -4040,20 +4040,20 @@ function recheckSubscriptionInSettings(){
    иначе это утопит лимит запросов воркера и D1. Сервер сам решает, в какой
    день/неделю (по UTC) записать очки, и перезаписывает, а не суммирует —
    повторная отправка того же числа ничего не задваивает. */
-const SCORE_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/score';
-const LEADERBOARD_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/leaderboard';
-const DROP_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/drop';
-const RAID_END_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/raid-end';
-const NAME_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/name';
-const ITEMS_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/items';
-const EQUIP_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/equip';
-const CRAFT_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/craft';
-const PROFILE_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/profile';
-const STATE_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/state';
-const RESET_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/reset';
-const GUILD_API_URL  = 'https://vrata-bot.emerald520for.workers.dev/api/guild';
-const GUILDS_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/guilds';
-const RIFT_API_URL   = 'https://vrata-bot.emerald520for.workers.dev/api/rift';
+const SCORE_API_URL = 'https://api.gatesyou.ru/api/score';
+const LEADERBOARD_API_URL = 'https://api.gatesyou.ru/api/leaderboard';
+const DROP_API_URL = 'https://api.gatesyou.ru/api/drop';
+const RAID_END_API_URL = 'https://api.gatesyou.ru/api/raid-end';
+const NAME_API_URL = 'https://api.gatesyou.ru/api/name';
+const ITEMS_API_URL = 'https://api.gatesyou.ru/api/items';
+const EQUIP_API_URL = 'https://api.gatesyou.ru/api/equip';
+const CRAFT_API_URL = 'https://api.gatesyou.ru/api/craft';
+const PROFILE_API_URL = 'https://api.gatesyou.ru/api/profile';
+const STATE_API_URL = 'https://api.gatesyou.ru/api/state';
+const RESET_API_URL = 'https://api.gatesyou.ru/api/reset';
+const GUILD_API_URL  = 'https://api.gatesyou.ru/api/guild';
+const GUILDS_API_URL = 'https://api.gatesyou.ru/api/guilds';
+const RIFT_API_URL   = 'https://api.gatesyou.ru/api/rift';
 
 /* ---- РАЗЛОМ ВРАТ ----
 
@@ -4080,9 +4080,9 @@ function loadRift(force){
     })
     .catch(()=>{});
 }
-const FRIENDS_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/friends';
-const SHOP_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/shop';
-const CHEST_OPEN_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/chest/open';
+const FRIENDS_API_URL = 'https://api.gatesyou.ru/api/friends';
+const SHOP_API_URL = 'https://api.gatesyou.ru/api/shop';
+const CHEST_OPEN_API_URL = 'https://api.gatesyou.ru/api/chest/open';
 
 /* ============ ПРЕДМЕТЫ ============
    Инвентарь, в отличие от врат и уровня, живёт НА СЕРВЕРЕ — иначе его не
@@ -6976,7 +6976,7 @@ function showToast(msg){
 // короткие ссылки того же формата открываются, длинная — стабильно нет.
 // Название услуги и сборка параметров теперь живут только в воркере
 // (см. buildProdamusPayUrl), чтобы не держать две расходящиеся копии.
-const PAY_REDIRECT_URL = 'https://vrata-bot.emerald520for.workers.dev/api/pay';
+const PAY_REDIRECT_URL = 'https://api.gatesyou.ru/api/pay';
 const SUBSCRIPTION_PRICE_RUB = 149; // только для показа в интерфейсе; в чек цена уходит из воркера
 function paymentUrlForCurrentUser(){
   const uid = TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id;
@@ -8758,7 +8758,7 @@ const POSE_LIBS = {
    и кэширует на границе сети.
    Ключевое свойство — этот домен для игрока заведомо достижим, иначе у него
    не работали бы ни подписка, ни рейтинг. */
-const LIB_MIRROR_BASE = 'https://vrata-bot.emerald520for.workers.dev/lib/';
+const LIB_MIRROR_BASE = 'https://api.gatesyou.ru/lib/';
 /* Веса MoveNet с нашего воркера — см. маршрут /model/movenet/ в
    vrata-bot-worker.js. Отдаём только model.json, шарды tfjs запросит сам,
    разрешив их пути относительно него. */
@@ -13471,7 +13471,7 @@ function pluralRuClient(n, forms){
    В зачёт идут только повторы, распознанные камерой: за результат даётся
    рейтинг, а кнопка ручного счёта дала бы до сорока нажатий в минуту. */
 const DUEL_SECONDS = 60;
-const DUEL_API_URL = 'https://vrata-bot.emerald520for.workers.dev/api/duel';
+const DUEL_API_URL = 'https://api.gatesyou.ru/api/duel';
 // Отсчёт перед стартом минуты — время встать в упор после калибровки.
 const DUEL_COUNTDOWN_S = 3;
 
@@ -14829,7 +14829,7 @@ function toggleSetting(key, btn){
   saveState();
   if(key==='notifications') syncReminder();
 }
-const CHANNEL_OPTOUT_URL = 'https://vrata-bot.emerald520for.workers.dev/api/channel-optout';
+const CHANNEL_OPTOUT_URL = 'https://api.gatesyou.ru/api/channel-optout';
 function toggleChannelMention(btn){
   if(!TG || !TG.initData){ showToast('Доступно только внутри Telegram'); return; }
   const hide = !S.settings.channelHide;
