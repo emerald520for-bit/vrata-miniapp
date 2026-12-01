@@ -3523,13 +3523,13 @@ function rAbyssFight(){
       <div class="abf-cam">
         <div class="cam-wrap" id="camWrap">${camInner}</div>
         ${(f.phase !== 'fight' && !Cam.error) ? `<div class="abf-tips" id="abCalib" data-state="${f.calibState}">
-          <b id="abCalibLabel">${f.calibState === 'holding' ? 'Вижу тебя! Держи упор…' : 'Не вижу тебя целиком'}</b>
+          <b id="abCalibLabel">${!Cam.running ? 'Загружаю распознавание…' : (f.calibState === 'holding' ? 'Вижу тебя! Держи упор…' : 'Ищу тебя в кадре…')}</b>
           <ul><li>Положи телефон на пол экраном к себе, на уровне груди.</li>
           <li>Отодвинь телефон, чтобы в кадре были плечи и локти.</li>
           <li>Встань в упор — бой начнётся сам.</li></ul>
           <div class="abf-tips-bar"><i id="abCalibFill" style="width:${f.calibPct||0}%"></i></div>
         </div>` : ''}
-        ${Cam.error ? '' : `<div class="abf-st ${f.phase === 'fight' ? 'ok' : (f.calibState === 'holding' ? 'hold' : 'bad')}" id="camStatus">${f.phase === 'fight' ? 'Бей! Опустился и поднялся — удар' : (f.calibState === 'holding' ? 'Вижу тебя — держи упор' : '⚠ Поза не распознана')}</div>`}
+        ${Cam.error ? '' : `<div class="abf-st ${f.phase === 'fight' ? 'ok' : (!Cam.running || f.calibState === 'holding' ? 'hold' : 'bad')}" id="camStatus">${f.phase === 'fight' ? 'Бей! Опустился и поднялся — удар' : (!Cam.running ? 'Загружаю камеру и ИИ…' : (f.calibState === 'holding' ? 'Вижу тебя — держи упор' : '⚠ Поза не распознана'))}</div>`}
       </div>
       <div class="abf-rail">${ticks}<div class="abf-sword" id="abfSword">${abSwordArt(AB.st.sword)}</div></div>
     </div>
@@ -3544,23 +3544,18 @@ function rAbyssFight(){
   abyssFightLoopStart();
 }
 
-// Калибровка: та же, что в дуэли, — поза уверенно видна полторы секунды.
-function abyssCalib(angle){
+// Калибровка: быстрая (0.8 с) и устойчивая к одиночным миганиям кадра;
+// принимает и угол локтя, и глубину (плечи+нос), как в самом бою.
+function abyssCalib(angle, depth){
   const f = AB.fight;
   if(!f || f.phase !== 'calib') return;
-  const now = performance.now();
-  if(angle != null){
-    if(f.stableSince == null) f.stableSince = now;
-    const held = now - f.stableSince;
-    f.calibPct = Math.min(100, Math.round(held / CALIB_STABLE_MS * 100));
-    f.calibState = held >= CALIB_STABLE_MS ? 'ready' : 'holding';
-  } else {
-    f.stableSince = null; f.calibPct = 0; f.calibState = 'searching';
-  }
+  const tracked = angle != null || depth != null;
+  stepCalibration(f, tracked, performance.now());
   const wrap = document.getElementById('abCalib');
   if(wrap) wrap.dataset.state = f.calibState;
   const lab = document.getElementById('abCalibLabel');
-  if(lab) lab.textContent = f.calibState === 'searching' ? 'Не вижу тебя целиком' : 'Вижу тебя! Держи упор…';
+  if(lab) lab.textContent = !Cam.running ? 'Загружаю распознавание…'
+    : f.calibState === 'searching' ? 'Не вижу тебя целиком' : 'Вижу тебя! Держи упор…';
   const fill = document.getElementById('abCalibFill'); if(fill) fill.style.width = f.calibPct + '%';
   const st = document.getElementById('camStatus');
   if(st && f.calibState !== 'ready'){
@@ -8781,7 +8776,7 @@ const POSE_BAD_CONFIDENCE = 0.5;
 // Сколько ждать, прежде чем признать вычислитель негодным. Достаточно, чтобы
 // человек успел войти в кадр и модель прогрелась, но не настолько долго,
 // чтобы он бросил попытки.
-const POSE_WASM_AFTER_MS = 6000;
+const POSE_WASM_AFTER_MS = 3500;
 const Cam = {
   stream:null, _preStream:null, detector:null, videoEl:null, canvasEl:null,
   running:false, initializing:false, error:null, errorCode:null, retryFeedback:'',
@@ -8973,10 +8968,10 @@ async function maybeSwitchToWasm(){
        поэтому путь надо согласовать с тем, откуда реально приехал скрипт. */
     let wasmBase = POSE_LIBS.wasmBinaries;
     try{
-      await loadScriptOnce(POSE_LIBS.wasm);
+      await loadScriptOnce(POSE_LIBS.wasm, 4000);
     }catch(e){
       trackEvent('lib_fallback', 'wasm');
-      await loadScriptOnce(POSE_LIBS_MIRROR.wasm);
+      await loadScriptOnce(POSE_LIBS_MIRROR.wasm, 15000);
       wasmBase = POSE_LIBS_MIRROR.wasmBinaries;
     }
     // Без явного пути бэкенд ищет .wasm рядом со страницей, где его нет.
@@ -9017,74 +9012,112 @@ function gpuRendererName(){
     return name.replace(/\s*\(.*$/, '').split(',')[0].slice(0, 22);
   }catch(e){ return ''; }
 }
-function loadScriptOnce(src){
-  return new Promise((resolve, reject)=>{
-    if(document.querySelector(`script[src="${src}"]`)){ resolve(); return; }
+const _scriptPromises = {};
+function loadScriptOnce(src, timeoutMs){
+  if(_scriptPromises[src]) return _scriptPromises[src];
+  const existing = document.querySelector(`script[src="${src}"]`);
+  if(existing && existing.dataset.loaded === '1'){
+    _scriptPromises[src] = Promise.resolve();
+    return _scriptPromises[src];
+  }
+  const p = new Promise((resolve, reject)=>{
     const s = document.createElement('script');
-    s.src = src; s.onload = ()=>resolve(); s.onerror = ()=>reject(new Error('Не удалось загрузить '+src));
+    let settled = false;
+    const ms = timeoutMs || 12000;
+    const timer = setTimeout(()=>{
+      if(settled) return;
+      settled = true;
+      delete _scriptPromises[src];
+      try{ s.remove(); }catch(e){}
+      reject(new Error('Таймаут загрузки ' + src));
+    }, ms);
+    s.src = src;
+    s.async = true;
+    s.onload = ()=>{
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      s.dataset.loaded = '1';
+      resolve();
+    };
+    s.onerror = ()=>{
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      delete _scriptPromises[src];
+      try{ s.remove(); }catch(e){}
+      reject(new Error('Не удалось загрузить ' + src));
+    };
     document.head.appendChild(s);
   });
+  _scriptPromises[src] = p;
+  return p;
 }
-/* Загрузка с запасным источником.
-   Зачем: по данным /cam за 05.08 четверть всех сбоев камеры (113 из 455)
-   приходится ровно на этот шаг — камеру человеку дали, а библиотеки с
-   jsdelivr не доехали. Причины разные и от нас не зависят: блокировки у
-   оператора, обрыв мобильной связи посреди полутора мегабайт, корпоративные
-   фильтры. В пересчёте на неделю это около 237 человек, которые вошли во
-   врата и не смогли начать.
-   Сначала пробуем CDN — он быстрый и раздаётся с ближайшей точки. Если не
-   вышло, идём на наш собственный воркер: он до этого места заведомо доступен,
-   потому что через него уже прошли проверка подписки и таблица лидеров.
-   В обычном случае второй запрос не делается вовсе, лишней нагрузки нет. */
+/* Загрузка с запасным источником и коротким таймаутом на внешний CDN (4 с):
+   если jsdelivr подвис на мобильной сети, сразу переключаемся на api.gatesyou.ru. */
 async function loadScriptWithFallback(primary, fallback, tag){
   try{
-    await loadScriptOnce(primary);
+    await loadScriptOnce(primary, 4000);
   }catch(e){
     trackEvent('lib_fallback', tag || 'lib');
-    await loadScriptOnce(fallback);
+    await loadScriptOnce(fallback, 15000);
   }
 }
-/* СОЗДАНИЕ ДЕТЕКТОРА: сначала как обычно, при сбое — с нашего зеркала.
-
-   Раньше вызов стоял голым, без modelUrl, — а это значит адрес по умолчанию,
-   гугловский хаб. Единственная сетевая зависимость во всём запуске камеры, у
-   которой не было запасного пути: для JS-бандлов зеркало сделали, для самих
-   весов забыли. `fetch` при обрыве бросает «TypeError: Failed to fetch», и в
-   отчёте это выглядело безымянным падением модели — вторым по частоте после
-   отказа в доступе.
-
-   Порядок именно такой, а не «всегда со своего сервера»: у хаба своя раздача
-   по всему миру, она быстрее нашего воркера, и гнать через себя мегабайты для
-   всех ради меньшинства незачем. Зеркало подхватывает ровно тогда, когда до
-   хаба не дошло.
-
-   Функция одна на оба места, где детектор создаётся (запуск камеры и
-   пересоздание при переходе на процессор). Оставь мы два вызова — зеркало
-   пришлось бы прописать дважды, и однажды копии разошлись бы.
-
-   lib_fallback с меткой 'model' — чтобы наконец увидеть, как часто это
-   срабатывает. До сих пор событие считало только откаты бандлов, и пятёрка в
-   отчёте создавала ложное впечатление, что с сетью всё хорошо. */
+function createDetectorWithTimeout(cfg, ms){
+  let timedOut = false;
+  return new Promise((resolve, reject)=>{
+    const timer = setTimeout(()=>{
+      timedOut = true;
+      reject(new Error('Таймаут загрузки модели'));
+    }, ms);
+    poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, cfg).then(det=>{
+      clearTimeout(timer);
+      if(timedOut){
+        try{ if(det && det.dispose) det.dispose(); }catch(e){}
+        return;
+      }
+      resolve(det);
+    }, err=>{
+      clearTimeout(timer);
+      if(!timedOut) reject(err);
+    });
+  });
+}
 async function createPoseDetector(){
   const cfg = {
     modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
     enableSmoothing: false,
   };
   try{
-    return await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, cfg);
+    return await createDetectorWithTimeout(cfg, 4500);
   }catch(e){
-    console.warn('поза: веса модели не доехали, пробую своё зеркало', e);
+    console.warn('поза: веса модели не доехали или подвисли, пробую своё зеркало', e);
     trackEvent('lib_fallback', 'model');
     return await poseDetection.createDetector(
       poseDetection.SupportedModels.MoveNet, { ...cfg, modelUrl: MODEL_MIRROR_URL });
   }
 }
-async function ensurePoseLibsLoaded(){
-  if(!(window.tf)) await loadScriptWithFallback(POSE_LIBS.tf, POSE_LIBS_MIRROR.tf, 'tf');
-  if(!(window.poseDetection)) await loadScriptWithFallback(POSE_LIBS.pd, POSE_LIBS_MIRROR.pd, 'pd');
-  // Факт успешной загрузки фиксируем, чтобы отличить «источники не ответили»
-  // от «библиотеки есть, но модель ничего не находит».
-  Cam.libsOk = !!(window.tf && window.poseDetection);
+let _poseLibsPromise = null;
+function ensurePoseLibsLoaded(){
+  if(window.tf && window.poseDetection){
+    Cam.libsOk = true;
+    return Promise.resolve();
+  }
+  if(_poseLibsPromise) return _poseLibsPromise;
+  _poseLibsPromise = (async ()=>{
+    if(!window.tf) await loadScriptWithFallback(POSE_LIBS.tf, POSE_LIBS_MIRROR.tf, 'tf');
+    if(!window.poseDetection) await loadScriptWithFallback(POSE_LIBS.pd, POSE_LIBS_MIRROR.pd, 'pd');
+    Cam.libsOk = !!(window.tf && window.poseDetection);
+    if(!Cam.libsOk) _poseLibsPromise = null;
+  })().catch(err=>{
+    _poseLibsPromise = null;
+    throw err;
+  });
+  return _poseLibsPromise;
+}
+function preloadPoseLibs(){
+  if(window.tf && window.poseDetection) return;
+  ensurePoseLibsLoaded().catch(()=>{});
 }
 function setCamStatus(msg){
   const el = document.getElementById('camStatus');
@@ -9530,10 +9563,10 @@ async function startCamera(){
       try{
         let wb = POSE_LIBS.wasmBinaries;
         try{
-          await loadScriptOnce(POSE_LIBS.wasm);
+          await loadScriptOnce(POSE_LIBS.wasm, 4000);
         }catch(e){
           trackEvent('lib_fallback', 'wasm');
-          await loadScriptOnce(POSE_LIBS_MIRROR.wasm);
+          await loadScriptOnce(POSE_LIBS_MIRROR.wasm, 15000);
           wb = POSE_LIBS_MIRROR.wasmBinaries;
         }
         if(window.tf && tf.wasm && tf.wasm.setWasmPaths) tf.wasm.setWasmPaths(wb);
@@ -9568,6 +9601,12 @@ async function startCamera(){
     Cam.retryFeedback = '';
     Cam._backendSince = performance.now();
     trackEvent('cam_ok', Cam.backend || '', gateTag(S.raid && S.raid.gate));
+    if(S.raid && !S.raid.started) updateCalibOverlayDOM(S.raid);
+    if(S.duel && S.duel.phase === 'calib') updateDuelCalibDOM();
+    if(AB.fight && AB.fight.phase === 'calib'){
+      const abLab = document.getElementById('abCalibLabel');
+      if(abLab) abLab.textContent = 'Ищу тебя в кадре…';
+    }
     const readyEx = currentExercise();
     /* Та же ветка, что в maybeShowNoPoseHint/calibOverlayHTML, и раньше здесь
        был тот же пропуск: без plank человек, только что включивший камеру в
@@ -9828,6 +9867,15 @@ function squatIssueHint(issue){
   if(issue === 'asym')   return 'Приседай на обеих ногах сразу — сейчас сгибается только одна';
   if(issue === 'lunge')  return 'Это похоже на выпад — для приседа держи стопы рядом';
   return null;
+}
+// Мягкая проверка видимости ТОЛЬКО для этапа калибровки приседаний:
+// пока игрок просто стоит в кадре, не бракуем кадр из-за мелкой асимметрии стоп;
+// строгая проверка обеих ног и коленей остаётся в самом бою (getKneeAngle).
+function isSquatCalibVisible(keypoints){
+  const pts = {}; keypoints.forEach(k => pts[k.name] = k);
+  const ok = n => pts[n] && pts[n].score >= 0.25;
+  return ok('left_hip') && ok('right_hip') && ok('left_knee') && ok('right_knee')
+    && (ok('left_ankle') || ok('right_ankle'));
 }
 // Угол в бедре (плечо→бедро→колено) — для подъёма корпуса. В отличие от
 // отжиманий/приседаний это упражнение снимается СБОКУ (см. брейншторм про
@@ -10581,8 +10629,8 @@ function camLoop(){
         Cam._noPoseSince = 0;
         console.warn('поза: в канвас приходит пустой кадр — перехожу на подачу видео напрямую');
       }
-      if(S.screen==='duel') duelCalibration(null);
-      else if(S.screen==='abyssFight'){ if(!abyssFightLive()) abyssCalib(null); else maybeShowNoPoseHint(); }
+      if(S.screen==='duel') duelCalibration(null, null);
+      else if(S.screen==='abyssFight'){ if(!abyssFightLive()) abyssCalib(null, null); else maybeShowNoPoseHint(); }
       else if(S.raid && !S.raid.started) updateCalibration(null, null);
       else maybeShowNoPoseHint();
       return;
@@ -10630,14 +10678,18 @@ function camLoop(){
     // — отсюда берётся предсказание в drawSkeleton().
     updatePoseVelocity(pose.keypoints);
     if(S.screen==='abyssFight'){
-      // Бездна: калибровка как в дуэли, дальше — только счёт.
-      if(!abyssFightLive()){ abyssCalib(angle); return; }
+      // Бездна: калибровка принимает и угол локтя, и плечи+нос (depth), как в бою.
+      if(!abyssFightLive()){ abyssCalib(angle, depth); return; }
     } else if(S.screen==='duel'){
       // В дуэли до старта минуты идёт своя калибровка, после — только счёт.
-      if(S.duel && S.duel.phase !== 'fight'){ duelCalibration(angle); return; }
+      if(S.duel && S.duel.phase !== 'fight'){ duelCalibration(angle, depth); return; }
     } else if(S.screen==='trialFight'){
       // Пробный бой (3 отжимания): без долгой калибровки — считаем сразу.
-    } else if(S.raid && !S.raid.started){ updateCalibration(angle, depth); return; }
+    } else if(S.raid && !S.raid.started){
+      const calibAngle = (angle == null && ex === 'squat' && isSquatCalibVisible(pose.keypoints)) ? 170 : angle;
+      updateCalibration(calibAngle, depth);
+      return;
+    }
     /* Планка уходит своей дорогой и до счётчика повторов не доходит вовсе:
        порогов «вниз/вверх» у неё нет, качков нет, второго сигнала по носу
        нет — есть только удержание и время. */
@@ -11537,10 +11589,27 @@ function stopRaidCountdown(){
   S._countdownT = null;
   stopPreStartCountdown();
 }
-// Сколько нужно продержать читаемую позу подряд, чтобы Система засчитала
-// калибровку и разрешила готовиться к бою (см. PRE_START_COUNTDOWN_S ниже —
-// сам бой стартует не сразу после этого, а через отдельный отсчёт на подготовку).
-const CALIB_STABLE_MS = 1500;
+// Сколько нужно продержать читаемую позу, чтобы Система засчитала калибровку.
+// Одиночные мигания кадра до CALIB_FLICKER_GRACE_MS не сбрасывают шкалу в 0%.
+const CALIB_STABLE_MS = 800;
+const CALIB_FLICKER_GRACE_MS = 450;
+function stepCalibration(obj, tracked, now){
+  const dt = obj.calibLastAt ? Math.min(200, Math.max(0, now - obj.calibLastAt)) : 50;
+  obj.calibLastAt = now;
+  if(tracked){
+    obj.calibHeldMs = Math.min(CALIB_STABLE_MS, (obj.calibHeldMs || 0) + dt);
+    obj.calibLastGoodAt = now;
+    obj.calibPct = Math.min(100, Math.round(obj.calibHeldMs / CALIB_STABLE_MS * 100));
+    obj.calibState = obj.calibHeldMs >= CALIB_STABLE_MS ? 'ready' : 'holding';
+  } else if(obj.calibLastGoodAt && (now - obj.calibLastGoodAt) <= CALIB_FLICKER_GRACE_MS){
+    // Короткий провал уверенности сустава (1–7 кадров): держим прогресс на паузе.
+  } else {
+    obj.calibHeldMs = 0;
+    obj.calibLastGoodAt = null;
+    obj.calibPct = 0;
+    obj.calibState = 'searching';
+  }
+}
 // Защитный потолок — если распознавание так и не стабилизируется (плохой
 // свет/ракурс), всё равно не блокируем игрока навсегда.
 // Для подъёма корпуса настройка камеры (положить телефон на пол сбоку, на
@@ -11569,7 +11638,7 @@ function tickRaidCountdown(){
 // перейти из положения стоя в стойку для упражнения (упор лёжа, присед,
 // лечь для подъёма корпуса), и первые повторы либо терялись, либо считались
 // из неправильного положения. См. startPreStartCountdown()/updateCalibration().
-const PRE_START_COUNTDOWN_S = 5;
+const PRE_START_COUNTDOWN_S = 3;
 // Запускается один раз, когда калибровка впервые доходит до 'ready'. Дальше
 // тикает раз в секунду сама по себе, НЕ оглядываясь на то, держит ли Система
 // позу дальше (см. ранний return в updateCalibration()) — это ожидаемо:
@@ -11613,9 +11682,10 @@ function finishRaidCountdown(){
   if(overlay) overlay.remove();
 }
 function calibLabelFor(state){
+  if(!Cam.running && !Cam.error && state==='searching') return 'Загружаю распознавание…';
   return state==='searching' ? 'Ищу тебя в кадре…'
     : state==='holding' ? 'Вижу! Держи позу…'
-    : state==='countdown' ? 'Занимай позицию!'
+    : state==='countdown' ? 'Приготовься!'
     : 'Готово!';
 }
 function calibOverlayHTML(r){
@@ -11756,16 +11826,7 @@ function updateCalibration(angle, depth){
   const now = performance.now();
   if(r.calibStart==null) r.calibStart = now;
   const tracked = angle!=null || depth!=null;
-  if(tracked){
-    if(r.stableSince==null) r.stableSince = now;
-    const held = now - r.stableSince;
-    r.calibPct = Math.min(100, Math.round(held/CALIB_STABLE_MS*100));
-    r.calibState = held>=CALIB_STABLE_MS ? 'ready' : 'holding';
-  } else {
-    r.stableSince = null;
-    r.calibPct = 0;
-    r.calibState = 'searching';
-  }
+  stepCalibration(r, tracked, now);
   updateCalibOverlayDOM(r);
   if(r.calibState==='ready'){ startPreStartCountdown(); return; }
   const maxMs = CALIB_MAX_MS[currentExercise()] || 15000;
@@ -13523,19 +13584,13 @@ function startDuel(rated){
    поймать сложные ракурсы трёх упражнений, здесь всегда отжимания.
    Главное — минута НЕ начинается, пока Система не увидела человека: иначе
    первые секунды съедаются постановкой телефона, а они самые дорогие. */
-function duelCalibration(angle){
+function duelCalibration(angle, depth){
   const d = S.duel;
   if(!d || d.phase !== 'calib') return;
   const now = performance.now();
   if(d.calibStart == null) d.calibStart = now;
-  if(angle != null){
-    if(d.stableSince == null) d.stableSince = now;
-    const held = now - d.stableSince;
-    d.calibPct = Math.min(100, Math.round(held / CALIB_STABLE_MS * 100));
-    d.calibState = held >= CALIB_STABLE_MS ? 'ready' : 'holding';
-  } else {
-    d.stableSince = null; d.calibPct = 0; d.calibState = 'searching';
-  }
+  const tracked = angle != null || depth != null;
+  stepCalibration(d, tracked, now);
   updateDuelCalibDOM();
   if(d.calibState === 'ready') startDuelCountdown();
 }
@@ -15077,6 +15132,9 @@ function boot(){
   // (см. openDuelHome()). Запрос на каждый запуск приложения был бы потрачен
   // впустую у всех, кто в режим вообще не заходит.
   startPresenceHeartbeat();
+  // Тихо подгружаем TF.js и PoseDetection в фоне, чтобы при входе во врата
+  // не тратить 5–10 секунд на скачивание скриптов.
+  setTimeout(preloadPoseLibs, 1800);
 }
 boot();
 
