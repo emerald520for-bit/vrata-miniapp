@@ -2748,6 +2748,68 @@ const S = {
 const TG = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 const inTelegram = !!(TG && TG.initData);
 
+/* ============ Умный автовыбор рабочего хоста API ============
+   Часть российских провайдеров режет Cloudflare ECH на api.gatesyou.ru,
+   часть — домен workers.dev. Стартуем с проверенного workers.dev, а при
+   сетевой ошибке или зависании >3.5 с автоматически переключаемся на
+   api.gatesyou.ru (и наоборот), запоминая рабочий хост на всю сессию.
+   Таймаут гарантирует, что ни один экран не зависнет в «Загружаю…» вечно. */
+const API_HOST_PRIMARY  = 'https://vrata-bot.emerald520for.workers.dev';
+const API_HOST_FALLBACK = 'https://api.gatesyou.ru';
+const API_FAILOVER_MS   = 3500;
+const API_TOTAL_MS      = 9000;
+let _apiHost = API_HOST_PRIMARY;
+let _apiAlt  = API_HOST_FALLBACK;
+let _apiLocked = false;
+function apiUrlFor(url){
+  if(typeof url !== 'string') return url;
+  if(url.startsWith(API_HOST_FALLBACK)) return _apiHost + url.slice(API_HOST_FALLBACK.length);
+  if(url.startsWith(API_HOST_PRIMARY))  return _apiHost + url.slice(API_HOST_PRIMARY.length);
+  return url;
+}
+(function installApiFailoverFetch(){
+  if(typeof window === 'undefined' || typeof window.fetch !== 'function') return;
+  const rawFetch = window.fetch.bind(window);
+  function fetchTimed(url, init, ms){
+    if(typeof AbortController === 'undefined') return rawFetch(url, init);
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, ms);
+    const opts = init ? Object.assign({}, init) : {};
+    if(init && init.signal){
+      if(init.signal.aborted){ clearTimeout(timer); ctrl.abort(); }
+      else init.signal.addEventListener('abort', ()=>{ clearTimeout(timer); try{ ctrl.abort(); }catch(e){} }, { once:true });
+    }
+    opts.signal = ctrl.signal;
+    return rawFetch(url, opts).finally(()=>clearTimeout(timer));
+  }
+  window.fetch = function(input, init){
+    const origUrl = typeof input === 'string' ? input : (input && input.url);
+    const isOurApi = typeof origUrl === 'string' &&
+      (origUrl.startsWith(API_HOST_FALLBACK) || origUrl.startsWith(API_HOST_PRIMARY));
+    if(!isOurApi) return rawFetch(input, init);
+    const path = origUrl.startsWith(API_HOST_FALLBACK)
+      ? origUrl.slice(API_HOST_FALLBACK.length)
+      : origUrl.slice(API_HOST_PRIMARY.length);
+    const isHeavy = path.startsWith('/lib/') || path.startsWith('/model/');
+    const primaryHost = _apiHost;
+    const altHost = _apiAlt;
+    const firstMs = isHeavy ? 10000 : (_apiLocked ? API_TOTAL_MS : API_FAILOVER_MS);
+    return fetchTimed(primaryHost + path, init, firstMs).then(res=>{
+      _apiHost = primaryHost;
+      _apiAlt = altHost;
+      _apiLocked = true;
+      return res;
+    }, ()=>{
+      return fetchTimed(altHost + path, init, isHeavy ? 15000 : API_TOTAL_MS).then(res=>{
+        _apiHost = altHost;
+        _apiAlt = primaryHost;
+        _apiLocked = true;
+        return res;
+      });
+    });
+  };
+})();
+
 /* ============ Напоминания "Ежедневный призыв" на сервере ============
    Мини-апп сам ничего не присылает — он только сообщает боту-воркеру на
    Cloudflare, во сколько (по UTC) написать пользователю. Сам пуш шлёт бот,
@@ -4155,7 +4217,7 @@ const Items = {
   catalog: null,   // { trophies:[], gear:[], recipes:[], chests:[] }
   loading: false,
   error: false,
-  seen: false,     // смотрел ли инвентарь после последней находки (красная точка)
+  seen: true,      // смотрел ли инвентарь после последней находки (красная точка — только после реального дропа/сундука)
 };
 
 /* Сцена открытия сундука. Отдельный объект, а не поля в S, по той же причине,
@@ -4506,7 +4568,7 @@ function openGuild(){
 function openGuildPreview(id){
   if(!id) return;
   Guild.previewId = id; Guild.preview = null; Guild.previewError = false;
-  S.prevScreen = S.screen;
+  S.guildPreviewBack = (S.screen && S.screen !== 'guildPreview') ? S.screen : 'guild';
   go('guildPreview');
   loadGuildPreview(id);
 }
@@ -4960,16 +5022,16 @@ function tgBack(){
       go(S.prevScreen||'profile'); return;
     case 'otherProfile':
       if(_modalEl){ closeModal(); return; }
-      go(S.prevScreen||'rank'); return;
+      go(S.otherBack && S.otherBack !== 'otherProfile' ? S.otherBack : 'rank'); return;
     case 'guildPreview':
       if(_modalEl){ closeModal(); return; }
-      go(S.prevScreen||'guild'); return;
+      go(S.guildPreviewBack && S.guildPreviewBack !== 'guildPreview' ? S.guildPreviewBack : 'guild'); return;
     case 'friends': go(S.prevScreen||'profile'); return;
     case 'rename': go(S.prevScreen||'profile'); return;
     case 'shop':
       if(_modalEl){ closeModal(); return; }
       go(S.prevScreen||'profile'); return;
-    case 'instructions': go(S.prevScreen||'settings'); return;
+    case 'instructions': go('settings'); return;
     case 'gatePreview': go('map'); return;
     case 'duel': abortDuel(); return;
     case 'duelHome': go('hub'); return;
@@ -7044,7 +7106,7 @@ function paymentUrlForCurrentUser(){
   // как раньше он же уходил в _param_chat_id прямо в адресе Prodamus. Он
   // определяет только то, чью подписку продлить после РЕАЛЬНОЙ оплаты;
   // само зачисление происходит лишь после проверки подписи вебхука.
-  return PAY_REDIRECT_URL + '?uid=' + encodeURIComponent(uid);
+  return apiUrlFor(PAY_REDIRECT_URL) + '?uid=' + encodeURIComponent(uid);
 }
 function openExternalLink(url){
   if(TG && TG.openLink){ try{ TG.openLink(url, {try_instant_view:false}); return; }catch(e){} }
@@ -9244,7 +9306,7 @@ async function loadScriptWithFallback(primary, fallback, tag){
     await loadScriptOnce(primary, 4000);
   }catch(e){
     trackEvent('lib_fallback', tag || 'lib');
-    await loadScriptOnce(fallback, 15000);
+    await loadScriptOnce(apiUrlFor(fallback), 15000);
   }
 }
 function createDetectorWithTimeout(cfg, ms){
@@ -12477,7 +12539,7 @@ function rGuildPreview(){
   }
   h(`<div class="screen">
     <div class="topbar">
-      <button class="back" onclick="go(S.prevScreen||'guild')">‹</button>
+      <button class="back" onclick="go(S.guildPreviewBack&&S.guildPreviewBack!=='guildPreview'?S.guildPreviewBack:'guild')">‹</button>
       <h2 style="margin:0;font-size:20px">Гильдия</h2>
     </div>
     ${body}
@@ -13150,7 +13212,7 @@ function openOtherProfile(uid){
   if(!uid || !TG || !TG.initData) return;
   S.otherUid = String(uid);
   S.otherData = null; S.otherLoading = true; S.otherError = false;
-  S.prevScreen = S.screen;
+  S.otherBack = (S.screen && S.screen !== 'otherProfile') ? S.screen : 'rank';
   go('otherProfile');
   fetch(PROFILE_API_URL + '?uid=' + encodeURIComponent(uid), { headers:{ 'X-Init-Data':TG.initData } })
     .then(r=>{ if(!r.ok) throw new Error('bad'); return r.json(); })
@@ -13227,7 +13289,7 @@ function rOtherProfile(){
   }
   h(`<div class="screen">
     <div class="topbar">
-      <button class="back" onclick="go(S.prevScreen||'rank')">‹</button>
+      <button class="back" onclick="go(S.otherBack&&S.otherBack!=='otherProfile'?S.otherBack:'rank')">‹</button>
       <h2 style="margin:0;font-size:20px">Профиль охотника</h2>
     </div>
     ${body}
@@ -15140,7 +15202,7 @@ function rSettings(){
         <span>Упоминать меня в канале проекта</span>
         <span class="toggle-pill ${st.channelHide?'':'on'}">${st.channelHide?'ВЫКЛ':'ВКЛ'}</span>
       </button>
-      <button class="toggle-row" onclick="S.prevScreen='settings';go('instructions')">
+      <button class="toggle-row" onclick="go('instructions')">
         <span>Инструкции</span>
         <span class="sub" style="font-size:12.5px">Как ставить телефон →</span>
       </button>
@@ -15193,7 +15255,7 @@ function instructionBlockHTML(trackKey, exercise, emoji, label){
 }
 function rInstructions(){
   h(`<div class="screen">
-    <div class="topbar"><button class="back" onclick="go(S.prevScreen||'settings')">‹</button>
+    <div class="topbar"><button class="back" onclick="go('settings')">‹</button>
       <h2 style="margin:0;font-size:20px">Инструкции</h2>
     </div>
 
