@@ -2495,6 +2495,69 @@ svg.abf-win-img{height:70%}
 .hb-mt-c.on{border-color:var(--text);color:var(--text);background:var(--panel-2)}
 .hb-first-note{margin-top:12px;background:var(--panel);border:1.5px dashed var(--line-2);padding:11px 12px;font-size:12px;line-height:1.45;color:var(--muted)}
 
+/* ---- Хаб 1А: Системный терминал (единая стилистика ВРАТ) ---- */
+.hb-pbar{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;background:var(--panel);border:2px solid var(--line);border-left:3px solid var(--mana);color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
+.hb-pbar:active{background:var(--panel-2)}
+.hb-pbar .hb-ava{width:46px;height:46px}
+.hb-pbar .hb-ava-l{font-size:22px}
+.hb-pbar .hb-who{display:block;flex:1;min-width:0}
+.hb-pmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hb-pbar .hb-nm{font-size:17px}
+.hb-prank{font-family:Oswald,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(233,184,97,.55);padding:1px 6px;line-height:1.25;text-transform:uppercase;flex:none}
+.hb-pstats{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+.hb-pstats b{color:var(--text);font-weight:700}
+.hb-pxp{display:block;height:4px;background:var(--panel-2);margin-top:5px;position:relative}
+.hb-pxp i{position:absolute;left:0;top:0;bottom:0;background:var(--mana)}
+.hb-pgo{flex:none;font-family:Oswald,sans-serif;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mana);white-space:nowrap}
+
+.hb-term{margin-top:10px;padding:13px 13px 14px;background:linear-gradient(180deg,#1b1730 0%,#12101c 100%);border:2px solid var(--mana);position:relative}
+.hb-term::before,.hb-term::after{content:'';position:absolute;width:10px;height:10px;border-color:var(--text);border-style:solid;pointer-events:none}
+.hb-term::before{top:-2px;left:-2px;border-width:2px 0 0 2px}
+.hb-term::after{bottom:-2px;right:-2px;border-width:0 2px 2px 0}
+.hb-term-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hb-term-tag{display:flex;align-items:center;gap:6px;font-family:Oswald,sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--mana);text-transform:uppercase}
+.hb-term-tag .bang{width:15px;height:15px;border:1.5px solid var(--mana);display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--mana)}
+.hb-term-map{background:none;border:1px solid var(--line-2);color:var(--text);font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;cursor:pointer}
+.hb-term-map:active{background:var(--panel-2)}
+
+.hb-ex{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:11px}
+.hb-ex-b{background:var(--void);border:1.5px solid var(--line);color:var(--muted);padding:7px 2px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-ex-b.on{border-color:var(--mana);background:rgba(142,107,255,.2);color:var(--text)}
+
+.hb-gate-row{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.hb-gate-ico{width:54px;height:54px;background:var(--void);border:1.5px solid var(--mana);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.hb-gate-ico img{width:100%;height:100%;object-fit:contain}
+.hb-gate-nm{font-family:Oswald,sans-serif;font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;color:var(--text)}
+.hb-gate-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.hb-gate-sub b{color:var(--text)}
+.hb-gate-prog{height:4px;background:var(--panel-2);margin-top:7px;position:relative}
+.hb-gate-prog i{position:absolute;left:0;top:0;bottom:0;background:var(--mana)}
+
+.hb-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hb-mode{background:var(--panel);border:2px solid var(--line);padding:11px;text-align:left;color:var(--text);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;position:relative}
+.hb-mode:active{background:var(--panel-2)}
+.hb-mode.ab{border-top:2px solid var(--mana);background:linear-gradient(180deg,#1c1634 0%,var(--panel) 100%)}
+.hb-mode.ar{border-top:2px solid var(--gold);background:linear-gradient(180deg,#231c12 0%,var(--panel) 100%)}
+.hb-mode-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hb-mode-t{display:flex;align-items:center;gap:6px;font-family:Oswald,sans-serif;font-size:14.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.hb-mode-t svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+.hb-mode.ab .hb-mode-t svg,.hb-mode.ab .hb-mode-arr{color:var(--mana)}
+.hb-mode.ar .hb-mode-t svg,.hb-mode.ar .hb-mode-arr{color:var(--gold)}
+.hb-mode-arr{font-family:Oswald,sans-serif;font-size:18px;line-height:1}
+.hb-mode-s{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.3}
+.hb-mode-f{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.05em;margin-top:8px;display:flex;align-items:center;gap:6px;text-transform:uppercase}
+.hb-mode.ab .hb-mode-f{color:var(--mana)}
+.hb-mode.ar .hb-mode-f{color:var(--gold)}
+
+.hb-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hb-dbtn{background:var(--panel);border:2px solid var(--line);padding:10px 4px 9px;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;position:relative;font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.hb-dbtn:active{background:var(--panel-2);border-color:var(--mana)}
+.hb-dbtn svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:1.6}
+.hb-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;background:var(--danger);color:#fff;font-family:Oswald,sans-serif;font-size:9.5px;font-weight:600;display:flex;align-items:center;justify-content:center;line-height:1}
+.hb-badge.ok{background:var(--ok);color:#0B0A10}
+.nav.nav5 .nb{position:relative}
+.nav.nav5 .nb .nb-dot{position:absolute;top:7px;right:calc(50% - 15px);width:7px;height:7px;background:var(--danger)}
+
 .fw-perk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:#F4E7C8}
 .fw-price{margin-top:12px;padding:10px 12px;background:rgba(233,184,97,.08);border:1px solid rgba(233,184,97,.35);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .btn.gold-btn{background:var(--gold);color:#0B0A10;box-shadow:3px 3px 0 var(--text)}
@@ -4145,7 +4208,7 @@ function loadItems(force){
       Items.equip = data.equip || { weapon:null, aura:null, frame:null };
       Items.catalog = data.catalog || null;
       Items.loading = false;
-      if(S.screen==='inventory') render({ keepScroll:true });
+      if(S.screen==='inventory' || S.screen==='hub') render({ keepScroll:true });
     })
     .catch(()=>{ Items.loading = false; Items.error = true;
       if(S.screen==='inventory') render({ keepScroll:true }); });
@@ -4910,6 +4973,7 @@ function tgBack(){
     case 'gatePreview': go('map'); return;
     case 'duel': abortDuel(); return;
     case 'duelHome': go('hub'); return;
+    case 'guild': go('hub'); return;
     case 'duelResult':
       if(S.duelResult && S.duelResult.pending) return;   // результат ещё сохраняется
       openDuelHome(); return;
@@ -4927,7 +4991,7 @@ function tgBack(){
 }
 function updateTgBackButton(){
   if(!TG || !TG.BackButton) return;
-  const show = ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','otherProfile','guildPreview','friends','shop','profile','map','abyss','abyssFight'].includes(S.screen);
+  const show = ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','otherProfile','guild','guildPreview','friends','shop','profile','map','abyss','abyssFight'].includes(S.screen);
   try{ show ? TG.BackButton.show() : TG.BackButton.hide(); }catch(e){}
 }
 /* Блокировка свайпа-вниз нужна ТОЛЬКО во время подхода — иначе на экранах с
@@ -8081,23 +8145,71 @@ function setNewbieTrack(track){
   saveState();
   render({ keepScroll:true });
 }
+function setHubTrack(track){
+  if(!TRACKS[track] || S.currentTrack === track) return;
+  S.currentTrack = track;
+  saveState();
+  render({ keepScroll:true });
+}
+function openHubInventory(tab){
+  S.prevScreen = S.screen;
+  S.invTab = tab || 'trophy';
+  Items.seen = true;
+  if(!Items.have && !Items.loading) loadItems();
+  go('inventory');
+}
+function readyRecipesCount(){
+  if(!Items.catalog || !Items.catalog.recipes) return 0;
+  let n = 0;
+  for(const r of Items.catalog.recipes){
+    if(recipeState(r).ready) n++;
+  }
+  return n;
+}
+function quickStartFight(){
+  const track = S.currentTrack || 'strength';
+  if(gatesLockedNow()){ go('map'); return; }
+  const nx = nextGateOf(track);
+  if(!nx){ go('map'); return; }
+  const st = gateStateOf(track, nx.g, nx.i);
+  if(st === 'open'){ enterGate(track, nx.g.id); return; }
+  if(st === 'seq' || st === 'pay'){ showGatePreview(track, nx.g.id); return; }
+  go('map');
+}
+const HUB_SVG = {
+  abyss:'<svg viewBox="0 0 24 24"><path d="M12 3c2.5 3.2 5 5.6 5 9a5 5 0 1 1-10 0c0-2 1-4 2.5-5.5.2 1.8 1.2 2.8 2.5 2.8-.6-2-.7-4.1 0-6.3z"/></svg>',
+  arena:'<svg viewBox="0 0 24 24"><path d="M4 4l10 10M14 14l-2 4M14 14l4-2M20 4L10 14M10 14l2 4M10 14l-4-2"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2M9 13h6"/></svg>',
+  forge:'<svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3zM12 10L5 17l2 2 7-7M4 20h16"/></svg>',
+  shop:'<svg viewBox="0 0 24 24"><path d="M12 3l7 6-7 12-7-12 7-6zM5 9h14"/></svg>',
+  clan:'<svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h12l-3 4 3 4H6"/></svg>',
+};
+const HUB_TRACK_NAMES = { strength:'Отжимания', endurance:'Приседания', core:'Пресс', stamina:'Планка' };
+
 function rHub(){
   const a = S.ans;
   const T = TRACKS[S.currentTrack] || TRACKS.strength;
   const nx = nextGateOf(S.currentTrack);
   const eq = (typeof Items !== 'undefined' && Items.equip) || {};
+  const today = (S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0);
+  const todayLabel = today > 0
+    ? `${today} повт.`
+    : ((S.plankSecToday||0) > 0 ? fmtHold(S.plankSecToday) : '0 повт.');
   const ava = (eq.avatar || eq.frame || eq.aura)
-    ? avatarBadge({ size:52, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:a.name })
+    ? avatarBadge({ size:42, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:a.name })
     : `<span class="hb-ava-l">${escapeHtml(((a.name||'?').trim().charAt(0)||'?').toUpperCase())}</span>`;
-  const hubHeader = `<div class="hb-hd">
-      <button class="hb-ava" onclick="openProfile()" aria-label="Профиль">${ava}</button>
-      <div class="hb-who" onclick="openProfile()">
-        <div class="hb-nm">${escapeHtml(a.name) || 'Охотник'}</div>
-        <div class="hb-bar"><i style="width:${Math.max(0,Math.min(100,S.xp))}%"></i></div>
-        <div class="hb-bt"><span>Уровень ${S.level}</span><span>${S.xp} / 100</span></div>
-      </div>
-      <div class="hb-rk">${S.rank}<span>РАНГ</span></div>
-    </div>`;
+  const hubHeader = `<button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
+      <span class="hb-ava">${ava}</span>
+      <span class="hb-who">
+        <span class="hb-pmeta">
+          <span class="hb-nm">${escapeHtml(a.name) || 'Охотник'}</span>
+          <span class="hb-prank">${S.rank} · УР. ${S.level}</span>
+        </span>
+        <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b> · Сегодня: <b>${todayLabel}</b></span>
+        <span class="hb-pxp"><i style="width:${Math.max(0,Math.min(100,S.xp))}%"></i></span>
+      </span>
+      <span class="hb-pgo">Профиль ›</span>
+    </button>`;
 
   /* Упрощённый Хаб новичка (до закрытия первых врат): убираем перегруз из
      десяти блоков и оставляем один понятный фокус — первые врата и выбор
@@ -8108,14 +8220,13 @@ function rHub(){
     const totalVal = g.mobs ? g.mobs.reduce((acc,m)=>acc+m.maxHp,0) : 16;
     const isPlank = firstMob && isHoldExercise(mobExercise(firstMob));
     const goalText = isPlank ? (totalVal + ' сек') : (totalVal + ' ' + pluralRuClient(totalVal, ['повтор','повтора','повторов']));
-    const trackNames = { strength:'Отжимания', endurance:'Приседания', core:'Пресс', stamina:'Планка' };
     h(`<div class="screen hb">
       ${hubHeader}
       ${trialWarnHTML()}
       <div class="hb-first">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
           <span class="hb-first-badge">ШАГ 1 · ПЕРВЫЕ ВРАТА</span>
-          <span class="sub" style="font-size:11.5px">${escapeHtml(trackNames[S.currentTrack] || T.short)}</span>
+          <span class="sub" style="font-size:11.5px">${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}</span>
         </div>
         <div class="hb-first-row">
           <div class="hb-first-ico">${firstMob ? mobVisual(firstMob.kind, 56, firstMob.name) : ''}</div>
@@ -8128,43 +8239,115 @@ function rHub(){
         ${S.trialFightDone ? '' : `<button class="btn ghost" style="margin-top:8px;width:100%" onclick="startTrialFight()">Проверить камеру (3 отжимания) ›</button>`}
       </div>
       <div class="hb-lbl" style="margin-top:14px">Выбрать упражнение</div>
-      <div class="hb-mt">${Object.keys(trackNames).map(k=>
-        `<button class="hb-mt-c ${S.currentTrack===k?'on':''}" onclick="setNewbieTrack('${k}')">${trackNames[k]}</button>`
+      <div class="hb-mt">${Object.keys(HUB_TRACK_NAMES).map(k=>
+        `<button class="hb-mt-c ${S.currentTrack===k?'on':''}" onclick="setNewbieTrack('${k}')">${HUB_TRACK_NAMES[k]}</button>`
       ).join('')}</div>
       <div class="hb-first-note">
         <div class="display" style="font-size:12px;color:var(--gold);margin-bottom:3px">ПОСЛЕ ПЕРВЫХ ВРАТ ОТКРОЕТСЯ ПОЛНЫЙ ШТАБ</div>
-        Бездна с 12 боссами, подробная статистика дня, серия, кузница и все 4 пути. Сейчас главное — закрыть первые врата.
+        Бездна с 12 боссами, Арена, кузница, сундуки и все 4 пути. Сейчас главное — закрыть первые врата.
       </div>
       ${navBar('hub')}
     </div>`);
     return;
   }
 
-  const today = (S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0);
-  let next;
-  if(gatesLockedNow()) next = trialWallHTML();
-  else if(nx) next = gateHeroHTML(S.currentTrack, nx.g, nx.i, { compact:true, label:T.short });
-  else next = `<div class="hb-empty">Путь «${escapeHtml(T.short)}» пройден до конца. Выбери другой ниже.</div>`;
+  const tp = trackProgress(S.currentTrack);
+  const trackPct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;
+  let termBody = '';
+  if(gatesLockedNow()){
+    termBody = trialWallHTML();
+  } else if(nx){
+    const g = nx.g;
+    const st = gateStateOf(S.currentTrack, g, nx.i);
+    const rs = st === 'open' ? raidSaveFor(S.currentTrack, g.id) : null;
+    const firstMob = g.mobs && g.mobs[0];
+    const totalVal = g.mobs ? g.mobs.reduce((acc,m)=>acc+m.maxHp,0) : 0;
+    const isPlank = firstMob && isHoldExercise(mobExercise(firstMob));
+    const goalText = totalVal
+      ? (isPlank ? (totalVal + ' сек') : (totalVal + ' ' + pluralRuClient(totalVal, ['повтор','повтора','повторов'])))
+      : '';
+    const ctaText = st === 'pay' ? 'Открыть по контракту'
+      : st === 'seq' ? 'Посмотреть врата'
+      : rs ? `Продолжить (${rs.idx}/${rs.n})`
+      : 'Войти во врата';
+    const ctaCls = st === 'pay' ? 'btn gold-btn' : 'btn';
+    termBody = `
+      <div class="hb-gate-row">
+        <div class="hb-gate-ico">${firstMob ? mobVisual(firstMob.kind, 50, firstMob.name) : ''}</div>
+        <div style="flex:1;min-width:0">
+          <div class="hb-gate-nm">${escapeHtml(g.name)}</div>
+          <div class="hb-gate-sub">${escapeHtml(gateStageText(g))}${gateMobsText(g) ? ' · ' + escapeHtml(gateMobsText(g)) : ''}${goalText ? ' · <b>' + goalText + '</b>' : ''}</div>
+          <div class="hb-gate-prog"><i style="width:${Math.max(4, trackPct)}%"></i></div>
+        </div>
+      </div>
+      <button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>`;
+  } else {
+    termBody = `<div class="hb-empty" style="margin-bottom:10px">Путь «${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}» пройден до конца. Выбери другое упражнение выше.</div>
+      <button class="btn ghost" onclick="go('map')">Открыть карту врат</button>`;
+  }
+
+  // Данные Бездны для левой карточки режимов
+  const abSt = AB.st, abCfg = AB.cfg;
+  const abSub = (abSt && abCfg && abCfg.bosses[abSt.boss])
+    ? `Босс ${abSt.boss + 1}/${abCfg.bosses.length} · ${escapeHtml(abCfg.bosses[abSt.boss].name)}`
+    : '12 боссов без таймера';
+  const abPend = (abSt && abCfg) ? abPendingNow() : null;
+  const abReady = !!(abPend && (abPend.gems > 0 || abPend.dmg > 0) && (abSt.mine || abSt.helper));
+  const abFoot = abSt
+    ? `${abGems(abSt.gems)}${abReady ? ' <span class="ab-dot" style="margin-left:2px"></span>' : ''}`
+    : 'Меч и шахта';
+
+  // Бейджи для Сумки и Кузни
+  const chestsN = myChests().reduce((acc, c) => acc + itemCount(c.id), 0);
+  const bagBadge = chestsN > 0 ? `<span class="hb-badge">${chestsN}</span>`
+    : (!Items.seen ? `<span class="hb-badge">!</span>` : '');
+  const forgeReady = readyRecipesCount();
+  const forgeBadge = forgeReady > 0 ? `<span class="hb-badge ok">${forgeReady}</span>` : '';
+
   h(`<div class="screen hb">
     ${hubHeader}
     ${trialWarnHTML()}
-    <div class="hb-lbl">Следующие врата</div>
-    ${next}
-    <div class="hb-two">
-      <div class="hb-card"><div class="k">Сегодня</div><div class="v">${today}<small> повт.</small></div><div class="s">призыв в ${escapeHtml(a.time||'—')}</div></div>
-      <div class="hb-card"><div class="k">Серия</div><div class="v">${S.streak}<small> ${pluralRuClient(S.streak,['день','дня','дней'])}</small></div><div class="s">режим: ${a.days ? a.days+' дн. в неделю' : '—'}</div></div>
+
+    <div class="hb-term">
+      <div class="hb-term-top">
+        <div class="hb-term-tag"><span class="bang">!</span> СЛЕДУЮЩАЯ ТРЕНИРОВКА</div>
+        <button class="hb-term-map" onclick="go('map')">Карта ${String(tp.done).padStart(2,'0')}/${tp.total} ›</button>
+      </div>
+      <div class="hb-ex">${Object.keys(HUB_TRACK_NAMES).map(k=>
+        `<button class="hb-ex-b ${S.currentTrack===k?'on':''}" onclick="setHubTrack('${k}')">${HUB_TRACK_NAMES[k]}</button>`
+      ).join('')}</div>
+      ${termBody}
     </div>
+
+    <div class="hb-lbl">Боевые режимы</div>
+    <div class="hb-modes">
+      <button class="hb-mode ab" onclick="openAbyss('hub')">
+        <div>
+          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.abyss}<span>Бездна</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-s">${abSub}</div>
+        </div>
+        <div class="hb-mode-f">${abFoot}</div>
+      </button>
+      <button class="hb-mode ar" onclick="openDuelHome()">
+        <div>
+          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.arena}<span>Арена</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-s">Дуэли 1 на 1</div>
+        </div>
+        <div class="hb-mode-f">Отжимания · камера</div>
+      </button>
+    </div>
+
     ${riftHTML()}
-    ${abyssEntryHTML('hub')}
     ${hintHTML()}
-    <div class="hb-lbl">Пути</div>
-    <div class="hb-paths">${Object.values(TRACKS).map(t=>{
-      const p = trackProgress(t.key);
-      const pct = p.total ? Math.round(p.done/p.total*100) : 0;
-      return `<button class="hb-path ${S.currentTrack===t.key?'on':''}" onclick="hubOpenTrack('${t.key}')">
-        <span class="ic">${icon(t.iconKey,24,t.iconFallback)}</span><span class="t">${escapeHtml(TRACK_CAPS[t.key]||t.short)}</span>
-        <span class="b"><i style="width:${pct}%"></i></span><span class="c">${p.done}/${p.total}</span></button>`;
-    }).join('')}</div>
+
+    <div class="hb-lbl">Снаряжение и Клан</div>
+    <div class="hb-dock">
+      <button class="hb-dbtn" onclick="openHubInventory('trophy')">${bagBadge}${HUB_SVG.bag}<span>Сумка</span></button>
+      <button class="hb-dbtn" onclick="openHubInventory('recipe')">${forgeBadge}${HUB_SVG.forge}<span>Кузня</span></button>
+      <button class="hb-dbtn" onclick="openShop()">${HUB_SVG.shop}<span>Лавка</span></button>
+      <button class="hb-dbtn" onclick="openGuild()">${HUB_SVG.clan}<span>Клан</span></button>
+    </div>
+
     ${navBar('hub')}
   </div>`);
   loadRift();
@@ -8237,19 +8420,20 @@ function rMap(){
    гильдий. */
 const NAV_SVG = {
   hub:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
-  arena:'<svg viewBox="0 0 24 24"><path d="M4 4l10 10M14 14l-2 4M14 14l4-2M20 4L10 14M10 14l2 4M10 14l-4-2"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/></svg>',
   top:'<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6h4v6M11 20V9h4v11M15 20v-8h4"/></svg>',
-  guild:'<svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h12l-3 4 3 4H6"/></svg>'
+  profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>'
 };
-/* Нижнее меню (редизайн): Хаб · Арена · ромб «В бой» · Топ · Клан.
-   «В бой» открывает карту-главы текущего пути (экран 'map'). Профиль — по
-   аватару в хабе и по иконке profileIconHTML() на остальных экранах. */
+/* Нижнее меню (1А): Штаб · Карта · ромб «В бой» · Топ · Профиль.
+   «В бой» сразу запускает следующие врата текущего упражнения;
+   Профиль доступен с любого экрана в 1 тап. */
 function navBar(on){
-  const b = (k,lbl,ico,act)=>`<button class="nb ${on===k?'on':''}" onclick="${act}">${NAV_SVG[ico]}<span>${lbl}</span></button>`;
+  const hasAlert = !Items.seen || myChests().length > 0;
+  const b = (k,lbl,ico,act,dot)=>`<button class="nb ${on===k?'on':''}" onclick="${act}">${NAV_SVG[ico]}<span>${lbl}</span>${dot?'<i class="nb-dot"></i>':''}</button>`;
   return `<div class="nav-spacer"></div><div class="nav nav5">
-    ${b('hub','Хаб','hub',"go('hub')")}${b('duel','Арена','arena','openDuelHome()')}
-    <button class="nav-fight ${on==='map'?'on':''}" onclick="go('map')" aria-label="В бой"><span>В<br>бой</span></button>
-    ${b('rank','Топ','top',"go('rank')")}${b('guild','Клан','guild','openGuild()')}
+    ${b('hub','Штаб','hub',"go('hub')")}${b('map','Карта','map',"go('map')")}
+    <button class="nav-fight" onclick="quickStartFight()" aria-label="В бой"><span>В<br>бой</span></button>
+    ${b('rank','Топ','top',"go('rank')")}${b('profile','Профиль','profile','openProfile()',hasAlert)}
   </div>`;
 }
 /* Иконка профиля для шапок экранов, где нет полного ряда переключателей
@@ -12204,8 +12388,9 @@ function rGuild(){
     body = guildBrowseHTML();
   }
   h(`<div class="screen">
-    <div class="topbar" style="justify-content:space-between">
-      <h2 style="margin:0;font-size:20px">Гильдия</h2>
+    <div class="topbar">
+      <button class="back" onclick="go('hub')" aria-label="Назад">‹</button>
+      <h2 style="margin:0;font-size:20px;flex:1">Гильдия</h2>
       ${profileIconHTML()}
     </div>
     ${hintHTML()}
@@ -13924,8 +14109,9 @@ function rDuelHome(){
   const resetTxt = st && st.resetAt ? duelResetText(st.resetAt) : '';
   const modeSw = `<div class="ae-modesw">${[30,60].map(m=>`<button class="${m===mode?'on':''}" onclick="setDuelMode(${m})"><b>${m===30?'30 СЕК':'1 МИН'}</b><span>${m===30?'рывок':'выносливость'}</span></button>`).join('')}</div>`;
   h(`<div class="screen">
-    <div class="hdr" style="width:100%">
-      <h2 style="margin:0">Арена теней</h2>
+    <div class="hdr" style="width:100%;display:flex;align-items:center;gap:10px">
+      <button class="back" onclick="go('hub')" aria-label="Назад">‹</button>
+      <h2 style="margin:0;flex:1">Арена теней</h2>
       ${profileIconHTML()}
     </div>
     ${modeSw}
@@ -14693,7 +14879,7 @@ function rProfile(){
       <div class="sub" style="font-size:14px">Призыв во врата: <b>${escapeHtml(a.time||'—')}</b>. Выполни рейд сегодня, чтобы сохранить серию.</div>
     </div>
     <div style="flex:1"></div>
-    ${navBar('')}
+    ${navBar('profile')}
   </div>`);
 }
 function rankProgressHTML(){
