@@ -9112,7 +9112,7 @@ const Cam = {
    координатам видео (см. camLoop), так что вся остальная логика — отрисовка
    скелета, углы, калибровка — работает ровно как раньше и ничего не знает
    про уменьшение. Камера, её разрешение и картинка на экране не затронуты. */
-const POSE_INPUT_MAX_SIDE = 256;
+const POSE_INPUT_MAX_SIDE = 320;
 /* Через сколько миллисекунд полного отсутствия поз считать, что виноват не
    человек вне кадра, а пустой кадр, и переходить на запасной путь. Три
    секунды — заметно дольше, чем нужно человеку, чтобы просто войти в кадр,
@@ -10002,6 +10002,7 @@ function stopCamera(){
   Cam._plankHeldMs = 0; Cam._plankLastAt = null; Cam._plankSagSince = 0; Cam._plankOk = null;
   Cam._poseSince = null; Cam.uncountedSwings = 0; Cam._swExtreme = null; Cam._swPhase = 'up'; Cam.repStuckSent = null; Cam.coachOff = false;
   Cam.depthBaseline = null; Cam.depthDisplaced = false;
+  Cam._pushupTopY = null; Cam._pushupTopW = null; Cam._pushupDropOk = false; Cam._pushupNoDropHint = false;
   Cam.smoothPts = {}; Cam.lastKeypoints = null; Cam.lastExercise = null;
   /* Замер частоты — состояние ОДНОГО захода. Не обнули мы его здесь, следующий
      заход сравнивал бы свой конец с чужим началом, и деградация мерилась бы по
@@ -10020,6 +10021,59 @@ function angleAt(a,b,c){
   cos=Math.max(-1,Math.min(1,cos));
   return Math.acos(cos)*180/Math.PI;
 }
+// Античит и геометрия отжиманий (аналогично проверкам приседаний и планки).
+// Закрывает накрутку «сидя на стуле», «стоя боком» и «махи одной рукой»,
+// оставляя честные отжимания (обычные, узкие, телефон под углом или плашмя).
+const PUSHUP_ELBOW_ASYM_DEG   = 45;   // макс. расхождение углов левого/правого локтя
+const PUSHUP_MIN_SH_WIDTH_FRAC = 0.14; // мин. ширина плеч в долях ширины кадра (защита от «боком»)
+const PUSHUP_MIN_SH_HORIZ_FRAC = 0.10; // мин. горизонтальная проекция плеч (|ls.x - rs.x| / vw)
+const PUSHUP_DROP_Y_MIN        = 0.20; // мин. опускание плеч вниз (в долях ширины плеч)
+const PUSHUP_ZOOM_W_MIN        = 0.18; // или приближение груди к телефону, лежащему плашмя на полу
+const PUSHUP_DEPTH_DROP_MIN    = 0.28; // опускание плеч для 2-го детектора (узкий хват, локти скрыты)
+const PUSHUP_DEPTH_ZOOM_MIN    = 0.25; // приближение груди для 2-го детектора (телефон плашмя)
+const PUSHUP_DEPTH_RET_Y       = 0.12;
+const PUSHUP_DEPTH_RET_W       = 0.10;
+
+function readPushupPose(keypoints, videoW){
+  const pts = {}; keypoints.forEach(k => pts[k.name] = k);
+  const ls = pts.left_shoulder, rs = pts.right_shoulder;
+  if(!ls || !rs || ls.score < 0.3 || rs.score < 0.3) return { ok:false, issue:'noshoulders' };
+  const shW = Math.hypot(ls.x - rs.x, ls.y - rs.y);
+  const shX = Math.abs(ls.x - rs.x);
+  const vw = videoW || (Cam.videoEl && Cam.videoEl.videoWidth) || 0;
+  // Защита от позы «боком»: в профиль ширина плеч схлопывается.
+  if(shW < 10 || (vw > 0 && (shW / vw < PUSHUP_MIN_SH_WIDTH_FRAC || shX / vw < PUSHUP_MIN_SH_HORIZ_FRAC))){
+    return { ok:false, issue:'sideways', shW };
+  }
+  const shY = (ls.y + rs.y) / 2;
+  // Проверяем, что хотя бы одна рука (локоть или запястье) видна ниже линии плеч.
+  const handPts = [pts.left_elbow, pts.right_elbow, pts.left_wrist, pts.right_wrist]
+    .filter(p => p && p.score >= 0.25);
+  const hasHandBelow = handPts.some(p => p.y > shY + 0.12 * shW);
+  function arm(side){
+    const s = pts[side+'_shoulder'], e = pts[side+'_elbow'], w = pts[side+'_wrist'];
+    if(!s || !e || !w || s.score < 0.3 || e.score < 0.3 || w.score < 0.3) return null;
+    return angleAt(s, e, w);
+  }
+  const L = arm('left'), R = arm('right');
+  if(!hasHandBelow && L == null && R == null){
+    return { ok:false, issue:'nohands', shW, shY };
+  }
+  if(L != null && R != null && Math.abs(L - R) > PUSHUP_ELBOW_ASYM_DEG){
+    return { ok:false, issue:'asym', shW, shY, hasHandBelow };
+  }
+  // Если видны обе руки — берём больший угол (согнуться должны ОБЕ руки).
+  const angle = (L != null && R != null) ? Math.max(L, R) : (L != null ? L : R);
+  return { ok:true, issue:null, angle, shW, shY, hasHandBelow };
+}
+function pushupIssueHint(issue){
+  if(issue === 'sideways')    return 'Повернись лицом к телефону — нужны оба плеча в кадре';
+  if(issue === 'nohands')     return 'Опусти руки в упор ниже плеч — не вижу рук в кадре';
+  if(issue === 'asym')        return 'Сгибай обе руки одновременно';
+  if(issue === 'nobodydrop')  return 'Опускай корпус к полу — движение одних рук не засчитывается';
+  return null;
+}
+
 function getElbowAngle(keypoints){
   const pts={}; keypoints.forEach(k=>pts[k.name]=k);
   function armAngle(side){
@@ -10132,14 +10186,18 @@ function isSquatCalibVisible(keypoints){
 // уверенностью, не пытаясь усреднять с невидимой.
 function getSitupAngle(keypoints){
   const pts={}; keypoints.forEach(k=>pts[k.name]=k);
-  function torsoAngle(side){
+  function torsoSide(side){
     const s=pts[side+'_shoulder'], h=pts[side+'_hip'], k=pts[side+'_knee'];
-    if(!s||!h||!k||s.score<0.3||h.score<0.3||k.score<0.3) return null;
-    return angleAt(s,h,k);
+    if(!s||!h||!k||s.score<0.25||h.score<0.25||k.score<0.25) return null;
+    const ang = angleAt(s,h,k);
+    if(ang == null) return null;
+    return { ang, conf: s.score + h.score + k.score };
   }
-  const L=torsoAngle('left'), R=torsoAngle('right');
-  if(L!=null && R!=null) return (L+R)/2;
-  return L!=null ? L : R;
+  const L=torsoSide('left'), R=torsoSide('right');
+  // В боковом ракурсе ближняя сторона намного точнее перекрытой дальней —
+  // берём более уверенную сторону, а не среднее.
+  if(L && R) return L.conf >= R.conf ? L.ang : R.ang;
+  return L ? L.ang : (R ? R.ang : null);
 }
 /* Второй сигнал для счётчика повторений — насколько нос "нырнул" относительно
    линии плеч, в единицах ширины плеч (эта нормировка убирает зависимость от
@@ -10176,6 +10234,10 @@ function resetRepCounter(){
   Cam.emaAngle = null;
   Cam.depthBaseline = null;
   Cam.depthDisplaced = false;
+  Cam._pushupTopY = null;
+  Cam._pushupTopW = null;
+  Cam._pushupDropOk = false;
+  Cam._pushupNoDropHint = false;
   Cam.smoothPts = {};
   Cam.lastKeypoints = null;
   Cam.lastExercise = null;
@@ -10327,21 +10389,22 @@ function updatePoseVelocity(keypoints){
 // чтобы скелет выглядел целым телом в планке, а не парой оторванных рук,
 // как раньше. На подсчёт повторов это не влияет.
 const SKELETON_JOINTS = {
-  pushup: ['left_shoulder','right_shoulder','left_elbow','right_elbow','left_wrist','right_wrist','left_hip','right_hip','left_knee','right_knee','left_ankle','right_ankle'],
+  // В отжиманиях телефон лежит перед грудью — ног и таза не видно, рисуем
+  // только верх тела (плечи, локти, запястья), по которому реально идёт счёт.
+  pushup: ['left_shoulder','right_shoulder','left_elbow','right_elbow','left_wrist','right_wrist'],
   squat:  ['left_shoulder','right_shoulder','left_hip','right_hip','left_knee','right_knee','left_ankle','right_ankle'],
   // Тот же набор суставов, что у приседа (нужны плечи-бёдра-колени для угла
   // в бедре, см. getSitupAngle) — в боковом ракурсе почти всегда уверенно
   // распознаётся только одна сторона тела, дальняя перекрыта ближней.
   situp:  ['left_shoulder','right_shoulder','left_hip','right_hip','left_knee','right_knee','left_ankle','right_ankle'],
+  // В планке нужна вся линия тела сбоку: плечи–таз–стопы + локти.
+  plank:  ['left_shoulder','right_shoulder','left_elbow','right_elbow','left_wrist','right_wrist','left_hip','right_hip','left_knee','right_knee','left_ankle','right_ankle'],
 };
 const SKELETON_BONES = {
   pushup: [
     ['left_shoulder','right_shoulder'],
     ['left_shoulder','left_elbow'], ['left_elbow','left_wrist'],
     ['right_shoulder','right_elbow'], ['right_elbow','right_wrist'],
-    ['left_shoulder','left_hip'], ['right_shoulder','right_hip'], ['left_hip','right_hip'],
-    ['left_hip','left_knee'], ['left_knee','left_ankle'],
-    ['right_hip','right_knee'], ['right_knee','right_ankle'],
   ],
   squat: [
     ['left_shoulder','right_shoulder'],
@@ -10351,6 +10414,14 @@ const SKELETON_BONES = {
   ],
   situp: [
     ['left_shoulder','right_shoulder'],
+    ['left_shoulder','left_hip'], ['right_shoulder','right_hip'], ['left_hip','right_hip'],
+    ['left_hip','left_knee'], ['left_knee','left_ankle'],
+    ['right_hip','right_knee'], ['right_knee','right_ankle'],
+  ],
+  plank: [
+    ['left_shoulder','right_shoulder'],
+    ['left_shoulder','left_elbow'], ['left_elbow','left_wrist'],
+    ['right_shoulder','right_elbow'], ['right_elbow','right_wrist'],
     ['left_shoulder','left_hip'], ['right_shoulder','right_hip'], ['left_hip','right_hip'],
     ['left_hip','left_knee'], ['left_knee','left_ankle'],
     ['right_hip','right_knee'], ['right_knee','right_ankle'],
@@ -10524,7 +10595,7 @@ const REP_THRESH = {
   // Значения приблизительные (в отличие от локтя/колена, тут нет одной
   // "анатомически стандартной" геометрии — зависит от того, насколько высоко
   // человек поднимается) — возможно, потребует подстройки по факту.
-  situp:  { down:90,  up:150 },
+  situp:  { down:95,  up:138 },
 };
 // Для каких упражнений повтор засчитывается на подъёме, а не на опускании.
 function repCountsOnUp(ex){ return ex === 'pushup' || ex === 'squat'; }
@@ -10841,6 +10912,7 @@ function camLoop(){
       Cam.downSince = 0; Cam.upSince = 0; Cam._angleAt = 0;
       Cam._poseSince = null; Cam.uncountedSwings = 0; Cam._swExtreme = null; Cam._swPhase = 'up'; Cam.repStuckSent = null; Cam.coachOff = false;
       Cam.depthBaseline = null; Cam.depthDisplaced = false;
+      Cam._pushupTopY = null; Cam._pushupTopW = null; Cam._pushupDropOk = false; Cam._pushupNoDropHint = false;
       // Скелет меняет набор суставов — прежние скорости относятся к другому
       // движению и другой позе, экстраполировать по ним нельзя.
       Cam.vel = {}; Cam.prevRaw = null; Cam._prevRawAt = 0;
@@ -10887,19 +10959,17 @@ function camLoop(){
        удержания. Считать её дважды за кадр — заметная лишняя работа на тех
        самых слабых телефонах, ради которых мы боремся за каждый кадр. */
     const plank = isHoldExercise(ex) ? getPlankHold(pose.keypoints) : null;
+    const pushup = ex === 'pushup' ? readPushupPose(pose.keypoints) : null;
     /* Для калибровки планка отдаёт угол ТОЛЬКО когда поза действительно верна.
-       Отдай мы линию всегда — у стоящего человека плечо-таз-лодыжка тоже почти
-       прямая, и отсчёт 3-2-1 запустился бы, пока он ещё ходит по комнате. */
+       Отжимания проходят проверку readPushupPose (оба плеча лицом к камере,
+       симметрия рук, руки в упоре ниже плеч). */
     const angle = plank ? (plank.held ? plank.line : null)
       : ex==='squat' ? getKneeAngle(pose.keypoints)
       : ex==='situp' ? getSitupAngle(pose.keypoints)
-      : getElbowAngle(pose.keypoints);
-    // Второй сигнал (наклон носа к линии плеч) откалиброван под движение
-    // отжимания — не подходит ни приседу (другой масштаб движения корпуса),
-    // ни подъёму корпуса (лежачая боковая поза, нос почти не смещается
-    // относительно плеч так, как в отжимании), поэтому для обоих используем
-    // только угол в суставе.
-    const depth = (ex==='squat' || ex==='situp' || ex==='plank') ? null : getDepthSignal(pose.keypoints);
+      : (pushup && pushup.ok ? pushup.angle : null);
+    // Второй сигнал отжиманий (для узкого хвата, когда локти скрыты корпусом):
+    // теперь опирается на реальное опускание ПЛЕЧ (не носа!) при руках в упоре.
+    const depth = (pushup && pushup.ok && pushup.hasHandBelow) ? pushup : null;
     Cam.lastKeypoints = pose.keypoints; Cam.lastExercise = ex;
     // Сколько точек прошло порог уверенности. Это решающая цифра для разбора
     // жалоб «скелета нет»: если модель работает, но уверенных точек ноль —
@@ -10980,6 +11050,42 @@ function camLoop(){
       const hint = squatIssueHint(getSquatIssue(pose.keypoints));
       if(hint){ setCamStatus(hint); return; }
     }
+    if(ex === 'pushup' && pushup && !pushup.ok){
+      const hint = pushupIssueHint(pushup.issue);
+      if(hint){ setCamStatus(hint); return; }
+    }
+
+    // Отслеживаем реальное опускание корпуса (плеч) для отжиманий:
+    // убивает «сижу на стуле и сгибаю руки» / «киваю головой», при этом
+    // корректно работает и для телефона под углом (dropY), и для телефона
+    // плашмя на полу (zoomW — грудь приближается к объективу).
+    let pushDropY = 0, pushZoomW = 0;
+    if(ex === 'pushup' && pushup && pushup.ok){
+      if(Cam._pushupTopY == null || Cam._pushupTopW == null){
+        Cam._pushupTopY = pushup.shY;
+        Cam._pushupTopW = pushup.shW;
+      }
+      pushDropY = (pushup.shY - Cam._pushupTopY) / Math.max(1, Cam._pushupTopW);
+      pushZoomW = (pushup.shW - Cam._pushupTopW) / Math.max(1, Cam._pushupTopW);
+      const atTop = Cam.armState !== 'down' && !Cam.depthDisplaced;
+      if(atTop){
+        // Если поднялся выше прежнего верха — сразу подтягиваем базу вверх;
+        // иначе адаптируемся медленно, только когда руки прямые и нет спуска.
+        if(pushup.shY < Cam._pushupTopY) Cam._pushupTopY += (pushup.shY - Cam._pushupTopY) * 0.25;
+        else if((angle == null || angle > 140) && pushDropY < 0.08 && pushZoomW < 0.08){
+          Cam._pushupTopY += (pushup.shY - Cam._pushupTopY) * 0.06;
+        }
+        if(pushup.shW < Cam._pushupTopW) Cam._pushupTopW += (pushup.shW - Cam._pushupTopW) * 0.25;
+        else if((angle == null || angle > 140) && pushDropY < 0.08 && pushZoomW < 0.08){
+          Cam._pushupTopW += (pushup.shW - Cam._pushupTopW) * 0.06;
+        }
+        pushDropY = (pushup.shY - Cam._pushupTopY) / Math.max(1, Cam._pushupTopW);
+        pushZoomW = (pushup.shW - Cam._pushupTopW) / Math.max(1, Cam._pushupTopW);
+      }
+      if(pushDropY >= PUSHUP_DROP_Y_MIN || pushZoomW >= PUSHUP_ZOOM_W_MIN){
+        Cam._pushupDropOk = true;
+      }
+    }
 
     if(angle!=null){
       tracked = true;
@@ -11010,22 +11116,19 @@ function camLoop(){
       }
       else { Cam.downStreak=0; Cam.upStreak=0; Cam.downSince=0; Cam.upSince=0; }
 
-      /* КОГДА ЗАСЧИТЫВАЕТСЯ ПОВТОР (решение 15.11.2026).
-         Отжимания и приседания — НАВЕРХУ: опустился до нужной глубины и
-         поднялся обратно. До этого повтор засчитывался в момент опускания,
-         и человек получал удар, ещё не закончив движение.
-         Пресс — как раньше, в момент, когда корпус поднят (у него «низ» угла
-         и есть вершина движения).
-         Cam._repCycleDone — один повтор на один цикл «вниз-вверх»: у отжиманий
-         два независимых детектора (угол локтя и наклон головы), и без этой
-         отметки оба могли бы засчитать один и тот же подъём с разницей больше
-         общей паузы в 450 мс. Отметку снимает новое подтверждённое опускание. */
       const countOnUp = repCountsOnUp(ex);
       if(Cam.armState!=='down' && repConfirmed(Cam.downStreak, Cam.downSince)){
         Cam.armState='down';
         Cam._repCycleDone = false;
+        Cam._pushupNoDropHint = false;
+        if(ex === 'pushup'){
+          // Проверяем, было ли реальное опускание плеч на текущем спуске
+          Cam._pushupDropOk = (pushDropY >= PUSHUP_DROP_Y_MIN || pushZoomW >= PUSHUP_ZOOM_W_MIN);
+        }
         if(countOnUp){
-          setCamStatus('Глубина есть — поднимайся ↑');
+          setCamStatus(ex === 'pushup' && !Cam._pushupDropOk
+            ? 'Опускай корпус ниже к полу ↓'
+            : 'Глубина есть — поднимайся ↑');
         } else {
           const now=performance.now();
           if(now - Cam.lastRepAt > 450){
@@ -11035,42 +11138,37 @@ function camLoop(){
       } else if(Cam.armState==='down' && repConfirmed(Cam.upStreak, Cam.upSince)){
         Cam.armState='up';
         const now=performance.now();
-        if(countOnUp && !Cam._repCycleDone && now - Cam.lastRepAt > 450){
+        const bodyOk = (ex !== 'pushup') || Cam._pushupDropOk;
+        Cam._pushupDropOk = false;
+        if(countOnUp && !bodyOk){
+          Cam._pushupNoDropHint = true;
+          setCamStatus(pushupIssueHint('nobodydrop'));
+        } else if(countOnUp && !Cam._repCycleDone && now - Cam.lastRepAt > 450){
           Cam._repCycleDone = true;
+          Cam._pushupNoDropHint = false;
           Cam.lastRepAt = now; setCamStatus('Повтор засчитан ✓'); onCameraRep();
         } else {
           setCamStatus('Вверху — опускайся вниз ↓ · '+Math.round(Cam.emaAngle)+'°');
         }
-      } else if(Cam.armState!=='down'){
+      } else if(Cam.armState!=='down' && !Cam._pushupNoDropHint){
         // Постоянная обратная связь по углу, пока стоим в состоянии "вверху" —
         // видно, отслеживает ли вообще Система позу, а не тишина до срабатывания.
         setCamStatus('Вверху · '+Math.round(Cam.emaAngle)+'° — опускайся вниз ↓');
       }
     }
 
-    // Второй, независимый детектор по наклону головы к плечам — ловит повторения
-    // с прижатыми к туловищу локтями, которые угол в локте может не замечать
-    // (либо локоть перекрыт корпусом от камеры, либо ракурс "сплющивает" угол).
-    // Работает всегда, не только когда angle==null — оба детектора делят один
-    // и тот же debounce (Cam.lastRepAt), так что при обычной технике (оба сигнала
-    // видят одно и то же повторение) урон всё равно наносится только один раз.
+    // Второй детектор для отжиманий узким хватом (когда локти перекрыты телом):
+    // работает ТОЛЬКО при фронтальных плечах + руках ниже плеч и требует
+    // реального опускания плеч (dropY) или приближения груди (zoomW) + возврата.
     if(depth!=null){
       tracked = true;
-      if(Cam.depthBaseline==null) Cam.depthBaseline = depth;
-      const dev = depth - Cam.depthBaseline;
       if(!Cam.depthDisplaced){
-        // Пока в "домашней" позе — медленно подстраиваем базовую линию под неё
-        // (человек мог чуть сменить дистанцию до телефона между подходами).
-        Cam.depthBaseline += (depth - Cam.depthBaseline) * 0.06;
-        if(Math.abs(dev) > DEPTH_TRIGGER){
-          // Опустился. Повтор засчитаем, когда вернётся наверх (см. выше).
-          // Если локтевой детектор уже отметил этот цикл опусканием, отметку
-          // «засчитано» не трогаем — иначе вернули бы право на второй зачёт.
+        if(pushDropY >= PUSHUP_DEPTH_DROP_MIN || pushZoomW >= PUSHUP_DEPTH_ZOOM_MIN){
           Cam.depthDisplaced = true;
           if(Cam.armState!=='down') Cam._repCycleDone = false;
           setCamStatus('Глубина есть — поднимайся ↑');
         }
-      } else if(Math.abs(dev) < DEPTH_RETURN){
+      } else if(pushDropY <= PUSHUP_DEPTH_RET_Y && pushZoomW <= PUSHUP_DEPTH_RET_W){
         Cam.depthDisplaced = false;
         const now = performance.now();
         if(!Cam._repCycleDone && now - Cam.lastRepAt > 450){
