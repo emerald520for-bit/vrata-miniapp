@@ -2634,6 +2634,20 @@ svg.abf-win-img{height:70%}
 .fg-smith-bar{height:5px;background:#0B0A10;margin-top:6px;overflow:hidden}
 .fg-smith-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sys),var(--gold))}
 .fg-subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.fg-cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.fg-cat-pills::-webkit-scrollbar{display:none}
+.fg-pill-b{display:inline-block;margin-left:4px;padding:0 4px;font-size:10px;background:var(--ok);color:#0B0A10;font-weight:700;vertical-align:1px}
+.fg-rank-hdr{display:flex;align-items:center;gap:8px;margin:12px 0 7px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fg-rank-hdr:first-of-type{margin-top:4px}
+.fg-rank-hdr i{flex:1;height:1px;background:var(--line);display:block}
+.fg-rank-tag{padding:2px 7px;border:1px solid var(--line);background:var(--panel-2);font-weight:700;letter-spacing:.08em}
+.fg-rank-tag.r-E{color:#A39FB0;border-color:rgba(163,159,176,.35)}
+.fg-rank-tag.r-D{color:#5FD39A;border-color:rgba(95,211,154,.45)}
+.fg-rank-tag.r-C{color:#4CC9FF;border-color:rgba(76,201,255,.45)}
+.fg-rank-tag.r-B{color:#A98BFF;border-color:rgba(169,139,255,.5)}
+.fg-rank-tag.r-A{color:#E9B861;border-color:rgba(233,184,97,.55)}
+.fg-rank-tag.r-S{color:#FF6B70;border-color:rgba(255,107,112,.6);background:rgba(229,72,77,.12)}
+.fg-type-badge{display:inline-block;font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line-2);background:var(--panel-2);color:#C7C2D6;vertical-align:1px;margin-right:4px}
 .fg-rcp{background:var(--panel);border:1px solid var(--line);padding:10px;margin-bottom:8px;cursor:pointer}
 .fg-rcp.ready{border-color:rgba(95,211,154,.65);background:linear-gradient(135deg,rgba(95,211,154,.07),var(--panel))}
 .fg-rcp-h{display:flex;align-items:center;gap:10px}
@@ -4411,6 +4425,7 @@ const Items = {
   drawerSlot: null,
   bagFilter: 'all',
   forgeTab: 'gear',
+  forgeCat: 'all',
 };
 
 /* Сцена открытия сундука. Отдельный объект, а не поля в S, по той же причине,
@@ -5276,7 +5291,7 @@ function updateTgBackButton(){
    свайп остаётся обычным. */
 function updateSwipeLock(){
   if(!TG) return;
-  const lock = S.screen==='raid' || S.screen==='rest' || S.screen==='abyssFight' || (S.screen==='trialFight' && S.trialFight && S.trialFight.stage==='fight');
+  const lock = S.screen==='raid' || S.screen==='rest' || S.screen==='abyssFight' || S.screen==='forgeCam' || S.screen==='dungeonCam' || (S.screen==='trialFight' && S.trialFight && S.trialFight.stage==='fight');
   try{
     if(lock){ if(TG.disableVerticalSwipes) TG.disableVerticalSwipes(); }
     else { if(TG.enableVerticalSwipes) TG.enableVerticalSwipes(); }
@@ -9947,7 +9962,7 @@ function startCameraWithIntro(){
        карточка всё равно всплывала — по второму флагу. Со стороны это выглядит
        как сломанная кнопка и как «настройки не сохраняются». Теперь выключатель
        один и гасит показ отовсюду. */
-    if(S.screen==='trialFight' || S.settings.poseIntroSeen || !S.settings.trackTips){ startCamera(); return; }
+    if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='dungeonCam' || S.settings.poseIntroSeen || !S.settings.trackTips){ startCamera(); return; }
     S.settings.poseIntroSeen = true;
     saveState();
     showTrackIntro(S.currentTrack, ()=>startCamera());
@@ -11109,7 +11124,7 @@ function camLoop(){
   Cam.rafId = requestAnimationFrame(camLoop);
   // Цикл распознавания обслуживает экраны с камерой. Всё, что ниже — общее
   // (модель, скелет, углы), различается только куда уходит засчитанный повтор.
-  if((S.screen!=='raid' && S.screen!=='duel' && S.screen!=='abyssFight' && S.screen!=='trialFight') || !Cam.running || !Cam.detector || !Cam.videoEl) return;
+  if((S.screen!=='raid' && S.screen!=='duel' && S.screen!=='abyssFight' && S.screen!=='trialFight' && S.screen!=='forgeCam' && S.screen!=='dungeonCam') || !Cam.running || !Cam.detector || !Cam.videoEl) return;
   if(Cam.lastKeypoints){ try{ drawSkeleton(Cam.lastKeypoints, Cam.lastExercise); }catch(e){} }
   if(Cam.videoEl.readyState < 2 || Cam.switching) return;
   const loopNow = performance.now();
@@ -11209,6 +11224,7 @@ function camLoop(){
       }
       if(S.screen==='duel') duelCalibration(null, null);
       else if(S.screen==='abyssFight'){ if(!abyssFightLive()) abyssCalib(null, null); else maybeShowNoPoseHint(); }
+      else if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='dungeonCam') maybeShowNoPoseHint();
       else if(S.raid && !S.raid.started) updateCalibration(null, null);
       else maybeShowNoPoseHint();
       return;
@@ -12823,6 +12839,7 @@ function rForgeTabHTML(){
   const pct = sm.nextXp > sm.prevXp ? Math.min(100, Math.round((sm.xp - sm.prevXp) / (sm.nextXp - sm.prevXp) * 100)) : 100;
   const sub = Items.forgeTab || 'gear';
 
+  let catPillsHTML = '';
   let listHTML = '';
   if(sub === 'alchemy'){
     const alchs = Items.catalog.alchemy || [];
@@ -12833,12 +12850,13 @@ function rForgeTabHTML(){
         return { id:nid, qty, have, ok:have >= qty };
       });
       const ready = rows.every(x => x.ok);
+      const alchType = res && res.kind === 'key' ? 'Ключ' : 'Зелье';
       return `<div class="fg-rcp${ready?' ready':''}">
         <div class="fg-rcp-h">
           <div class="ht-slot-ico">${itemIcon(a.result, 42)}</div>
           <div style="flex:1;min-width:0">
             <div style="font-weight:600;font-size:14px">${escapeHtml(res ? res.name : a.result)}</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escapeHtml(res ? res.desc : '')}</div>
+            <div style="margin-top:3px"><span class="fg-type-badge">${alchType}</span><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(res ? res.desc : '')}</span></div>
           </div>
           <button class="btn" style="padding:8px 12px;font-size:12px;width:auto;opacity:${ready?1:.45}" ${ready?`onclick="doAlchemy('${a.id}')"`:'disabled'}>Сварить</button>
         </div>
@@ -12849,29 +12867,66 @@ function rForgeTabHTML(){
       </div>`;
     }).join('');
   } else {
-    const recipes = [...(Items.catalog.recipes || [])].sort((a, b) => {
-      const sa = recipeState(a), sb = recipeState(b);
-      if(sa.ready !== sb.ready) return sa.ready ? -1 : 1;
-      return sb.pct - sa.pct;
+    const allRecs = (Items.catalog.recipes || []).map(r => ({ r, res: itemDef(r.result), st: recipeState(r) })).filter(x => !!x.res);
+    const catDefs = [
+      { id:'all', name:'Все' },
+      { id:'weapon', name:'Оружие' },
+      { id:'armor', name:'Броня' },
+      { id:'relic', name:'Талисманы' },
+      { id:'aura', name:'Ауры' },
+      { id:'frame', name:'Рамки' },
+      { id:'skel_style', name:'Скелет' },
+    ];
+    const readyAll = allRecs.filter(x => x.st.ready).length;
+    const pills = [];
+    pills.push({ id:'all', name:'Все', cnt:allRecs.length, ready:readyAll });
+    if(readyAll > 0) pills.push({ id:'ready', name:'Готово', cnt:readyAll, ready:readyAll });
+    for(const cd of catDefs.slice(1)){
+      const subList = allRecs.filter(x => x.res.slot === cd.id);
+      if(!subList.length) continue;
+      pills.push({ id:cd.id, name:cd.name, cnt:subList.length, ready:subList.filter(x => x.st.ready).length });
+    }
+    let cat = Items.forgeCat || 'all';
+    if(!pills.some(p => p.id === cat)) cat = 'all';
+
+    catPillsHTML = `<div class="fg-cat-pills">${pills.map(p => {
+      const badge = (p.id !== 'ready' && p.ready > 0) ? `<span class="fg-pill-b">${p.ready}</span>` : (p.id === 'ready' ? `<span class="fg-pill-b">${p.cnt}</span>` : '');
+      return `<button class="ht-bpill${cat===p.id?' on':''}" onclick="Items.forgeCat='${p.id}';render({keepScroll:true})">${p.name}${badge}</button>`;
+    }).join('')}</div>`;
+
+    const filtered = allRecs.filter(x => {
+      if(cat === 'all') return true;
+      if(cat === 'ready') return x.st.ready;
+      return x.res.slot === cat;
     });
-    listHTML = recipes.map(r => {
-      const st = recipeState(r);
-      const res = itemDef(r.result);
-      if(!res) return '';
+
+    const rankOrder = ['E','D','C','B','A','S'];
+    const byRank = new Map();
+    for(const rk of rankOrder) byRank.set(rk, []);
+    for(const x of filtered){
+      const rk = rankOrder.includes(x.res.rank) ? x.res.rank : 'E';
+      byRank.get(rk).push(x);
+    }
+
+    const renderRecipeCard = ({ r, res, st }) => {
       const q = itemQuality(res.id);
       const tiers = r.tiers || [12, 22, 35];
       const exLbl = exerciseLabel(r.ex || 'pushup');
-      const statStr = fmtStatsShort(res.baseComputed || res.stats) || (res.slot==='skel_style' ? 'Стиль скелета камеры' : '');
+      const slotLbl = SLOT_NAMES[res.slot] || 'Предмет';
+      const statStr = fmtStatsShort(res.baseComputed || res.stats) || (res.slot==='skel_style' ? 'Цвет скелета камеры' : (res.slot==='aura' ? 'Аура на Охотнике и в профиле' : (res.slot==='frame' ? 'Рамка аватара в рейтинге' : '')));
       const hasIt = itemCount(res.id) > 0;
       const actLbl = !st.ready ? (st.pct + '%') : (hasIt ? (q >= 2 ? 'ОПЫТ ›' : 'ПЕРЕКОВАТЬ ›') : 'КОВАТЬ ›');
       return `<div class="fg-rcp${st.ready?' ready':''}" onclick="openRecipe('${r.id}')">
         <div class="fg-rcp-h">
           <div class="ht-slot-ico">${res.slot==='skel_style' ? `<span class="ht-skel-swatch" style="background:${res.skelColor||'#4CC9FF'}"></span>` : itemIcon(res.id, 42)}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-weight:600;font-size:14px">${escapeHtml(res.name)} <span style="color:var(--gold);font-size:11px">[${res.rank}]</span>${hasIt ? ` <span style="color:${q===2?'var(--gold)':'var(--ok)'};font-size:10.5px">${q===2?'★ Мастер.':'есть · '+QUALITY_NAMES_RU[q]}</span>` : ''}</div>
-            ${statStr ? `<div class="fg-rcp-stat">${escapeHtml(statStr)}</div>` : ''}
+            <div style="font-weight:600;font-size:14px">${escapeHtml(res.name)}${hasIt ? ` <span style="color:${q===2?'var(--gold)':'var(--ok)'};font-size:10.5px">${q===2?'★ Мастер.':'есть · '+QUALITY_NAMES_RU[q]}</span>` : ''}</div>
+            <div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:4px">
+              <span class="fg-type-badge">${escapeHtml(slotLbl)}</span>
+              ${statStr ? `<span class="fg-rcp-stat" style="margin-top:0">${escapeHtml(statStr)}</span>` : ''}
+            </div>
           </div>
-          <span style="font-family:Oswald,sans-serif;font-size:12px;color:${st.ready?'var(--ok)':'var(--gold)'}">${actLbl}</span>
+          <span style="font-family:Oswald,sans-serif;font-size:12px;color:${st.ready?'var(--ok)':'var(--gold)'};white-space:nowrap">${actLbl}</span>
         </div>
         <div class="fg-chips">${st.rows.map(row => {
           const d = itemDef(row.id);
@@ -12879,7 +12934,22 @@ function rForgeTabHTML(){
         }).join('')}</div>
         <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Усилие (${exLbl.name.toLowerCase()}): <b>${tiers[0]}</b> Обыч. · <b style="color:#5FD39A">${tiers[1]}</b> Закал. · <b style="color:var(--gold)">${tiers[2]}</b> Мастер.</div>
       </div>`;
-    }).join('');
+    };
+
+    const blocks = [];
+    for(const rk of rankOrder){
+      const arr = byRank.get(rk);
+      if(!arr || !arr.length) continue;
+      arr.sort((a, b) => {
+        if(a.st.ready !== b.st.ready) return a.st.ready ? -1 : 1;
+        if(a.st.pct !== b.st.pct) return b.st.pct - a.st.pct;
+        return (a.res.name || '').localeCompare(b.res.name || '', 'ru');
+      });
+      const rReady = arr.filter(x => x.st.ready).length;
+      const meta = rReady > 0 ? `<span style="color:var(--ok)">${rReady} готово</span> · ${arr.length}` : `${arr.length}`;
+      blocks.push(`<div class="fg-rank-hdr"><span class="fg-rank-tag r-${rk}">Ранг ${rk}</span><i></i><span>${meta}</span></div>${arr.map(renderRecipeCard).join('')}`);
+    }
+    listHTML = blocks.length ? blocks.join('') : `<div class="inv-empty">В этом разделе пока нет рецептов.</div>`;
   }
 
   return `
@@ -12894,6 +12964,7 @@ function rForgeTabHTML(){
       <button class="ht-tab${sub==='gear'?' on':''}" onclick="Items.forgeTab='gear';render({keepScroll:true})">Ковка на камере</button>
       <button class="ht-tab${sub==='alchemy'?' on':''}" onclick="Items.forgeTab='alchemy';render({keepScroll:true})">Алхимия (зелья)</button>
     </div>
+    ${catPillsHTML}
     ${listHTML}
   `;
 }
@@ -12980,6 +13051,10 @@ function startForgeCamera(rcpId, exChoice){
     tierHit: -1,
     submitting: false,
   };
+  resetRepCounter();
+  Cam.lastKeypoints = null;
+  Cam.smoothPts = {};
+  Cam.vel = {};
   closeModal();
   go('forgeCam');
 }
@@ -13396,6 +13471,10 @@ function startDungeonCamera(mode, x, y){
     lastEvent: mode === 'mine' ? 'Добывай руду честными повторами!' : 'Победи стража — HP сохранится после боя!',
     finishing: false,
   };
+  resetRepCounter();
+  Cam.lastKeypoints = null;
+  Cam.smoothPts = {};
+  Cam.vel = {};
   go('dungeonCam');
   if(mode === 'fight'){
     clearInterval(Dungeon._mobTimer);
@@ -13406,6 +13485,8 @@ function startDungeonCamera(mode, x, y){
 function dungeonMobHitTick(){
   const dc = S.dungCam;
   if(!dc || dc.mode !== 'fight' || dc.finishing || S.screen !== 'dungeonCam') return;
+  // Не бьём игрока, пока камера и MoveNet ещё запускаются (если не ручной fallback).
+  if(!Cam.running && !Cam.error) return;
   // Если игрок замер, враг бьёт раз в 3.6с; Броня, Блок и Щит реально защищают!
   const blocked = Math.random() * 100 < (dc.block || 0);
   let dmg = Math.max(2, Math.round(dc.atk * (1 - (dc.armor || 0) / 100)));
