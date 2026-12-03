@@ -1491,10 +1491,20 @@ input.field:focus{border-color:var(--sys);box-shadow:0 0 0 transparent}
 .rcp-need .qty.ok{color:var(--ok)} .rcp-need .qty.no{color:var(--gold)}
 /* Подсветка врат после перехода из подсказки «где добыть» — иначе на плотной
    карте непонятно, к чему именно приехал скролл. Гаснет сама. */
-.gate-hl .gate-frame{animation:gateHl 1s ease-in-out 2}
+.ch-hero.gate-hl, .ch-pnl.gate-hl{
+  border-color:var(--gold) !important;
+  box-shadow:0 0 0 2px rgba(233,184,97,.85), 0 0 26px rgba(233,184,97,.55) !important;
+  animation:gateHl .85s ease-in-out 4;
+  position:relative;z-index:4;
+}
+.gate-hl-badge{
+  display:inline-block;margin-left:6px;padding:1px 6px;
+  font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--gold);color:#0B0A10;font-weight:700;vertical-align:1px;
+}
 @keyframes gateHl{
-  0%,100%{filter:none}
-  50%{filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent)}
+  0%,100%{box-shadow:0 0 0 2px rgba(233,184,97,.5), 0 0 12px rgba(233,184,97,.3)}
+  50%{box-shadow:0 0 0 3px rgba(233,184,97,1), 0 0 30px rgba(233,184,97,.8)}
 }
 /* Значок оружия в строке таблицы лидеров и на карточке соперника Арены.
    Размер жёстко маленький: строка узкая, и значок не должен отбирать ширину
@@ -8423,11 +8433,12 @@ function gateHeroHTML(track, g, i, opts){
   const red = g.stage==='trial' || g.stage==='exam';
   const btn = st==='pay' ? 'По контракту' : st==='seq' ? 'Закрыто' : rs ? 'Продолжить '+rs.idx+'/'+rs.n : 'Войти';
   const no = (opts && opts.label ? opts.label+' · ' : '') + String(i+1).padStart(2,'0')+' / '+total;
-  return `<div class="ch-hero ${compact?'compact':''} ${red?'red':''}" onclick="${gateClick(track,g,i)}">
+  const hl = !compact && S._highlightGateId === g.id;
+  return `<div class="ch-hero ${compact?'compact':''} ${red?'red':''} ${hl?'gate-hl':''}" data-gate-id="${g.id}" onclick="${gateClick(track,g,i)}">
     ${art ? `<img class="ch-art" src="${art}" alt="">` : ''}<div class="ch-fx"></div>
     ${mon ? `<img class="ch-mon" src="${mon}" alt="">` : ''}
     <div class="ch-in">
-      <div class="ch-no">${escapeHtml(no)}</div>
+      <div class="ch-no">${escapeHtml(no)}${hl?'<span class="gate-hl-badge">★ ДОБЫЧА</span>':''}</div>
       <div class="ch-name">${escapeHtml(g.name)}</div>
       <div class="ch-meta">${escapeHtml(gateStageText(g))}${gateMobsText(g) ? '<br>'+gateMobsText(g) : ''}</div>
     </div>
@@ -8436,6 +8447,7 @@ function gateHeroHTML(track, g, i, opts){
 }
 function gatePanelHTML(track, g, i){
   const st = gateStateOf(track, g, i);
+  const hl = S._highlightGateId === g.id;
   const art = gateImgSrc(g);
   const red = g.stage==='trial' || g.stage==='exam';
   const num = String(i+1).padStart(2,'0');
@@ -8446,10 +8458,10 @@ function gatePanelHTML(track, g, i){
   const right = st==='done' ? '<span class="ch-ok">ЗАКРЫТО</span>'
     : st==='open' ? '<span class="ch-go">›</span>'
     : st==='pay' ? '<span class="ch-pay">⚡</span>' : CH_LOCK;
-  return `<div class="ch-pnl st-${st} ${red?'red':''}" onclick="${gateClick(track,g,i)}">
+  return `<div class="ch-pnl st-${st} ${red?'red':''} ${hl?'gate-hl':''}" data-gate-id="${g.id}" onclick="${gateClick(track,g,i)}">
     <span class="ch-n">${num}</span>
-    ${st!=='mystery' && art ? `<img class="ch-img" src="${art}" alt="">` : '<span class="ch-q">?</span>'}
-    <div class="ch-tx"><div class="ch-t">${st==='mystery' ? '· · ·' : escapeHtml(g.name)}</div><div class="ch-s">${escapeHtml(sub)}</div></div>
+    ${(st!=='mystery' || hl) && art ? `<img class="ch-img" src="${art}" alt="">` : '<span class="ch-q">?</span>'}
+    <div class="ch-tx"><div class="ch-t">${(st==='mystery' && !hl) ? '· · ·' : escapeHtml(g.name)}${hl?'<span class="gate-hl-badge">★ ДОБЫЧА</span>':''}</div><div class="ch-s">${escapeHtml(sub)}</div></div>
     ${right}
   </div>`;
 }
@@ -8698,9 +8710,10 @@ function rMap(){
     else if(cur<0 && st!=='mystery') cur = i;
     else restIdx.push(i);
   });
-  // «?»-врат может быть десятки — показываем одну строку-намёк.
+  // «?»-врат может быть десятки — показываем одну строку-намёк, но если игрок
+  // пришёл по кнопке «Показать на карте» ради конкретных врат — показываем их обязательно.
   const firstMystery = restIdx.find(i=>states[i]==='mystery');
-  const restAll = restIdx.filter(i=>states[i]!=='mystery' || i===firstMystery);
+  const restAll = restIdx.filter(i=>states[i]!=='mystery' || i===firstMystery || (S._highlightGateId && GATES[i].id === S._highlightGateId));
   // Длинный путь (десятки врат) не вываливаем целиком: ближайшие восемь,
   // остальное — по кнопке. Иначе карта превращается в бесконечную ленту.
   const REST_LIMIT = 8;
@@ -11768,20 +11781,38 @@ function whereToFarmHTML(trophyId){
    поэтому направление не переключаем — человек остаётся в том, в котором
    играет, и находит те же врата у себя. */
 function showOnMap(gateName){
+  const track = S.currentTrack;
+  const gates = gatesForTrack(track);
+  const gi = gates.findIndex(x=>x.name === gateName);
+  const g = gi >= 0 ? gates[gi] : null;
+  if(g){
+    const st = gateStateOf(track, g, gi);
+    // Разворачиваем нужную секцию карты ДО перехода, чтобы карточка врат точно
+    // оказалась в DOM (а не была спрятана за «Закрыто N врат» или «Дальше ещё»).
+    if(st === 'done') S.mapShowDone = true;
+    else S.mapShowAll = true;
+    S._highlightGateId = g.id;
+  }
   closeModal();
   go('map');
+  if(!g) return;
+  showToast('Врата «' + g.name + '» отмечены на карте');
   setTimeout(()=>{
-    const gates = gatesForTrack(S.currentTrack);
-    const g = gates.find(x=>x.name === gateName);
-    if(!g) return;
     const el = document.querySelector(`[data-gate-id="${g.id}"]`);
     if(!el) return;
     el.scrollIntoView({ behavior:'smooth', block:'center' });
-    // Подсветка держится пару секунд: без неё на плотной карте непонятно,
-    // к чему именно приехали.
     el.classList.add('gate-hl');
-    setTimeout(()=>el.classList.remove('gate-hl'), 2600);
-  }, 90);
+    clearTimeout(S._hlTimer);
+    S._hlTimer = setTimeout(()=>{
+      S._highlightGateId = null;
+      const cur = document.querySelector(`[data-gate-id="${g.id}"]`);
+      if(cur){
+        cur.classList.remove('gate-hl');
+        const b = cur.querySelector('.gate-hl-badge');
+        if(b) b.remove();
+      }
+    }, 3800);
+  }, 110);
 }
 
 /* Сколько раз рецепт можно собрать прямо сейчас и чего не хватает. */
@@ -14647,8 +14678,11 @@ function openItem(id){
         }).join('');
     }
     if(def.where){
+      const dungBtn = def.kind === 'material'
+        ? `<button class="btn ghost" style="width:100%;margin-top:8px;padding:7px" onclick="closeModal();openDungeon()">Перейти в Подземелье ›</button>`
+        : '';
       extra += `<div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:14px 0 4px;text-align:left">Где добыть</div>
-        <div style="text-align:left;font-size:12.5px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);padding:8px 10px">${escapeHtml(def.where)}</div>`;
+        <div style="text-align:left;font-size:12.5px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);padding:8px 10px">${escapeHtml(def.where)}</div>${dungBtn}`;
     } else {
       extra += whereToFarmHTML(id);
     }
