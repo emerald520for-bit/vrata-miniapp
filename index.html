@@ -2506,6 +2506,15 @@ svg.abf-win-img{height:70%}
 .hb-first-note{margin-top:12px;background:var(--panel);border:1.5px dashed var(--line-2);padding:11px 12px;font-size:12px;line-height:1.45;color:var(--muted)}
 
 /* ---- Хаб 1А: Системный терминал (единая стилистика ВРАТ) ---- */
+.hb-head{display:flex;align-items:stretch;gap:7px}
+.hb-head .hb-pbar{flex:1;min-width:0;width:auto}
+.hb-head.has-fs .hb-pbar{gap:9px;padding:10px 9px}
+.hb-head.has-fs .hb-pgo{font-size:18px;line-height:1;padding-left:2px}
+.hb-fs-btn{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;background:var(--panel);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-family:Oswald,sans-serif;transition:border-color .15s,color .15s,background .15s}
+.hb-fs-btn:active{background:var(--panel-2)}
+.hb-fs-btn.on{border-color:var(--mana);background:rgba(142,107,255,.16);color:var(--text)}
+.hb-fs-btn svg{width:17px;height:17px;display:block}
+.hb-fs-btn span{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1}
 .hb-pbar{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;background:var(--panel);border:2px solid var(--line);border-left:3px solid var(--mana);color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
 .hb-pbar:active{background:var(--panel-2)}
 .hb-pbar .hb-ava{width:46px;height:46px}
@@ -5403,6 +5412,36 @@ function plankAlarmSound(){
     osc.start(t0+at); osc.stop(t0+at+0.12);
   }
 }
+const FS_PREF_KEY = 'vrata_fs_pref';
+function canTgFullscreen(){
+  if(!TG || typeof TG.requestFullscreen !== 'function') return false;
+  if(typeof TG.isVersionAtLeast === 'function' && !TG.isVersionAtLeast('8.0')) return false;
+  const p = String(TG.platform || '').toLowerCase();
+  if(p === 'tdesktop' || p === 'macos' || p === 'web' || p === 'weba' || p === 'webk') return false;
+  return true;
+}
+function isTgFullscreen(){
+  return !!(TG && TG.isFullscreen);
+}
+function onTgFullscreenChanged(){
+  applyTgSafeArea();
+  applyTgViewport();
+  if(S.screen === 'hub') render({ keepScroll:true });
+}
+function toggleTgFullscreen(){
+  if(!canTgFullscreen()) return;
+  hapticImpact('light');
+  try{
+    if(isTgFullscreen()){
+      try{ localStorage.setItem(FS_PREF_KEY, '0'); }catch(e){}
+      if(typeof TG.exitFullscreen === 'function') TG.exitFullscreen();
+    } else {
+      try{ localStorage.setItem(FS_PREF_KEY, '1'); }catch(e){}
+      TG.requestFullscreen();
+    }
+  }catch(e){ console.warn('fullscreen toggle failed', e); }
+  setTimeout(onTgFullscreenChanged, 180);
+}
 function tgInit(){
   if(!TG) return;
   try{
@@ -5424,6 +5463,13 @@ function tgInit(){
     applyTgSafeArea();
     TG.onEvent('safeAreaChanged', applyTgSafeArea);
     TG.onEvent('contentSafeAreaChanged', applyTgSafeArea);
+    TG.onEvent('fullscreenChanged', onTgFullscreenChanged);
+    TG.onEvent('fullscreenFailed', onTgFullscreenChanged);
+    try{
+      if(canTgFullscreen() && !isTgFullscreen() && localStorage.getItem(FS_PREF_KEY) === '1'){
+        TG.requestFullscreen();
+      }
+    }catch(e){}
     TG.BackButton.onClick(tgBack);
   }catch(e){ console.warn('Telegram WebApp init не удался', e); }
 }
@@ -8552,7 +8598,13 @@ function rHub(){
   const ava = (eq.avatar || eq.frame || eq.aura)
     ? avatarBadge({ size:42, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:a.name })
     : `<span class="hb-ava-l">${escapeHtml(((a.name||'?').trim().charAt(0)||'?').toUpperCase())}</span>`;
-  const hubHeader = `<button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
+  const showFs = canTgFullscreen();
+  const fsOn = isTgFullscreen();
+  const fsIco = fsOn
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  const hubHeader = `<div class="hb-head${showFs?' has-fs':''}">
+    <button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
       <span class="hb-ava">${ava}</span>
       <span class="hb-who">
         <span class="hb-pmeta">
@@ -8562,8 +8614,13 @@ function rHub(){
         <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b> · Сегодня: <b>${todayLabel}</b></span>
         <span class="hb-pxp"><i style="width:${Math.max(0,Math.min(100,S.xp))}%"></i></span>
       </span>
-      <span class="hb-pgo">Профиль ›</span>
-    </button>`;
+      <span class="hb-pgo">${showFs ? '›' : 'Профиль ›'}</span>
+    </button>${showFs ? `
+    <button class="hb-fs-btn${fsOn?' on':''}" onclick="toggleTgFullscreen()" aria-label="${fsOn?'Свернуть из полного экрана':'Открыть на весь экран'}">
+      ${fsIco}
+      <span>${fsOn?'ОКНО':'ЭКРАН'}</span>
+    </button>` : ''}
+  </div>`;
 
   /* Упрощённый Хаб новичка (до закрытия первых врат): убираем перегруз из
      десяти блоков и оставляем один понятный фокус — первые врата и выбор
