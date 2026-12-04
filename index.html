@@ -4108,9 +4108,11 @@ function riftRewardsHTML(r){
     const lbl = d ? d.name : (id === 'rift_gold_key' ? 'Золотой ключ' : id === 'ore_mithril' ? 'Багровый мифрил' : id === 'ore_monarch' ? 'Осколок Монарха' : id === 'blood_flask' ? 'Фляга крови' : id === 'skel_igris' ? 'Скелет Игриса' : id);
     return `<span class="rift-rew-chip">${itemIcon(id, 16)}<span>${escapeHtml(lbl)} ×${qty}</span></span>`;
   }).join('');
-  const btn = r.claimed
-    ? `<div style="font-size:11.5px;color:var(--ok)">✓ Награды Разлома получены</div>`
-    : `<button class="btn gold-btn" style="padding:9px 12px;font-size:12.5px" onclick="claimRiftRewards()">Забрать награду Разлома</button>`;
+  const btn = r.state === 'live'
+    ? `<div style="font-size:11.5px;color:var(--muted)">Накоплено · забрать можно в Чт–Сб после закрытия Разлома</div>`
+    : (r.claimed
+      ? `<div style="font-size:11.5px;color:var(--ok)">✓ Награды Разлома получены</div>`
+      : `<button class="btn gold-btn" style="padding:9px 12px;font-size:12.5px" onclick="claimRiftRewards()">Забрать награду Разлома</button>`);
   return `<div class="rift-rew"><div class="rift-rew-chips">${chips}</div>${btn}</div>`;
 }
 let _claimingRift = false;
@@ -4124,7 +4126,9 @@ function claimRiftRewards(){
   }).then(r => r.json().catch(() => ({ ok:false }))).then(d => {
     _claimingRift = false;
     if(!d || !d.ok){
-      showToast(d && d.reason==='already_claimed' ? 'Награда уже получена' : 'Пока нечего забирать');
+      showToast(d && d.reason==='already_claimed' ? 'Награда уже получена'
+        : d && d.reason==='still_live' ? 'Забрать награду можно в Чт–Сб после закрытия Разлома'
+        : 'Пока нечего забирать');
       loadRift(true); return;
     }
     if(S.rift) S.rift.claimed = true;
@@ -4492,7 +4496,7 @@ function loadItems(force){
       Items.stats = data.stats || Items.stats;
       Items.catalog = data.catalog || null;
       Items.loading = false;
-      if(S.screen==='inventory' || S.screen==='hub' || S.screen==='dungeon' || S.screen==='profile') render({ keepScroll:true });
+      if(S.screen==='inventory' || S.screen==='hub' || S.screen==='dungeon' || S.screen==='profile' || S.screen==='otherProfile') render({ keepScroll:true });
     })
     .catch(()=>{ Items.loading = false; Items.error = true;
       if(S.screen==='inventory') render({ keepScroll:true }); });
@@ -5254,7 +5258,7 @@ function tgBack(){
       exitForgeCam(); return;
     case 'dungeon':
       if(_modalEl){ closeModal(); return; }
-      go('hub'); return;
+      go(S.dungeonBack && S.dungeonBack !== 'dungeon' && S.dungeonBack !== 'dungeonCam' ? S.dungeonBack : 'hub'); return;
     case 'dungeonCam':
       exitDungeonCam(); return;
     case 'otherProfile':
@@ -6449,9 +6453,10 @@ const TITLES_LIST = [
 // Русские окончания: 7 дней, 30 дней, 365 дней. Отдельной функцией, потому что
 // пороги могут поменяться, а «дней» при 2 или 4 превратится в «дня».
 function pluralDaysRu(n){
-  const n10 = n % 10, n100 = n % 100;
-  if(n10 === 1 && n100 !== 11) return 'день';
-  if(n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return 'дня';
+  const a = Math.abs(n) % 100, b = a % 10;
+  if(a > 10 && a < 20) return 'дней';
+  if(b > 1 && b < 5) return 'дня';
+  if(b === 1) return 'день';
   return 'дней';
 }
 /* Открыт ли титул. Для боевых титулов это просто «есть в S.titles», но титулы
@@ -7648,6 +7653,11 @@ function go(screen){
   // Закрываем открытые поверх модалки и шторку слотов, чтобы они не зависали поверх нового экрана.
   if(_modalEl) closeModal();
   if(screen !== 'inventory') Items.drawerSlot = null;
+  // Таймер атак стража Подземелья должен жить только на экране dungeonCam.
+  if(screen !== 'dungeonCam' && typeof Dungeon !== 'undefined' && Dungeon._mobTimer){
+    clearInterval(Dungeon._mobTimer);
+    Dungeon._mobTimer = null;
+  }
   // Камера/детектор нужны только на экранах боя и отдыха между мобами —
   // при уходе куда-либо ещё (отступление, победа, карта) сразу освобождаем стрим.
   if(screen!=='raid' && screen!=='rest' && screen!=='forgeCam' && screen!=='dungeonCam') stopCamera();
@@ -8489,7 +8499,12 @@ function setHubTrack(track){
   render({ keepScroll:true });
 }
 function openHubInventory(tab){
-  if(S.screen && S.screen !== 'inventory' && S.screen !== 'forgeCam') S.invBack = S.screen;
+  if(S.screen && S.screen !== 'inventory' && S.screen !== 'forgeCam'){
+    if(S.screen === 'dungeon' && S.dungeonBack === 'inventory'){
+      S.dungeonBack = (S.invBack && S.invBack !== 'dungeon' && S.invBack !== 'inventory') ? S.invBack : 'hub';
+    }
+    S.invBack = S.screen;
+  }
   // Совместимость со старыми ссылками ('trophy' -> 'bag', 'recipe' -> 'forge', по умолчанию 'hero')
   S.invTab = tab === 'recipe' ? 'forge' : (tab === 'trophy' ? 'hero' : (tab || 'hero'));
   Items.drawerSlot = null;
@@ -8973,10 +8988,29 @@ function openShopItem(id){
       ? `<button class="btn ghost" style="width:100%;margin-top:16px" onclick="equipAvatar(null)">Снять</button>`
       : `<button class="btn" style="width:100%;margin-top:16px" onclick="equipAvatar('${a.id}')">Надеть</button>`;
   } else if(!a.needMet){
-    /* Условие названо прямо, даже когда до него далеко: это цель, а не
-       загадка. Скрытым в игре остаётся только то, что и должно быть
-       скрытым, — достижения. */
-    action = `<div class="shop-lock">Нужно: ${escapeHtml(a.needText||'условие')}</div>`;
+    const isTrophyNeed = a.need === 'trophies' || (a.needText && /трофе/i.test(a.needText));
+    const pr = Shop.data && Shop.data.progress;
+    if(isTrophyNeed){
+      const haveCnt = Items.catalog && Items.catalog.trophies
+        ? Items.catalog.trophies.filter(t => itemCount(t.id) > 0).length
+        : (pr ? pr.trophies : null);
+      const totCnt = Items.catalog && Items.catalog.trophies
+        ? Items.catalog.trophies.length
+        : (pr ? pr.trophiesTotal : null);
+      const missCnt = (haveCnt != null && totCnt != null) ? Math.max(0, totCnt - haveCnt) : null;
+      const lbl = missCnt != null
+        ? `Не хватает трофеев: ${missCnt} из ${totCnt} — показать ›`
+        : `Нужно: ${escapeHtml(a.needText||'Собраны все трофеи')} — показать ›`;
+      action = `<button class="btn ghost" style="width:100%;margin-top:14px;border-style:dashed;border-color:rgba(233,184,97,.55);color:var(--gold)" onclick="openMissingTrophiesModal('${a.id}')">${lbl}</button>`;
+    } else if(a.need === 'year'){
+      const curS = (pr && pr.streak != null) ? pr.streak : (S.streak || 0);
+      action = `<div class="shop-lock">Нужно: ${escapeHtml(a.needText||'Серия 365 дней')} · сейчас ${curS} / 365</div>`;
+    } else if(a.need === 'rankS'){
+      const curR = (pr && pr.rank) || S.rank || 'E';
+      action = `<div class="shop-lock">Нужно: ${escapeHtml(a.needText||'Закрыт ранг A')} · сейчас ранг ${escapeHtml(curR)}</div>`;
+    } else {
+      action = `<div class="shop-lock">Нужно: ${escapeHtml(a.needText||'условие')}</div>`;
+    }
   } else if(bal < a.price){
     action = `<div class="shop-lock">Не хватает ${a.price - bal} ${pluralEssenceRu(a.price - bal)}</div>`;
   } else {
@@ -8988,6 +9022,32 @@ function openShopItem(id){
     <div class="item-card-meta">${SHOP_TIER_NAMES[a.tier]||''} · ${a.price} ${pluralEssenceRu(a.price)}${a.owned?' · куплено':''}</div>
     <div class="item-card-desc">«${escapeHtml(a.desc||'')}»</div>
     ${action}
+  </div>`);
+}
+function openMissingTrophiesModal(fromAvatarId){
+  if(!Items.catalog || !Items.catalog.trophies){
+    showToast('Загружаю список трофеев…');
+    loadItems(true);
+    setTimeout(()=>{ if(Items.catalog && Items.catalog.trophies) openMissingTrophiesModal(fromAvatarId); }, 900);
+    return;
+  }
+  const rankOrd = { E:0, D:1, C:2, B:3, A:4, S:5 };
+  const all = Items.catalog.trophies || [];
+  const missing = all.filter(t => itemCount(t.id) === 0)
+    .sort((a,b) => (rankOrd[a.rank]||0) - (rankOrd[b.rank]||0) || (a.name||'').localeCompare(b.name||'', 'ru'));
+  const have = all.length - missing.length;
+  const rows = missing.length
+    ? missing.map(t => `<div class="rcp-need" onclick="closeModal();openItem('${t.id}')">
+        ${itemIcon(t.id, 26)}
+        <span class="nm">${escapeHtml(t.name)} <span style="color:var(--gold);font-size:11px">[${escapeHtml(t.rank||'E')}]</span></span>
+        <span style="font-size:11.5px;color:var(--sys);white-space:nowrap">Где? ›</span>
+      </div>`).join('')
+    : `<div class="inv-empty" style="padding:14px 0;color:var(--ok)">Все трофеи собраны! Обнови Лавку, чтобы открыть аватар.</div>`;
+  showModal(`<div class="item-card rank-A">
+    <div class="item-card-name">Недостающие трофеи</div>
+    <div class="item-card-meta">Собрано ${have} из ${all.length} · нажми на трофей, чтобы найти его на карте</div>
+    <div style="text-align:left;max-height:52vh;overflow-y:auto;margin-top:12px;padding-right:2px">${rows}</div>
+    <button class="btn ghost" style="width:100%;margin-top:14px" onclick="${fromAvatarId ? `openShopItem('${fromAvatarId}')` : 'closeModal()'}">${fromAvatarId ? '‹ Назад к аватару' : 'Закрыть'}</button>
   </div>`);
 }
 function buyAvatar(id){
@@ -9693,7 +9753,11 @@ function camFallbackHTML(screen){
       ? 'В Арене считает только камера — без неё дуэль не пойдёт.'
       : scr === 'trialFight'
         ? 'Для пробного боя нужна камера — или начни первые врата на главном экране.'
-        : 'Во Вратах пока можно считать вручную кнопкой «+» справа.';
+        : scr === 'forgeCam'
+          ? 'В Живой Кузне пока можно считать повторы кнопкой «+1» внизу справа.'
+          : scr === 'dungeonCam'
+            ? 'В Подземелье пока можно считать повторы кнопкой «+1» внизу справа.'
+            : 'Во Вратах пока можно считать вручную кнопкой «+» справа.';
   if(Cam.errorCode === 'NotAllowedError'){
     const icoSize = scr === 'abyssFight' ? 18 : 22;
     return `<div class="cam-fallback">
@@ -9857,20 +9921,29 @@ async function retryCamera(){
   Cam.retryFeedback = '';
   render();
 }
+function isCamStreamLive(stream){
+  try{
+    return !!(stream && stream.getVideoTracks && stream.getVideoTracks().some(t => t.readyState === 'live'));
+  }catch(e){ return false; }
+}
 function attachCamRefs(){
   const v = document.getElementById('raidVideo');
   if(v){
     Cam.videoEl = v;
-    if(Cam.stream){
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.autoplay = true;
+    v.muted = true;
+    if(Cam.stream && isCamStreamLive(Cam.stream)){
       // Переприсваиваем поток ТОЛЬКО если он реально другой. Эта функция
       // вызывается на каждую перерисовку экрана боя, а повторное присваивание
       // того же MediaStream прерывает уже идущий play() — браузер отвечает
       // AbortError, видео остаётся чёрным, и при этом никакой ошибки доступа
       // нет: камера выдана, поток живой, картинки просто не видно.
-      if(v.srcObject !== Cam.stream) v.srcObject = Cam.stream;
-      // muted ставим и свойством, не только атрибутом: часть Android WebView
-      // учитывает при автовоспроизведении именно свойство.
-      v.muted = true;
+      if(v.srcObject !== Cam.stream){
+        v.onloadedmetadata = ()=>{ if(Cam.videoEl === v && Cam.stream) playCamVideo(v); };
+        v.srcObject = Cam.stream;
+      }
       playCamVideo(v);
     }
   }
@@ -9884,6 +9957,7 @@ function attachCamRefs(){
    касанию экрана: в части Android WebView автовоспроизведение требует жеста
    пользователя, и повторный play() после касания проходит нормально. */
 function playCamVideo(v){
+  if(!v) return;
   const p = v.play();
   if(p && p.catch){
     p.catch(err=>{
@@ -9892,6 +9966,7 @@ function playCamVideo(v){
       if(!Cam._playRetryBound){
         Cam._playRetryBound = true;
         const retry = ()=>{
+          Cam._playRetryBound = false;
           const el = Cam.videoEl;
           if(!el) return;
           el.play().then(()=>{ Cam.playError = null; }).catch(()=>{});
@@ -9984,56 +10059,52 @@ function startCameraWithIntro(){
   showCameraIntro(run);
 }
 async function startCamera(){
-  if(Cam.running || Cam.stream || Cam.initializing) { attachCamRefs(); return; }
+  const live = isCamStreamLive(Cam.stream);
+  if((Cam.running && live) || Cam.initializing) { attachCamRefs(); return; }
+  if(Cam.stream && !live){
+    try{ Cam.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+    Cam.stream = null; Cam.running = false;
+  }
   Cam.initializing = true;
-  /* На какой стадии мы находимся. Раньше один try накрывал три разные вещи —
-     загрузку библиотек, запрос камеры и создание детектора, — и в аналитику
-     уходило голое имя ошибки. В отчёте это выглядело как «TypeError: 131», по
-     которому нельзя понять ничего: getUserMedia такую ошибку почти никогда не
-     бросает, значит падало что-то другое, но что именно — неизвестно.
-     Теперь стадия пишется вместе с ошибкой (`libs:TypeError`), и по отчёту
-     сразу видно, чинить сеть, разрешения или наш код. */
+  const myGen = (Cam._gen = (Cam._gen || 0) + 1);
   let stage = 'libs';
   try{
-    /* Камеру просим ПЕРВОЙ, до загрузки библиотек. Раньше порядок был обратный:
-       человек входил во врата, мы качали два мегабайта TensorFlow с чужого CDN,
-       и только потом появлялся запрос доступа. У кого связь медленная или CDN
-       недоступен — тот не видел запроса вообще и уходил, так и не поняв, что
-       от него хотели. Разрешение сети не требует, поэтому запрашивать его
-       имеет смысл сразу, а библиотеки тянуть уже после. */
     stage = 'gum';
     setCamStatus('Запрашиваю доступ к камере…');
-    // ВАЖНО, второй заход: даже когда мы просим камеру всего лишь про
-    // "ideal"-пропорцию (не жёсткую), на iOS/WebKit (а Telegram открывает
-    // страницу именно в системном WKWebView) фронтальная камера всё равно
-    // цифрово обрезает сенсор, чтобы её удовлетворить — своей "родной" 9:16
-    // у TrueDepth-камеры нет. Именно это по-прежнему читалось как сильный
-    // зум даже после перехода с "пропорция экрана" на фиксированные 9:16.
-    // Правильное решение — вообще не диктовать камере пропорцию/точное
-    // разрешение. Берём её нативный, необрезанный поток (как в родном
-    // приложении "Камера"), а рамку под экран телефона делаем полностью на
-    // CSS через object-fit:cover (см. .raid-fullbleed .cam-wrap video) —
-    // это просто увеличивает/подрезает уже готовую картинку по краям
-    // единым множителем, без дополнительного цифрового зума от самой камеры.
-    // width/height здесь — не желаемая пропорция, а верхний потолок
-    // разрешения (для производительности MoveNet на слабых устройствах),
-    // он никак не заставляет камеру резать кадр под конкретную форму.
-    // navigator.mediaDevices отсутствует в небезопасном контексте и в старых
-    // WebView. Без этой проверки обращение к нему даёт TypeError, неотличимый
-    // от прочих, — а причина здесь совсем другая и лечится иначе.
-    if(Cam._preStream){
+    if(Cam._preStream && isCamStreamLive(Cam._preStream)){
       Cam.stream = Cam._preStream;
       Cam._preStream = null;
     } else {
+      Cam._preStream = null;
       if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
         const e = new Error('mediaDevices unavailable'); e.name = 'NoMediaDevices'; throw e;
       }
-      Cam.stream = await navigator.mediaDevices.getUserMedia(CAM_GUM_CONSTRAINTS);
+      // На iOS WKWebView / Android после быстрого stopCamera() сенсор иногда
+      // освобождается ~200–350 мс: при NotReadableError / AbortError делаем
+      // один автоматический повтор вместо чёрного экрана.
+      try{
+        Cam.stream = await navigator.mediaDevices.getUserMedia(CAM_GUM_CONSTRAINTS);
+      }catch(gumErr){
+        const gn = (gumErr && gumErr.name) || '';
+        if((gn === 'NotReadableError' || gn === 'AbortError' || gn === 'TrackStartError') && myGen === Cam._gen){
+          await new Promise(r => setTimeout(r, 380));
+          if(myGen !== Cam._gen) return;
+          Cam.stream = await navigator.mediaDevices.getUserMedia(CAM_GUM_CONSTRAINTS);
+        } else {
+          throw gumErr;
+        }
+      }
+    }
+    if(myGen !== Cam._gen){
+      try{ if(Cam.stream) Cam.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+      Cam.stream = null;
+      return;
     }
     attachCamRefs();
     stage = 'libs';
     setCamStatus('Загружаю модуль распознавания…');
     await ensurePoseLibsLoaded();
+    if(myGen !== Cam._gen) return;
     /* Флаг считался и выбрасывался — а дальше шли tf.ready() и
        poseDetection.createDetector() без всякой проверки. Скрипт может
        ответить кодом 200 и при этом не зарегистрировать свой глобал: так
@@ -10119,12 +10190,20 @@ async function startCamera(){
     // повторов. Три фильтра подряд складывали задержку в 200+ мс, из-за чего
     // скелет заметно волочился за телом. Оставляем только свои — они у нас
     // под контролем и настраиваются по факту (см. SKELETON_SMOOTH_TAU_MS).
-    Cam.detector = await createPoseDetector();
+    const det = await createPoseDetector();
+    if(myGen !== Cam._gen){
+      try{ if(det && det.dispose) det.dispose(); }catch(e){}
+      return;
+    }
+    Cam.detector = det;
     Cam.running = true;
+    Cam._busy = false;
+    Cam._busySince = 0;
     Cam.error = null;
     Cam.errorCode = null;
     Cam.retryFeedback = '';
     Cam._backendSince = performance.now();
+    attachCamRefs();
     trackEvent('cam_ok', Cam.backend || '', gateTag(S.raid && S.raid.gate));
     if(S.raid && !S.raid.started) updateCalibOverlayDOM(S.raid);
     if(S.duel && S.duel.phase === 'calib') updateDuelCalibDOM();
@@ -10192,9 +10271,10 @@ async function startCamera(){
     if(stage === 'libs' || stage === 'model' || name === 'unknown'){
       trackEvent('cam_err', camErrSlug(err), stage + ':' + name);
     }
+    if(myGen !== Cam._gen) return;
     showCamError(msg, name);
   }finally{
-    Cam.initializing = false;
+    if(myGen === Cam._gen) Cam.initializing = false;
   }
 }
 /* ЗАМЕР ДЕГРАДАЦИИ. Отправляется один раз на заход, при остановке камеры.
@@ -10235,8 +10315,15 @@ function reportCamPerf(){
 }
 
 function stopCamera(){
+  // Инкрементим поколение, чтобы любой незаконченный startCamera() не ожил поверх нового экрана.
+  Cam._gen = (Cam._gen || 0) + 1;
   if(Cam.rafId) cancelAnimationFrame(Cam.rafId);
   Cam.rafId = null;
+  // Сначала отвязываем <video> от потока (критично для iOS WKWebView: иначе
+  // WebKit может держать аппаратную камеру занятой и отдать чёрный кадр в следующем бою).
+  if(Cam.videoEl){
+    try{ Cam.videoEl.onloadedmetadata = null; Cam.videoEl.pause(); Cam.videoEl.srcObject = null; }catch(e){}
+  }
   if(Cam.stream){ try{ Cam.stream.getTracks().forEach(t=>t.stop()); }catch(e){} }
 
   /* ДЕТЕКТОР НАДО ОСВОБОЖДАТЬ, А НЕ ПРОСТО ЗАБЫВАТЬ.
@@ -10289,7 +10376,8 @@ function stopCamera(){
      длительность, и старая отметка выдала бы заход длиной в час. */
   Cam._fpsFirst = null; Cam._fpsSeen = false; Cam.poseFps = 0;
   Cam._fpsCount = 0; Cam._fpsAt = 0; Cam._backendSince = null;
-  Cam._nextInferAt = 0; Cam._busySince = 0; Cam._inferErrors = 0; Cam._recoverTries = 0;
+  Cam._nextInferAt = 0; Cam._busy = false; Cam._busySince = 0; Cam._inferErrors = 0; Cam._recoverTries = 0;
+  Cam._playRetryBound = false; Cam.playError = null;
   Cam._drawCtx = null; Cam._drawCtxEl = null; Cam._drawSizeAt = 0;
 }
 function angleAt(a,b,c){
@@ -13159,8 +13247,9 @@ function finishForgeCamera(){
     loadItems(true).then(() => {
       const q = d.quality || 0;
       const stTxt = fmtStatsShort(d.item && d.item.stats);
+      const skCol = (itemDef(d.item.id) && itemDef(d.item.id).skelColor) || (d.item.id==='skel_igris' ? '#FF5A5F' : d.item.id==='skel_frost' ? '#58D5FF' : '#F4C96B');
       showModal(`<div class="item-card rank-${d.item.rank||'E'}">
-        <div class="item-card-ico">${d.item.slot==='skel_style'?`<span class="ht-skel-swatch" style="width:54px;height:54px;background:#E9B861"></span>`:itemIcon(d.item.id, 72)}</div>
+        <div class="item-card-ico">${d.item.slot==='skel_style'?`<span class="ht-skel-swatch" style="width:54px;height:54px;background:${skCol};box-shadow:0 0 14px ${skCol}"></span>`:itemIcon(d.item.id, 72)}</div>
         <div class="item-card-name">${escapeHtml(d.item.name)}</div>
         <div style="font-family:Oswald,sans-serif;font-size:14px;color:${q===2?'var(--gold)':q===1?'#5FD39A':'var(--text)'};margin-top:4px;letter-spacing:.08em;text-transform:uppercase">Качество: ${QUALITY_NAMES_RU[q]}</div>
         ${stTxt ? `<div style="font-size:12.5px;color:var(--ok);margin-top:6px">${escapeHtml(stTxt)}</div>` : ''}
@@ -13191,7 +13280,7 @@ function rForgeCam(){
   if(!f){ go('inventory'); return; }
   const exLbl = exerciseLabel(f.ex);
   const camInner = Cam.error
-    ? camFallbackHTML('raid')
+    ? camFallbackHTML('forgeCam')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Начинай ${exLbl.verb} — ковка идёт!</div>`;
   h(`<div class="screen raid-fullbleed">
     <div class="cam-wrap" id="camWrap">${camInner}</div>
@@ -13259,6 +13348,12 @@ function hubDungeonCardHTML(){
 }
 
 function openDungeon(){
+  if(S.screen && S.screen !== 'dungeon' && S.screen !== 'dungeonCam'){
+    if(S.screen === 'inventory' && S.invBack === 'dungeon'){
+      S.invBack = (S.dungeonBack && S.dungeonBack !== 'inventory' && S.dungeonBack !== 'dungeon') ? S.dungeonBack : 'hub';
+    }
+    S.dungeonBack = S.screen;
+  }
   Dungeon.sel = null;
   Dungeon.lastMsg = '';
   go('dungeon');
@@ -13402,7 +13497,12 @@ function dungeonUseConsumableNow(itemId){
   Dungeon.busy = true; render({ keepScroll:true });
   dungeonPost('/use', { item: itemId }).then(({ ok, d }) => {
     Dungeon.busy = false;
-    if(!ok || !d.ok){ showToast('Предмет закончился'); render({ keepScroll:true }); return; }
+    if(!ok || !d.ok){
+      const msg = d && d.reason === 'full_hp' ? 'Здоровье уже полное'
+        : d && d.reason === 'already_active' ? 'Клинок уже заточен на следующий бой'
+        : 'Предмет закончился';
+      showToast(msg); render({ keepScroll:true }); return;
+    }
     if(d.extracted){
       Dungeon.run = null;
       Dungeon.sel = null;
@@ -13641,7 +13741,7 @@ function rDungeonCam(){
   if(!dc){ go('dungeon'); return; }
   const exLbl = exerciseLabel(dc.ex);
   const camInner = Cam.error
-    ? camFallbackHTML('raid')
+    ? camFallbackHTML('dungeonCam')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Выполняй ${exLbl.verb}!</div>`;
   const ico = dc.mode === 'mine' ? itemIcon(dc.oreId, 46) : mobVisual(dc.mobId, 46, dc.mobName);
   h(`<div class="screen raid-fullbleed">
@@ -13760,7 +13860,9 @@ function dungeonActionPanelHTML(run){
           <div style="font-size:12px;color:var(--ok)">Короткое усилие: ${sel.reps} (${exLbl.name.toLowerCase()})</div>
         </div>
       </div>
-      <button class="btn gold-btn" style="width:100%" onclick="startDungeonCamera('mine',${sel.x},${sel.y})">⛏ Добыть жилу (${sel.reps} повт.)</button>
+      ${sel.reachable
+        ? `<button class="btn gold-btn" style="width:100%" onclick="startDungeonCamera('mine',${sel.x},${sel.y})">⛏ Добыть жилу (${sel.reps} повт.)</button>`
+        : `<div style="font-size:12px;color:var(--muted)">Сначала подойди к этой клетке по коридору.</div>`}
     </div>`;
   }
   if(sel.type === 'chest' && !sel.opened){
@@ -13772,7 +13874,9 @@ function dungeonActionPanelHTML(run){
           <div style="font-size:12px;color:var(--muted)">Редкая руда и расходники для спуска</div>
         </div>
       </div>
-      <button class="btn gold-btn" style="width:100%" onclick="dungeonOpenChest(${sel.x},${sel.y})">Открыть сундук</button>
+      ${sel.reachable
+        ? `<button class="btn gold-btn" style="width:100%" onclick="dungeonOpenChest(${sel.x},${sel.y})">Открыть сундук</button>`
+        : `<div style="font-size:12px;color:var(--muted)">Сначала подойди к этой клетке по коридору.</div>`}
     </div>`;
   }
   if(sel.type === 'campfire' && !sel.used){
@@ -13784,11 +13888,13 @@ function dungeonActionPanelHTML(run){
           <div style="font-size:12px;color:var(--muted)">Выбери одно благословение (1 раз на этаж)</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-        <button class="btn" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'heal')">+HP</button>
-        <button class="btn ghost" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'shield')">Щит</button>
-        <button class="btn ghost" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'scout')">Карта</button>
-      </div>
+      ${sel.reachable
+        ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+            <button class="btn" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'heal')">+HP</button>
+            <button class="btn ghost" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'shield')">Щит</button>
+            <button class="btn ghost" style="padding:9px 4px;font-size:11.5px" onclick="dungeonUseCampfire(${sel.x},${sel.y},'scout')">Карта</button>
+          </div>`
+        : `<div style="font-size:12px;color:var(--muted)">Сначала подойди к этой клетке по коридору.</div>`}
     </div>`;
   }
   if(sel.type === 'portal'){
@@ -13800,10 +13906,12 @@ function dungeonActionPanelHTML(run){
           <div style="font-size:12px;color:var(--muted)">Вынести всё сейчас или рискнуть и пойти глубже?</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="btn" onclick="dungeonPortalAction('extract')">Забрать лут</button>
-        <button class="btn gold-btn" onclick="dungeonPortalAction('descend')">Этаж ${run.floor+1} ↓</button>
-      </div>
+      ${sel.reachable
+        ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn" onclick="dungeonPortalAction('extract')">Забрать лут</button>
+            <button class="btn gold-btn" onclick="dungeonPortalAction('descend')">Этаж ${run.floor+1} ↓</button>
+          </div>`
+        : `<div style="font-size:12px;color:var(--muted)">Сначала подойди к этой клетке по коридору.</div>`}
     </div>`;
   }
   return `<div class="dg-act"><div style="font-size:12.5px;color:var(--muted)">Клетка очищена. Выбери следующий шаг по коридору.</div></div>`;
@@ -13816,10 +13924,13 @@ function rDungeon(){
   }
   const run = Dungeon.run;
   if(!run || run.status !== 'active'){
-    const st = Dungeon.stats || Items.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0 };
+    const st = (Items.catalog && Items.stats) ? Items.stats : (Dungeon.stats || Items.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0 });
     const topHTML = (Dungeon.top || []).length
       ? `<div class="dg-entry-box"><div style="font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Глубже всех спустились</div>`
-        + Dungeon.top.slice(0, 8).map((r,i) => `<div class="dg-top-row"><span>${i+1}. ${escapeHtml(r.name||'Охотник')}</span><b style="color:var(--gold)">Этаж ${r.max_floor}</b></div>`).join('')
+        + Dungeon.top.slice(0, 8).map((r,i) => {
+          const cid = r.chat_id ? String(r.chat_id).replace(/\D/g, '') : '';
+          return `<div class="dg-top-row"${cid ? ` style="cursor:pointer" onclick="openOtherProfile('${cid}')"` : ''}><span>${i+1}. ${escapeHtml(r.name||'Охотник')}</span><b style="color:var(--gold)">Этаж ${r.max_floor}</b></div>`;
+        }).join('')
         + `</div>`
       : '';
     h(`<div class="screen">
@@ -14654,14 +14765,15 @@ function submitGuildForm(mode){
 
 /* Карточка предмета. Не отдельный экран, а модальное окно поверх инвентаря —
    так не теряется место в сетке и не плодятся экраны в истории навигации. */
-function openItem(id){
+function openItem(id, opts){
   const def = itemDef(id);
   if(!def) return;
+  const inspectOnly = !!(opts && opts.inspectOnly);
   const n = itemCount(id);
   const isTrophy = !def.slot;
-  const owned = n > 0;
+  const owned = !inspectOnly && n > 0;
   let extra = '';
-  if(isTrophy){
+  if(isTrophy && !inspectOnly){
     const rcps = recipesUsing(id);
     if(rcps.length){
       extra = `<div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:16px 0 4px;text-align:left">Можно сковать</div>` +
@@ -14690,12 +14802,21 @@ function openItem(id){
     const worn = Items.equip && Items.equip[def.slot] === id;
     extra = `<button class="btn" style="width:100%;margin-top:16px" onclick="closeModal();equipSlotDirect('${def.slot}','${id}')">${worn?'Снять':'Надеть'}</button>`;
   }
-  const q = itemQuality(id);
-  const stTxt = fmtStatsShort(def.stats || def.baseComputed);
-  const gain = convertValueOf(def);
+  const q = inspectOnly ? (Number(opts.quality) || 0) : itemQuality(id);
+  let rawSt = def.stats || def.baseComputed;
+  if(inspectOnly && def.baseComputed){
+    const mult = [1, 1.35, 1.75][Math.max(0, Math.min(2, q))] || 1;
+    rawSt = {};
+    for(const [k, v] of Object.entries(def.baseComputed)) rawSt[k] = Math.round(Number(v) * mult);
+  }
+  const stTxt = fmtStatsShort(rawSt);
+  const gain = inspectOnly ? 0 : convertValueOf(def);
   if(gain && n > 1){
     extra += `<button class="btn ghost" style="width:100%;margin-top:9px" ${Items.busy?'disabled':''} onclick="convertDuplicate('${id}')">Обменять лишнюю на ${gain} ${pluralEssenceRu(gain)}</button>
       <div class="sub" style="font-size:11px;margin-top:6px;text-align:center">Останется ${n-1}</div>`;
+  }
+  if(inspectOnly){
+    extra += `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">Закрыть</button>`;
   }
   const kindLbl = def.kind==='material' ? 'Руда' : def.kind==='key' ? 'Ключ' : def.kind==='consumable' ? 'Расходник' : (isTrophy ? 'Трофей' : (SLOT_NAMES[def.slot]||''));
   showModal(`<div class="item-card rank-${def.rank||'E'}">
@@ -14853,6 +14974,7 @@ function openRecipe(rcpId, pickedEx){
    чужого добра — это уже слежка за прогрессом. */
 function openOtherProfile(uid){
   if(!uid || !TG || !TG.initData) return;
+  if(!Items.catalog) loadItems();
   S.otherUid = String(uid);
   S.otherData = null; S.otherLoading = true; S.otherError = false;
   S.otherBack = (S.screen && S.screen !== 'otherProfile') ? S.screen : 'rank';
@@ -14870,6 +14992,26 @@ function openOtherProfile(uid){
     });
 }
 
+function otherSlotCardHTML(d, slot){
+  const eqId = d.equip && d.equip[slot];
+  const def = eqId ? itemDef(eqId) : null;
+  const q = (eqId && d.qualities && Number(d.qualities[eqId])) || 0;
+  let ico = `<span style="color:var(--muted);font-size:15px">—</span>`;
+  if(slot === 'skel_style'){
+    const col = eqId === 'skel_igris' ? '#FF5A5F' : eqId === 'skel_frost' ? '#58D5FF' : eqId === 'skel_monarch' ? '#F4C96B' : '#4CC9FF';
+    ico = `<span class="ht-skel-swatch" style="background:${col};box-shadow:0 0 10px ${col}"></span>`;
+  } else if(def){
+    ico = itemIcon(def.id, 42);
+  }
+  const qDot = (def && q > 0) ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
+  const clickAttr = def ? `onclick="openItem('${def.id}',{inspectOnly:true,quality:${q}})"` : 'disabled';
+  return `<button class="ht-slot${def?' has':''}${q>0?' q-'+q:''}" ${clickAttr} aria-label="${SLOT_NAMES[slot]||slot}">
+    ${qDot}
+    <div class="ht-slot-ico">${ico}</div>
+    <span class="ht-slot-lbl">${def ? escapeHtml(def.name) : (SLOT_NAMES[slot]||slot)}</span>
+  </button>`;
+}
+
 function rOtherProfile(){
   const d = S.otherData;
   let body;
@@ -14879,48 +15021,64 @@ function rOtherProfile(){
     body = `<div class="inv-empty">Профиль недоступен.<br>Возможно, этот охотник давно не выходил во врата.</div>`;
   } else {
     const title = d.titleId ? TITLES_LIST.find(t=>t.id===d.titleId) : null;
-    const slots = ['weapon','aura','frame'].map(slot=>{
-      const id = d.equip && d.equip[slot];
-      const def = id ? itemDef(id) : null;
-      if(!def){
-        return `<div class="eq-slot">
-          <div class="eq-box empty"><span style="color:var(--muted);font-size:18px">—</span></div>
-          <span class="eq-cap">пусто</span></div>`;
-      }
-      return `<div class="eq-slot">
-        <div class="eq-box rank-${def.rank}" onclick="openItem('${def.id}')">${itemIcon(def.id, 40)}</div>
-        <span class="eq-cap">${escapeHtml(def.name)}</span></div>`;
-    }).join('');
+    const eq = d.equip || {};
+    const st = d.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0, oreBonus:0 };
+    const avId = eq.avatar;
+    const avImg = avId && AVATAR_IMAGES[avId] ? AVATAR_IMAGES[avId] : null;
+    const skin = (eq.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eq.armor]) || null;
+    const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
+    const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
+    const wpnId = eq.weapon && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
+    if(wpnId) setTimeout(() => applyWeaponBackImg('otherWpnBack', wpnId), 0);
+    const smithLvl = (d.smith && d.smith.level) || 1;
+    const bestFloor = (d.dungeonBest && d.dungeonBest.maxFloor) || 0;
     const pct = d.total ? Math.round(d.collected / d.total * 100) : 0;
     body = `
-      <div style="text-align:center;margin-top:6px">
-        <!-- Аватар вместо безликой иконки человечка. Если охотник его не
-             покупал, остаётся прежний значок — так у большинства и будет,
-             и менять для них ничего не нужно. -->
-        ${(d.equip && (d.equip.avatar || d.equip.frame || d.equip.aura))
-          ? `<div class="avatar-badge-wrap" style="margin:0 auto">${avatarBadge({
-               size:96, avatar:d.equip.avatar, frame:d.equip.frame, aura:d.equip.aura,
-               name:(d.equip.avatar && (shopAvatar(d.equip.avatar)||{}).name) || d.name,
-             })}</div>`
-          : `<div style="width:64px;height:64px;margin:0 auto;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;overflow:hidden">
-               ${icon('nav_profile',30,'🧑')}
-             </div>`}
-        <div style="font-size:19px;margin-top:9px">${escapeHtml(d.name||'Безымянный')}</div>
-        <div class="sub" style="font-size:13px;margin-top:3px">
+      <div style="text-align:center;margin:2px 0 12px">
+        <div style="font-size:20px;font-weight:700">${escapeHtml(d.name||'Безымянный')}</div>
+        <div class="sub" style="font-size:12.5px;margin-top:3px">
           Ранг ${escapeHtml(d.rank||'E')}${d.level>1 ? ' · Уровень '+d.level : ''}${d.streak>1 ? ' · серия '+d.streak : ''}
         </div>
-        ${title ? `<div style="display:inline-block;margin-top:8px;background:rgba(245,194,66,.12);border:1px solid rgba(245,194,66,.4);border-radius:0;padding:3px 12px;font-size:12px;color:var(--gold)">${escapeHtml(title.name)}</div>` : ''}
-        ${d.guild ? `<div style="margin-top:8px">
-          <span class="gd-tag" style="cursor:pointer" onclick="openGuild()">${escapeHtml(d.guild.tag)}</span>
-          <span style="font-size:12px;color:var(--muted);margin-left:6px">${escapeHtml(d.guild.name)}</span>
-        </div>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:7px">
+          ${title ? `<span style="background:rgba(245,194,66,.12);border:1px solid rgba(245,194,66,.4);padding:2px 10px;font-size:11.5px;color:var(--gold)">${escapeHtml(title.name)}</span>` : ''}
+          ${d.guild ? `<span class="gd-tag" style="cursor:pointer" onclick="openGuildPreview(${Number(d.guild.id)})">${escapeHtml(d.guild.tag)}</span><span style="font-size:12px;color:var(--muted);cursor:pointer" onclick="openGuildPreview(${Number(d.guild.id)})">${escapeHtml(d.guild.name)}</span>` : ''}
+        </div>
       </div>
 
-      <div class="sub" style="margin-top:20px;font-size:12px;letter-spacing:1px;text-transform:uppercase">Экипировка</div>
-      <div class="eq-row">${slots}</div>
+      <div class="ht-stage" style="--ht-aura:${auraTintCSS(eq.aura)}">
+        <div class="ht-col">
+          ${otherSlotCardHTML(d, 'weapon')}
+          ${otherSlotCardHTML(d, 'armor')}
+          ${otherSlotCardHTML(d, 'relic')}
+        </div>
+        <div class="ht-fig-wrap">
+          <div class="ht-fig-box">
+            ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="otherWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
+            <img class="ht-fig-img" src="${bodySrc}" alt="Охотник">
+            ${avImg ? `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">` : ''}
+          </div>
+        </div>
+        <div class="ht-col">
+          ${otherSlotCardHTML(d, 'aura')}
+          ${otherSlotCardHTML(d, 'frame')}
+          ${otherSlotCardHTML(d, 'skel_style')}
+        </div>
+      </div>
 
-      <div class="sub" style="margin-top:6px;font-size:12px;letter-spacing:1px;text-transform:uppercase">Коллекция</div>
-      <div style="background:rgba(10,13,31,.5);border:1px solid var(--line);border-radius:0;padding:12px;margin-top:9px">
+      <div class="ht-stats">
+        <div class="ht-st hp"><b>${st.maxHp}</b><span>Макс HP</span></div>
+        <div class="ht-st ar"><b>${st.armor}%</b><span>Броня</span></div>
+        <div class="ht-st vm"><b>${st.vamp}%</b><span>Вампир.</span></div>
+        <div class="ht-st bl"><b>${st.block}%</b><span>Блок</span></div>
+        <div class="ht-st cf"><b>+${st.campfire}%</b><span>Костёр</span></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-top:7px;padding:0 2px">
+        <span>Кузнец <b style="color:var(--gold)">ур. ${smithLvl}</b></span>
+        <span>${bestFloor > 0 ? `Подземелье: <b style="color:var(--text)">Этаж ${bestFloor}</b>` : 'В Подземелье ещё не спускался'}</span>
+      </div>
+
+      <div class="sub" style="margin-top:14px;font-size:12px;letter-spacing:1px;text-transform:uppercase">Коллекция</div>
+      <div style="background:rgba(10,13,31,.5);border:1px solid var(--line);border-radius:0;padding:11px 12px;margin-top:8px">
         <div style="display:flex;justify-content:space-between;font-size:13px">
           <span class="sub">Предметов собрано</span>
           <span style="color:var(--gold)">${d.collected} из ${d.total}</span>
@@ -14928,7 +15086,7 @@ function rOtherProfile(){
         <div class="rcp-prog" style="margin-top:8px"><i style="width:${pct}%"></i></div>
       </div>
 
-      <button class="btn ghost" style="width:100%;margin-top:18px" onclick="go('duelHome')">Перейти на Арену</button>`;
+      <button class="btn ghost" style="width:100%;margin-top:14px" onclick="go('duelHome')">Перейти на Арену</button>`;
   }
   h(`<div class="screen">
     <div class="topbar">
@@ -16369,14 +16527,6 @@ function firstWinPathHTML(){
     </div>`}
   </div>`;
 }
-function pluralDaysRu(n){
-  const a = Math.abs(n) % 100, b = a % 10;
-  if(a > 10 && a < 20) return 'дней';
-  if(b > 1 && b < 5) return 'дня';
-  if(b === 1) return 'день';
-  return 'дней';
-}
-
 /* Блок на экране победы над экзаменом ранга E. Стоит ПОСЛЕ наград и ПЕРЕД
    кнопкой возврата — то есть в конце списка того, что человек только что
    заработал, а не поверх него. Модальным окном здесь быть нельзя: перекрыть
