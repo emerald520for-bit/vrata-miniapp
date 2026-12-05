@@ -844,17 +844,6 @@ input.field:focus{border-color:var(--sys);box-shadow:0 0 0 transparent}
    счётчика, и подписи читались как съехавшие с кнопок.
    80 px выбрано с оглядкой на самые узкие экраны: три колонки по 80 плюс два
    промежутка по 14 и отступы по краям дают 308 px и помещаются даже в 320. */
-/* ---- Гонка с призраком: карточка на карте ---- */
-/* Фиолетовая рамка отделяет режим от врат: голубой в приложении означает
-   Систему и врата, фиолетовый нигде не занят и ложится под «призрака». */
-  margin:0 14px 10px;border:1px solid rgba(176,139,224,.45);background:rgba(20,16,34,.9);
-  border-radius:0;padding:12px 14px;cursor:pointer;
-}
-/* Когда попытки кончились — карточка гаснет и перестаёт звать. */
-  background:linear-gradient(135deg,#6D28D9,#8B5CF6);border-radius:0;padding:11px;
-  text-align:center;font-size:14px;color:#fff;
-}
-
 /* ---- Гонка с призраком: экран режима ---- */
 /* Рекорд — главная и самая крупная цифра экрана: именно её человек приходит
    побить, всё остальное вторично. */
@@ -1263,67 +1252,119 @@ input.field:focus{border-color:var(--sys);box-shadow:0 0 0 transparent}
    пересоздавался бы каждым render(), и анимация начиналась бы заново. */
 .chest-scene{
   position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:18px;padding:24px;
-  background:radial-gradient(circle at 50% 45%, rgba(24,18,4,.92), rgba(2,3,10,.97));
+  align-items:center;justify-content:center;gap:14px;padding:22px;
+  --ch-glow:var(--sys);
+  background:radial-gradient(circle at 50% 42%, rgba(28,20,56,.94), rgba(2,3,10,.98));
   animation:chestSceneIn .22s ease both;
+  overflow:hidden;
+}
+.chest-scene.tier-jackpot{
+  --ch-glow:var(--gold);
+  background:radial-gradient(circle at 50% 42%, rgba(46,32,8,.95), rgba(2,3,10,.98));
+}
+.chest-scene.tier-rare{
+  --ch-glow:#58D5FF;
+  background:radial-gradient(circle at 50% 42%, rgba(12,32,48,.95), rgba(2,3,10,.98));
 }
 @keyframes chestSceneIn{from{opacity:0}to{opacity:1}}
-.chest-scene-box{display:flex;align-items:center;justify-content:center}
-.chest-big{filter:drop-shadow(0 0 18px color-mix(in srgb, var(--gold) 45%, transparent))}
-/* Тряска: крышка ходит сильнее корпуса — будто её распирает изнутри. */
-@keyframes chestShake{
-  0%,100%{transform:translateX(0) rotate(0)}
-  20%{transform:translateX(-3px) rotate(-2deg)}
-  40%{transform:translateX(3px) rotate(2deg)}
-  60%{transform:translateX(-2px) rotate(-1.4deg)}
-  80%{transform:translateX(2px) rotate(1.4deg)}
+.chest-scene-box{position:relative;display:flex;align-items:center;justify-content:center;width:180px;height:164px}
+.chest-rune{
+  position:absolute;width:168px;height:168px;border-radius:50%;
+  border:1.5px dashed color-mix(in srgb, var(--ch-glow) 55%, transparent);
+  box-shadow:0 0 32px color-mix(in srgb, var(--ch-glow) 25%, transparent) inset;
+  animation:chestRuneSpin 8s linear infinite;pointer-events:none;
 }
-.ph-shake .chest-big,.ph-await .chest-big{animation:chestShake .34s ease-in-out infinite}
-.ph-await .chest-big{opacity:.85}
-/* Крышка откидывается назад — только у вектора: у картинки отдельной крышки
-   нет, там за момент вскрытия отвечает вспышка (см. chestIcon). */
+@keyframes chestRuneSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.chest-rays{
+  position:absolute;width:190px;height:190px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, color-mix(in srgb, var(--ch-glow) 65%, transparent) 0%, transparent 68%);
+  opacity:.45;transition:opacity .25s ease, transform .3s ease;
+}
+.ph-shake .chest-rays,.ph-await .chest-rays{opacity:.85;transform:scale(1.18)}
+.ph-loot .chest-rune{opacity:.25}
+.ph-loot .chest-rays{opacity:.3;transform:scale(.9)}
+.chest-big{position:relative;z-index:2;filter:drop-shadow(0 0 22px color-mix(in srgb, var(--ch-glow) 60%, transparent))}
+@keyframes chestShake{
+  0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}
+  18%{transform:translate(-5px,-2px) rotate(-4deg) scale(1.04)}
+  36%{transform:translate(5px,-3px) rotate(4deg) scale(1.07)}
+  54%{transform:translate(-7px,-4px) rotate(-6deg) scale(1.10)}
+  72%{transform:translate(7px,-5px) rotate(6deg) scale(1.13)}
+  90%{transform:translate(-4px,-3px) rotate(-3deg) scale(1.15)}
+}
+.ph-shake .chest-big,.ph-await .chest-big{animation:chestShake .42s cubic-bezier(.36,.07,.19,.97) infinite}
+.ph-await .chest-big{opacity:.9}
+.chest-scene-tag{
+  font-family:Oswald,sans-serif;font-size:12px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ch-glow);min-height:18px;text-align:center;
+}
 .chest-svg .chest-lid{transform-origin:24px 22px;transition:transform .34s cubic-bezier(.3,-0.4,.5,1.6)}
 .ph-flash .chest-big.chest-svg .chest-lid,.ph-loot .chest-big.chest-svg .chest-lid{transform:rotate(-108deg) translateY(-2px)}
-/* Картинке в момент вспышки добавляем свечение изнутри: на арте уже нарисована
-   светящаяся щель под крышкой, и разгорается именно она. */
 .chest-img{transition:filter .3s ease, transform .3s ease, opacity .3s ease}
 .ph-flash .chest-big.chest-img{
-  filter:drop-shadow(0 0 26px color-mix(in srgb, var(--gold) 85%, transparent)) brightness(1.5);
-  transform:scale(1.06);
+  filter:drop-shadow(0 0 34px color-mix(in srgb, var(--ch-glow) 95%, transparent)) brightness(1.65);
+  transform:scale(1.14);
 }
-/* Отработав, сундук отступает на второй план — на сцену выходит добыча. */
-.ph-loot .chest-big{opacity:.5;transform:scale(.82) translateY(6px);transition:all .3s ease}
+.ph-loot .chest-big{opacity:.52;transform:scale(.76) translateY(4px);transition:all .3s ease}
 .chest-scene-flash{
-  position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:50%;
-  background:var(--gold);opacity:0;pointer-events:none;
+  position:absolute;left:50%;top:42%;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, var(--ch-glow) 55%, transparent 80%);
+  opacity:0;pointer-events:none;z-index:5;
 }
 @keyframes chestFlash{
-  from{opacity:.95;transform:translate(-50%,-50%) scale(1)}
-  to{opacity:0;transform:translate(-50%,-50%) scale(46)}
+  from{opacity:.98;transform:translate(-50%,-50%) scale(1)}
+  to{opacity:0;transform:translate(-50%,-50%) scale(52)}
 }
-.ph-flash .chest-scene-flash{animation:chestFlash .5s ease-out both}
-/* Добыча появляется только на последней фазе — до неё её попросту нет. */
-.chest-scene-loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:0}
+.ph-flash .chest-scene-flash{animation:chestFlash .52s ease-out both}
+.chest-sparks{position:absolute;inset:0;pointer-events:none;z-index:4}
+.chest-spark{
+  position:absolute;left:50%;top:42%;width:6px;height:6px;border-radius:50%;
+  background:var(--ch-glow);opacity:0;
+}
+@keyframes chestSparkOut{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(.15)}
+}
+.ph-flash .chest-spark,.ph-loot .chest-spark{animation:chestSparkOut .68s cubic-bezier(.16,.84,.44,1) both}
+.chest-scene-loot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:348px;min-height:0;z-index:3}
+.chest-scene-acts{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%;max-width:320px;z-index:3;
+  opacity:0;pointer-events:none;transition:opacity .22s ease .35s;
+}
+.ph-loot .chest-scene-acts{opacity:1;pointer-events:auto}
 .chest-scene-done{
-  opacity:0;pointer-events:none;transition:opacity .2s ease .35s;
-  background:none;border:1px solid var(--gold);color:var(--gold);font-family:inherit;
-  font-size:13px;padding:9px 26px;border-radius:0;cursor:pointer;
+  flex:1;min-width:116px;background:none;border:1.5px solid var(--line-2);color:var(--text);
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  padding:10px 18px;border-radius:0;cursor:pointer;
 }
-.ph-loot .chest-scene-done{opacity:1;pointer-events:auto}
+.chest-scene-more{
+  flex:1.2;min-width:146px;background:var(--gold);border:1.5px solid var(--gold);color:#0B0A10;
+  font-family:Oswald,sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:10px 16px;border-radius:0;cursor:pointer;display:none;
+}
 .chest-loot-card{
-  width:92px;padding:12px 8px;border-radius:0;text-align:center;
-  border:1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  background:rgba(10,13,31,.75);
-  display:flex;flex-direction:column;align-items:center;gap:7px;
-  animation:chestLootIn .34s cubic-bezier(.2,.9,.3,1.4) both;
+  width:98px;padding:10px 7px;border-radius:0;text-align:center;position:relative;
+  border:1.5px solid color-mix(in srgb, var(--line-2) 85%, var(--gold));
+  background:rgba(14,13,24,.88);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  animation:chestLootIn .38s cubic-bezier(.2,.9,.3,1.35) both;
 }
-@keyframes chestLootIn{from{opacity:0;transform:translateY(16px) scale(.8)}to{opacity:1;transform:none}}
-.chest-loot-name{font-size:11px;color:var(--text);line-height:1.25}
-.chest-loot-n{font-size:11px;color:var(--gold)}
-/* Уважаем системную настройку: кого укачивает от анимаций, тому сразу итог. */
+.chest-loot-card.bonus{
+  border-color:var(--gold);
+  background:linear-gradient(180deg, rgba(233,184,97,.22), rgba(14,13,24,.92));
+  box-shadow:0 0 18px rgba(233,184,97,.32);
+}
+.chest-loot-jb{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:1px 5px;background:var(--gold);color:#0B0A10;
+  font-family:Oswald,sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;
+}
+@keyframes chestLootIn{from{opacity:0;transform:translateY(22px) scale(.76)}to{opacity:1;transform:none}}
+.chest-loot-name{font-size:11px;color:var(--text);line-height:1.2}
+.chest-loot-n{font-size:11px;font-weight:700;color:var(--ok)}
 @media (prefers-reduced-motion: reduce){
-  .chest-cell .chest-svg,.chest-cell .chest-img,.ph-shake .chest-big,.ph-await .chest-big{animation:none}
-  .ph-flash .chest-scene-flash{animation:none}
+  .chest-cell .chest-svg,.chest-cell .chest-img,.ph-shake .chest-big,.ph-await .chest-big,.chest-rune{animation:none}
+  .ph-flash .chest-scene-flash,.chest-spark{animation:none}
   .chest-loot-card{animation:none}
   .chest-svg .chest-lid,.chest-img{transition:none}
 }
@@ -2506,15 +2547,43 @@ svg.abf-win-img{height:70%}
 .hb-first-note{margin-top:12px;background:var(--panel);border:1.5px dashed var(--line-2);padding:11px 12px;font-size:12px;line-height:1.45;color:var(--muted)}
 
 /* ---- Хаб 1А: Системный терминал (единая стилистика ВРАТ) ---- */
-.hb-head{display:flex;align-items:stretch;gap:7px}
+.hb-head{display:flex;align-items:stretch;gap:6px}
 .hb-head .hb-pbar{flex:1;min-width:0;width:auto}
-.hb-head.has-fs .hb-pbar{gap:9px;padding:10px 9px}
-.hb-head.has-fs .hb-pgo{font-size:18px;line-height:1;padding-left:2px}
-.hb-fs-btn{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;background:var(--panel);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-family:Oswald,sans-serif;transition:border-color .15s,color .15s,background .15s}
-.hb-fs-btn:active{background:var(--panel-2)}
+.hb-head.has-utils .hb-pbar{gap:9px;padding:9px 9px}
+.hb-head.has-utils .hb-pgo{display:none}
+.hb-fs-btn{flex:none;width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px;background:var(--panel);border:2px solid var(--line);color:var(--muted);cursor:pointer;font-family:Oswald,sans-serif;transition:border-color .15s,color .15s,background .15s,transform .12s}
+.hb-fs-btn:active{background:var(--panel-2);transform:scale(.96)}
 .hb-fs-btn.on{border-color:var(--mana);background:rgba(142,107,255,.16);color:var(--text)}
-.hb-fs-btn svg{width:17px;height:17px;display:block}
-.hb-fs-btn span{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+.hb-fs-btn svg{width:15px;height:15px;display:block}
+.hb-fs-btn span{font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1}
+
+/* ---- Живой Охотник в Хабе + Сетка режимов 2×2 + Полировка (Этапы 4–5) ---- */
+.hb-mood-pill{font-family:Oswald,sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--line-2);line-height:1.25;white-space:nowrap}
+.hb-mood-pill.charged{color:var(--ok);border-color:rgba(95,211,154,.45);background:rgba(95,211,154,.12)}
+.hb-mood-pill.ready{color:var(--gold);border-color:rgba(233,184,97,.45);background:rgba(233,184,97,.10)}
+.hb-mood-pill.tired{color:var(--danger);border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.12)}
+.hb-hero-row{display:grid;grid-template-columns:92px 1fr;gap:11px;align-items:center;margin-bottom:11px}
+.hb-hero-stage{position:relative;height:118px;background:radial-gradient(ellipse at 50% 52%, var(--hb-aura, rgba(142,107,255,.28)) 0%, rgba(11,10,16,.92) 74%);border:1.5px solid var(--line-2);overflow:hidden;cursor:pointer;padding:0;display:flex;align-items:flex-end;justify-content:center;transition:transform .14s ease,border-color .15s}
+.hb-hero-stage:active{transform:scale(.97)}
+.hb-hero-stage.charged{border-color:rgba(95,211,154,.55);--hb-aura:rgba(95,211,154,.26)}
+.hb-hero-stage.tired{border-color:rgba(229,72,77,.45);--hb-aura:rgba(120,112,140,.16)}
+.hb-hero-stage.tired .hb-hero-body,.hb-hero-stage.tired .hb-hero-wpn{filter:saturate(.45) brightness(.74)}
+.hb-hero-box{position:relative;width:82px;height:112px;pointer-events:none}
+.hb-hero-wpn{position:absolute;left:50%;top:10px;width:54px;height:66px;transform:translateX(-50%) rotate(-18deg);object-fit:contain;opacity:0;transition:opacity .2s;z-index:1;filter:drop-shadow(0 0 6px var(--hb-aura,rgba(142,107,255,.45)))}
+.hb-hero-wpn.ready{opacity:.95}
+.hb-hero-body{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.hb-hero-ava{position:absolute;left:50%;top:11.5%;width:21%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;overflow:hidden;z-index:3}
+.hb-hero-ava img{width:100%;height:100%;object-fit:cover}
+.hb-hero-hood{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:4;pointer-events:none}
+.hb-hero-mist{position:absolute;left:0;right:0;bottom:0;padding:4px 3px 3px;background:linear-gradient(to top, rgba(11,10,16,.92), transparent);font-family:Oswald,sans-serif;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;z-index:5}
+.hb-hero-quote{font-size:11.5px;color:#CFCAD9;line-height:1.35;margin-top:5px}
+.hb-mode{transition:transform .12s ease,border-color .15s,background .15s}
+.hb-mode:active{transform:scale(.97)}
+.hb-mode.dg{border-left:2.5px solid var(--gold)}
+.hb-mode.dg.ready{border-color:rgba(233,184,97,.55);border-left:2.5px solid var(--gold);background:linear-gradient(135deg, rgba(233,184,97,.12), var(--panel))}
+.hb-mode.mp{border-left:2.5px solid var(--mana)}
+.hb-dbtn{transition:transform .12s ease,border-color .15s,background .15s}
+.hb-dbtn:active{transform:scale(.96)}
 .hb-pbar{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;background:var(--panel);border:2px solid var(--line);border-left:3px solid var(--mana);color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
 .hb-pbar:active{background:var(--panel-2)}
 .hb-pbar .hb-ava{width:46px;height:46px}
@@ -2536,12 +2605,18 @@ svg.abf-win-img{height:70%}
 .hb-term-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .hb-term-tag{display:flex;align-items:center;gap:6px;font-family:Oswald,sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--mana);text-transform:uppercase}
 .hb-term-tag .bang{width:15px;height:15px;border:1.5px solid var(--mana);display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--mana)}
-.hb-term-map{background:none;border:1px solid var(--line-2);color:var(--text);font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;cursor:pointer}
+.hb-term-map{background:none;border:1px solid var(--line-2);color:var(--text);font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .hb-term-map:active{background:var(--panel-2)}
 
 .hb-ex{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:11px}
 .hb-ex-b{background:var(--void);border:1.5px solid var(--line);color:var(--muted);padding:7px 2px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb-ex-b.on{border-color:var(--mana);background:rgba(142,107,255,.2);color:var(--text)}
+@media (max-width:375px){
+  .hb-fs-btn{width:38px;padding:4px 2px}
+  .hb-mood-pill{font-size:9px;letter-spacing:.04em;padding:2px 5px}
+  .hb-term-map{font-size:10px;padding:2px 6px}
+  .hb-ex-b{font-size:9.5px;padding:7px 1px;letter-spacing:-.02em}
+}
 
 .hb-gate-row{display:flex;align-items:center;gap:11px;margin-bottom:12px}
 .hb-gate-ico{width:54px;height:54px;background:var(--void);border:1.5px solid var(--mana);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
@@ -2581,6 +2656,55 @@ svg.abf-win-img{height:70%}
 .fw-price{margin-top:12px;padding:10px 12px;background:rgba(233,184,97,.08);border:1px solid rgba(233,184,97,.35);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .btn.gold-btn{background:var(--gold);color:#0B0A10;box-shadow:3px 3px 0 var(--text)}
 .btn.gold-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--text)}
+
+/* ---- Пейволл 2.0 (2 шага + 3 компактных тарифа) ---- */
+.pw-win{max-width:356px;width:100%;background:var(--panel-solid);max-height:92vh;overflow-y:auto}
+.pw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pw-head-btn{background:none;border:none;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer;padding:2px 4px}
+.pw-forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 8px;background:linear-gradient(180deg,rgba(142,107,255,.14),rgba(142,107,255,.04));border:1.5px solid var(--sys);margin:10px 0;text-align:center}
+.pw-forecast .pv{font-family:Oswald,sans-serif;font-size:17px;font-weight:700;line-height:1.1}
+.pw-forecast .pk{font-size:10px;color:var(--muted);margin-top:2px}
+.pw-tbl{border:1px solid var(--line);background:var(--void);margin-bottom:12px;font-size:11.5px}
+.pw-tbl-r{display:grid;grid-template-columns:1fr 54px 66px;padding:7px 9px;align-items:center;border-top:1px solid var(--line)}
+.pw-tbl-r.hd{border-top:none;background:var(--panel-2);font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pw-tbl-r .c{text-align:center}
+.pw-safe{background:var(--void);border:1px solid var(--line);padding:9px 10px;margin-bottom:11px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;line-height:1.35;color:var(--text)}
+.pw-safe-row{display:flex;align-items:flex-start;gap:7px}
+.pw-safe-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:none}
+.pw-plans{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pw-plan{width:100%;text-align:left;padding:10px 11px;background:var(--panel);border:2px solid var(--line);color:var(--text);cursor:pointer;font-family:inherit;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .15s,background .15s}
+.pw-plan.on{border-color:var(--gold);background:rgba(233,184,97,.12)}
+.pw-plan.on.p12{border-color:var(--ok);background:rgba(95,211,154,.11)}
+.pw-plan.on.p1{border-color:var(--sys);background:rgba(142,107,255,.12)}
+.pw-plan-b{position:absolute;top:-8px;right:10px;padding:1px 6px;font-family:Oswald,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.pw-plan-b.gold{background:var(--gold);color:#0B0A10}
+.pw-plan-b.ok{background:var(--ok);color:#052016}
+.pw-plan-t{font-size:13px;font-weight:700;line-height:1.2}
+.pw-plan-s{font-size:11px;color:var(--muted);margin-top:2px}
+.pw-plan-p{font-family:Oswald,sans-serif;font-size:16px;font-weight:700;line-height:1.1;text-align:right}
+.pw-plan-old{font-size:10.5px;color:var(--muted);text-decoration:line-through;text-align:right;margin-top:1px}
+
+/* ---- Календарь 1–7 дней «Призыв Системы» + Быстрый ритуал (Этап 3) ---- */
+.hb-rit-btn{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:var(--void);border:1.5px solid var(--line-2);color:var(--text);font-size:11.5px;font-family:inherit;cursor:pointer;text-align:left}
+.hb-rit-btn:active{background:var(--panel-2)}
+.hb-rit-go{font-family:Oswald,sans-serif;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);font-weight:700;white-space:nowrap}
+.chk-card{margin-top:10px;padding:10px 10px 11px;background:var(--panel);border:1.5px solid var(--line);border-top:2px solid var(--gold)}
+.chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chk-title{font-family:Oswald,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.chk-day{font-size:11px;color:var(--muted)}
+.chk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.chk-cell{padding:5px 2px;text-align:center;background:var(--void);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.chk-cell.done{border-color:rgba(95,211,154,.45);background:rgba(95,211,154,.10)}
+.chk-cell.cur{border-color:var(--gold);background:rgba(233,184,97,.16);box-shadow:0 0 10px rgba(233,184,97,.24)}
+.chk-cell.big{border-color:rgba(233,184,97,.45);background:rgba(142,107,255,.10)}
+.chk-d{font-family:Oswald,sans-serif;font-size:9px;font-weight:700;color:var(--muted);line-height:1}
+.chk-cell.done .chk-d{color:var(--ok)}
+.chk-cell.cur .chk-d{color:var(--gold)}
+.chk-ico{font-size:14px;line-height:1.1}
+.chk-q{font-size:8.5px;color:var(--text);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chk-foot{margin-top:8px}
+.chk-ok{font-size:11.5px;color:var(--ok);text-align:center;font-weight:600;padding:4px 0}
+.chk-hint{font-size:11px;color:var(--muted);text-align:center;margin-bottom:6px;line-height:1.3}
 
 /* ---- ЭКРАН ОХОТНИКА (ВАРИАНТ 3) + ЖИВАЯ КУЗНЯ + ГЛУБОКОЕ ПОДЗЕМЕЛЬЕ (03.12.2026) ---- */
 .ht-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
@@ -2684,7 +2808,7 @@ svg.abf-win-img{height:70%}
 .fg-cam-hud{position:fixed;top:54px;left:12px;right:12px;z-index:20;background:rgba(11,10,16,.84);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
 .fg-anvil-track{height:10px;background:#0B0A10;border:1px solid var(--line);margin-top:8px;position:relative;overflow:hidden}
 .fg-anvil-fill{height:100%;background:linear-gradient(90deg,#8E6BFF,#5FD39A,#E9B861);transition:width .2s}
-.fg-cam-bot{position:fixed;left:12px;right:12px;bottom:16px;z-index:20;display:flex;flex-direction:column;gap:8px}
+.fg-cam-bot{position:fixed;left:12px;right:12px;bottom:calc(16px + var(--sa-bottom));z-index:20;display:flex;flex-direction:column;gap:8px}
 
 /* ---- ХАБ: КАРТОЧКА ПОДЗЕМЕЛЬЯ ---- */
 .hb-dg-card{width:100%;margin-top:8px;background:linear-gradient(135deg,rgba(233,184,97,.12),rgba(142,107,255,.10) 55%,var(--panel));border:1px solid rgba(233,184,97,.42);padding:11px 12px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:var(--text)}
@@ -3304,7 +3428,9 @@ function abyssLoad(force){
   fetch(ABYSS_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
     .then(r=>{ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(d=>{
-      AB.loading = false; AB.error = false;
+      AB.loading = false;
+      if(!d || !d.state){ AB.failAt = Date.now(); return; }
+      AB.error = false;
       AB.st = d.state; AB.cfg = d.cfg; AB.loadedAt = Date.now();
       if(S.screen === 'abyss' || S.screen === 'hub' || S.screen === 'map') render({ keepScroll:true });
     })
@@ -4389,6 +4515,8 @@ const CRAFT_API_URL = 'https://api.gatesyou.ru/api/craft';
 const FORGE_FINISH_API_URL = 'https://api.gatesyou.ru/api/forge/finish';
 const ALCHEMY_API_URL = 'https://api.gatesyou.ru/api/alchemy';
 const DUNGEON_API_URL = 'https://api.gatesyou.ru/api/dungeon';
+const CHECKIN_API_URL = 'https://api.gatesyou.ru/api/checkin';
+const CHECKIN_CLAIM_API_URL = 'https://api.gatesyou.ru/api/checkin/claim';
 const RIFT_CLAIM_API_URL = 'https://api.gatesyou.ru/api/rift/claim';
 const PROFILE_API_URL = 'https://api.gatesyou.ru/api/profile';
 const STATE_API_URL = 'https://api.gatesyou.ru/api/state';
@@ -4529,10 +4657,13 @@ function openChest(id){
   if(itemCount(id) <= 0) return;               // нечего открывать — кнопки быть не должно
   if(!TG || !TG.initData) return;
   Chest.busy = true; Chest.error = null;
-  Chest.open = { id, rank:(itemDef(id)||{}).rank || '', loot:null, phase:'shake' };
+  Chest.open = { id, rank:(itemDef(id)||{}).rank || '', loot:null, tier:'normal', bonusIds:[], left:0, phase:'shake' };
   chestSceneOpen();
   render();
-  if(S.settings.vibration) hapticImpact('medium');
+  if(S.settings.vibration){
+    hapticImpact('light');
+    setTimeout(()=>{ if(Chest.open && Chest.open.phase==='shake') hapticImpact('medium'); }, 520);
+  }
   fetch(CHEST_OPEN_API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
@@ -4541,10 +4672,6 @@ function openChest(id){
     .then(r=>r.json().then(d=>({ ok:r.ok, status:r.status, d })))
     .then(({ ok, status, d })=>{
       if(!ok){
-        /* 409 — «открывать нечего»: сундук уже вскрыт вторым запросом или его
-           не было. Ошибкой это не показываем, просто закрываем сцену и
-           перечитываем инвентарь: правда о том, что у человека есть, лежит на
-           сервере, и спорить с ней клиенту незачем. */
         Chest.open = null; Chest.busy = false;
         chestSceneClose();
         if(status !== 409) Chest.error = 'Не удалось открыть сундук. Проверь связь.';
@@ -4552,8 +4679,6 @@ function openChest(id){
         render();
         return;
       }
-      /* Инвентарь правим локально, чтобы полка обновилась сразу: ждать
-         повторной загрузки значит на секунду показать уже открытый сундук. */
       if(Items.have){
         Items.have[id] = Number(d.left) || 0;
         if(!Items.have[id]) delete Items.have[id];
@@ -4561,10 +4686,23 @@ function openChest(id){
           Items.have[tid] = (Items.have[tid] || 0) + n;
         }
       }
-      Chest.open.loot = Object.entries(d.loot || {}).map(([tid, n])=>({
-        id: tid, count: n, name: (itemDef(tid) || {}).name || tid,
-      }));
-      /* Если тряска уже кончилась и сцена ждала ответа — открываем сразу. */
+      const bonusSet = new Set(d.bonusIds || []);
+      Chest.open.tier = d.tier || 'normal';
+      Chest.open.bonusIds = d.bonusIds || [];
+      Chest.open.left = Number(d.left) || 0;
+      // Сортируем: сначала базовый лут, в финале — бонусный Джекпот!
+      Chest.open.loot = Object.entries(d.loot || {})
+        .map(([tid, n])=>({
+          id: tid, count: n, name: (itemDef(tid) || {}).name || tid, bonus: bonusSet.has(tid),
+        }))
+        .sort((a, b) => (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0));
+      // Подсвечиваем лучи цветом редкости ещё ДО взрыва (эффект предвкушения!)
+      if(_chestEl){
+        _chestEl.classList.remove('tier-normal', 'tier-rare', 'tier-jackpot');
+        _chestEl.classList.add('tier-' + Chest.open.tier);
+        const tag = _chestEl.querySelector('#chestTag');
+        if(tag && Chest.open.tier === 'jackpot') tag.textContent = '★ ЗОЛОТАЯ ПЕЧАТЬ ТРЕСКАЕТСЯ…';
+      }
       if(Chest.open.phase === 'await') chestReveal();
     })
     .catch(()=>{
@@ -4595,22 +4733,47 @@ let _chestEl = null;
 function chestPhase(phase){
   if(!Chest.open) return;
   Chest.open.phase = phase;
-  if(_chestEl) _chestEl.className = 'chest-scene ph-' + phase;
+  if(_chestEl) _chestEl.className = 'chest-scene tier-' + (Chest.open.tier || 'normal') + ' ph-' + phase;
+}
+function chestSparksHTML(){
+  let out = '';
+  for(let i = 0; i < 18; i++){
+    const ang = (Math.PI * 2 * i) / 18 + (i % 2 ? 0.12 : -0.12);
+    const dist = 70 + (i % 3) * 38;
+    const sx = Math.round(Math.cos(ang) * dist) + 'px';
+    const sy = Math.round(Math.sin(ang) * dist) + 'px';
+    const delay = (i % 4) * 35;
+    out += `<span class="chest-spark" style="--sx:${sx};--sy:${sy};animation-delay:${delay}ms"></span>`;
+  }
+  return out;
 }
 function chestSceneOpen(){
   chestSceneClose();
   const el = document.createElement('div');
-  el.className = 'chest-scene ph-shake';
+  el.className = 'chest-scene tier-normal ph-shake';
   el.innerHTML = `
     <div class="chest-scene-flash"></div>
-    <div class="chest-scene-box">${chestIcon(132, 'chest-big')}</div>
+    <div class="chest-sparks">${chestSparksHTML()}</div>
+    <div class="chest-scene-tag" id="chestTag">СРЫВАЕМ ПЕЧАТЬ…</div>
+    <div class="chest-scene-box">
+      <div class="chest-rune"></div>
+      <div class="chest-rays"></div>
+      ${chestIcon(132, 'chest-big')}
+    </div>
     <div class="chest-scene-loot" id="chestLoot"></div>
-    <button class="chest-scene-done" id="chestDone" type="button">Забрать</button>`;
-  /* Тап по фону закрывает — но только когда добыча уже на экране (см.
-     closeChest): сундук к этому моменту уже списан на сервере, и уйти, не
-     увидев содержимого, значит потерять его без следа. */
+    <div class="chest-scene-acts">
+      <button class="chest-scene-more" id="chestMore" type="button">Открыть ещё ›</button>
+      <button class="chest-scene-done" id="chestDone" type="button">Забрать</button>
+    </div>`;
   el.addEventListener('click', e=>{ if(e.target === el) closeChest(); });
   el.querySelector('#chestDone').onclick = closeChest;
+  el.querySelector('#chestMore').onclick = ()=>{
+    if(!Chest.open || Chest.open.phase !== 'loot') return;
+    const nextId = Chest.open.id;
+    Chest.open = null;
+    chestSceneClose();
+    if(itemCount(nextId) > 0) openChest(nextId); else render();
+  };
   document.body.appendChild(el);
   _chestEl = el;
 }
@@ -4624,20 +4787,36 @@ function chestReveal(){
   playHitSound(true);
   setTimeout(()=>{
     if(!Chest.open || !_chestEl) return;
+    const tag = _chestEl.querySelector('#chestTag');
+    if(tag){
+      tag.textContent = Chest.open.tier === 'jackpot' ? '★ РЕДКАЯ УДАЧА · ДЖЕКПОТ!'
+        : Chest.open.tier === 'rare' ? '✦ КРИТ ДОБЫЧИ!'
+        : 'ДОБЫЧА ИЗ СУНДУКА';
+    }
     const box = _chestEl.querySelector('#chestLoot');
     if(box){
-      box.innerHTML = (Chest.open.loot || []).map((it, i)=>
-        /* Задержка на каждую карточку — не украшение: три трофея, влетевшие
-           одновременно, читаются как одна вспышка, и человек не успевает
-           понять, что именно получил. */
-        `<div class="chest-loot-card" style="animation-delay:${i*140}ms">
+      box.innerHTML = (Chest.open.loot || []).map((it, i)=>{
+        const delay = i * 170 + (it.bonus ? 180 : 0);
+        return `<div class="chest-loot-card${it.bonus?' bonus':''}" style="animation-delay:${delay}ms">
+           ${it.bonus ? `<span class="chest-loot-jb">★ ДЖЕКПОТ</span>` : ''}
            ${itemIcon(it.id, 46)}
            <div class="chest-loot-name">${escapeHtml(it.name)}</div>
            ${it.count>1 ? `<div class="chest-loot-n">×${it.count}</div>` : ''}
-         </div>`).join('');
+         </div>`;
+      }).join('');
+    }
+    const moreBtn = _chestEl.querySelector('#chestMore');
+    const leftCount = itemCount(Chest.open.id);
+    if(moreBtn){
+      if(leftCount > 0){
+        moreBtn.textContent = `Открыть ещё (${leftCount}) ›`;
+        moreBtn.style.display = 'inline-block';
+      } else {
+        moreBtn.style.display = 'none';
+      }
     }
     chestPhase('loot');
-    Chest.busy = false;      // щеколду снимаем только когда добыча на экране
+    Chest.busy = false;
     Items.seen = true;
     render();
   }, CHEST_FLASH_MS);
@@ -4907,10 +5086,11 @@ function endRaidItems(kept, outcome){
       }),
     }).then(res=>res.ok ? res.json().catch(()=>null) : null).then(d=>{
       if(d && d.keyDropped){
+        if(S.raid) S.raid.keyDropped = true;
         showToast('🔑 Найден Ключ Подземелья!');
-        loadItems(true);
+        loadItems(true).then(()=>{ if(S.screen==='victory') render({ keepScroll:true }); });
       } else if(kept && hadLoot) {
-        loadItems(true);
+        loadItems(true).then(()=>{ if(S.screen==='victory') render({ keepScroll:true }); });
       }
     }).catch(()=>{});
   }catch(e){}
@@ -5252,6 +5432,8 @@ function applyTgSafeArea(){
    нет браузерного "назад", и системная кнопка должна вести туда же, иначе
    получится два разных способа выйти с разным результатом. */
 function tgBack(){
+  if(Chest.open){ if(Chest.open.phase === 'loot') closeChest(); return; }
+  if(paywallWrap){ closePaywallModal(); return; }
   switch(S.screen){
     case 'quiz': if(S.step===0){ go('splash'); } else { S._navDir=-1; S.step--; render(); } return;
     case 'journey': go('reveal'); return;
@@ -5265,6 +5447,8 @@ function tgBack(){
       go(S.invBack && S.invBack !== 'inventory' && S.invBack !== 'forgeCam' ? S.invBack : 'hub'); return;
     case 'forgeCam':
       exitForgeCam(); return;
+    case 'ritualCam':
+      exitRitualCam(); return;
     case 'dungeon':
       if(_modalEl){ closeModal(); return; }
       go(S.dungeonBack && S.dungeonBack !== 'dungeon' && S.dungeonBack !== 'dungeonCam' ? S.dungeonBack : 'hub'); return;
@@ -5303,7 +5487,7 @@ function tgBack(){
 }
 function updateTgBackButton(){
   if(!TG || !TG.BackButton) return;
-  const show = ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','forgeCam','dungeon','dungeonCam','otherProfile','guild','guildPreview','friends','shop','profile','map','abyss','abyssFight'].includes(S.screen);
+  const show = ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','forgeCam','ritualCam','dungeon','dungeonCam','otherProfile','guild','guildPreview','friends','shop','profile','map','abyss','abyssFight'].includes(S.screen);
   try{ show ? TG.BackButton.show() : TG.BackButton.hide(); }catch(e){}
 }
 /* Блокировка свайпа-вниз нужна ТОЛЬКО во время подхода — иначе на экранах с
@@ -5314,7 +5498,7 @@ function updateTgBackButton(){
    свайп остаётся обычным. */
 function updateSwipeLock(){
   if(!TG) return;
-  const lock = S.screen==='raid' || S.screen==='rest' || S.screen==='abyssFight' || S.screen==='forgeCam' || S.screen==='dungeonCam' || (S.screen==='trialFight' && S.trialFight && S.trialFight.stage==='fight');
+  const lock = S.screen==='raid' || S.screen==='rest' || S.screen==='abyssFight' || S.screen==='forgeCam' || S.screen==='ritualCam' || S.screen==='dungeonCam' || (S.screen==='trialFight' && S.trialFight && S.trialFight.stage==='fight');
   try{
     if(lock){ if(TG.disableVerticalSwipes) TG.disableVerticalSwipes(); }
     else { if(TG.enableVerticalSwipes) TG.enableVerticalSwipes(); }
@@ -6002,6 +6186,7 @@ function currentExercise(){
   if(S.screen==='duel' || S.screen==='trialFight') return 'pushup';
   if(S.screen==='abyssFight') return abyssEx();
   if(S.screen==='forgeCam') return (S.forge && S.forge.ex) || 'pushup';
+  if(S.screen==='ritualCam') return (S.ritual && S.ritual.ex) || 'pushup';
   if(S.screen==='dungeonCam') return (S.dungCam && S.dungCam.ex) || 'pushup';
   const r = S.raid; if(!r) return 'pushup';
   return mobExercise(r.mobs[r.idx]);
@@ -7418,15 +7603,23 @@ function showToast(msg){
 // Название услуги и сборка параметров теперь живут только в воркере
 // (см. buildProdamusPayUrl), чтобы не держать две расходящиеся копии.
 const PAY_REDIRECT_URL = 'https://api.gatesyou.ru/api/pay';
-const SUBSCRIPTION_PRICE_RUB = 149; // только для показа в интерфейсе; в чек цена уходит из воркера
-function paymentUrlForCurrentUser(){
+const SUBSCRIPTION_PRICE_RUB = 149; // базовая цена 30 дней; в чек цена уходит из воркера
+const SUBSCRIPTION_PLANS_UI = [
+  { id:'12m', cls:'p12', title:'Год · 365 дней',  price:990, oldPrice:'1 788 ₽', sub:'83 ₽ / мес · ~19 ₽ / нед', badge:'−45%',          badgeCls:'ok',   cta:'990 ₽ за 365 дней', color:'var(--ok)' },
+  { id:'3m',  cls:'p3',  title:'Сезон · 90 дней', price:349, oldPrice:'447 ₽',   sub:'116 ₽ / мес · ~27 ₽ / нед', badge:'★ Выгодно −22%', badgeCls:'gold', cta:'349 ₽ за 90 дней',  color:'var(--gold)' },
+  { id:'1m',  cls:'p1',  title:'Месяц · 30 дней', price:149, oldPrice:'',        sub:'149 ₽ / мес · базовый',     badge:'',              badgeCls:'',     cta:'149 ₽ за 30 дней',  color:'var(--text)' },
+];
+let paywallPlan = '3m'; // по умолчанию выделяем Сезон 90 дней
+function getPaywallPlanObj(id){
+  return SUBSCRIPTION_PLANS_UI.find(p => p.id === (id || paywallPlan)) || SUBSCRIPTION_PLANS_UI[1];
+}
+function paymentUrlForCurrentUser(planId){
   const uid = TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id;
   if(!uid) return null;
-  // uid уходит в открытом виде и подписью initData не подтверждён — так же,
-  // как раньше он же уходил в _param_chat_id прямо в адресе Prodamus. Он
-  // определяет только то, чью подписку продлить после РЕАЛЬНОЙ оплаты;
-  // само зачисление происходит лишь после проверки подписи вебхука.
-  return apiUrlFor(PAY_REDIRECT_URL) + '?uid=' + encodeURIComponent(uid);
+  const p = getPaywallPlanObj(planId).id;
+  // uid и plan определяют только форму Prodamus; само зачисление срока
+  // происходит лишь после проверки подписи вебхука и реальной суммы body.sum.
+  return apiUrlFor(PAY_REDIRECT_URL) + '?uid=' + encodeURIComponent(uid) + '&plan=' + encodeURIComponent(p);
 }
 function openExternalLink(url){
   if(TG && TG.openLink){ try{ TG.openLink(url, {try_instant_view:false}); return; }catch(e){} }
@@ -7434,10 +7627,8 @@ function openExternalLink(url){
 }
 let paywallWrap = null;
 /* Откуда открыли окно оплаты. Живёт рядом с самим окном, а не передаётся в
-   обработчик кнопки: кнопка рисуется заново на каждой стадии (offer →
-   checking → …), и замыкание с источником потерялось бы при перерисовке.
-   Нужен, чтобы «нажал Оформить» можно было отличить по месту — иначе клики
-   со стены после испытательного срока смешаны с кликами из настроек. */
+   обработчик кнопки: кнопка рисуется заново на каждой стадии (offer → plans →
+   checking → …), и замыкание с источником потерялось бы при перерисовке. */
 let paywallFrom = 'lock';
 let paywallPollT = null;
 let paywallPollDeadline = 0;
@@ -7448,46 +7639,89 @@ function closePaywallModal(){
   stopPaywallPoll();
   if(paywallWrap){ paywallWrap.remove(); paywallWrap = null; modalOpenCount = Math.max(0, modalOpenCount-1); }
 }
-// Печать/эмблема "Контракта Охотника" (перо и разорванная цепь на свитке) —
-// тот же формат встраивания и та же цветовая тонировка через drop-shadow,
-// что и у бейджей рангов/испытаний/экзаменов (см. badgeHTML() выше), просто
-// не привязана к системе титулов, поэтому не заведена в BADGE_CAT_MAP.
 function paywallEmblemHTML(){
-  return `<div style="text-align:center;margin-bottom:8px"><span style="filter:drop-shadow(0 0 0 transparent)">${icon('badge_contract',76,'⚡')}</span></div>`;
+  return `<div style="text-align:center;margin-bottom:6px"><span style="filter:drop-shadow(0 0 0 transparent)">${icon('badge_contract',60,'⚡')}</span></div>`;
 }
-/* ЧТО ИМЕННО ПОКУПАЮТ — зависит от того, кто смотрит.
-
-   Раньше здесь стояла одна строка на всех: «Врата ранга E остаются
-   бесплатными без ограничения по времени». Это было правдой ровно до
-   введения испытательного срока и осталось в коде после него — то есть
-   человек, минуту назад упёршийся в стену, читал бы в окне оплаты, что
-   ранг E бесплатен бессрочно. Расхождение между обещанием и экраном
-   читается как обман, даже когда обмана нет.
-
-   Три случая, и в каждом человек находится в разном положении:
-   — право по старой оферте: ему первый ранг и правда открыт навсегда;
-   — срок ещё идёт: honest «пока открыт, потом нет»;
-   — срок вышел: врата уже закрыты, и делать вид, что нет, поздно. */
 function paywallWhatYouGetHTML(){
-  const paid = 'Контракт открывает все врата: ранги D, C, B и A, испытания, экзамены, весь бестиарий и режим «Бездна».';
+  const paid = 'Контракт открывает все врата (E → S), Глубокое Подземелье, полную Живую Кузню, Еженедельный Разлом и режим «Бездна».';
   if(S.sub && S.sub.legacyFreeE){
     return paid + ' Врата ранга E у тебя открыты бессрочно — по условиям, на которых ты оформлял контракт.';
   }
   if(gatesLockedNow()){
-    return 'Испытательные три дня закончились — врата закрыты. ' + paid + ' Первый ранг открывается вместе с ними.';
+    return 'Испытательные три дня закончились — врата закрыты. ' + paid;
   }
-  return paid + ' Врата ранга E открыты первые три дня после первого запуска, дальше — тоже по контракту.';
+  return paid + ' Врата ранга E открыты первые три дня после первого запуска, дальше — по контракту.';
 }
+function paywallForecastData(){
+  const daysPerWk = Math.max(2, Math.min(7, Number(S.ans && S.ans.days) || 4));
+  const maxReps = Math.max(8, Math.min(60, Number(S.ans && S.ans.max) || 15));
+  const reps30 = Math.round((daysPerWk * maxReps * 2.6 * 4.3) / 50) * 50;
+  const nextRankMap = { E:'Ранг C', D:'Ранг B', C:'Ранг A', B:'Ранг S', A:'Ранг S', S:'Ранг S' };
+  return {
+    reps30: Math.max(400, Math.min(3500, reps30)),
+    targetRank: nextRankMap[S.rank] || 'Ранг C',
+  };
+}
+/* Шаг 1 Пейволла 2.0: персональный прогноз + таблица «Старт vs Контракт». */
 function paywallOfferHTML(){
-  return `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid)">
-    ${paywallEmblemHTML()}
-    <div class="sys-tag" style="justify-content:center"><span class="bang">!</span> КОНТРАКТ ОХОТНИКА</div>
-    <div style="font-size:14px;line-height:1.5;margin-bottom:10px">${paywallWhatYouGetHTML()}</div>
-    <div style="font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:16px">${SUBSCRIPTION_PRICE_RUB} ₽ — доступ на 30 дней, без автопродления. Оплата на защищённой странице Prodamus, картой или через СБП.</div>
+  const fc = paywallForecastData();
+  const lockNote = gatesLockedNow()
+    ? `<div style="font-size:12px;line-height:1.4;color:var(--gold);margin-bottom:8px;text-align:center">Испытательные 3 дня завершены — твой прогресс сохранён.</div>`
+    : '';
+  return `<div class="syswin pw-win">
+    <div class="sys-tag" style="justify-content:center;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> ПРОГНОЗ СИСТЕМЫ · 30 ДНЕЙ</div>
+    <div class="display" style="font-size:19px;text-align:center;line-height:1.15;margin-top:2px">КЕМ ТЫ СТАНЕШЬ С КОНТРАКТОМ</div>
+    <div class="pw-forecast">
+      <div><div class="pv" style="color:var(--ok)">~${fc.reps30.toLocaleString('ru-RU')}</div><div class="pk">повторений</div></div>
+      <div><div class="pv" style="color:var(--gold)">${fc.targetRank}</div><div class="pk">прогноз</div></div>
+      <div><div class="pv" style="color:var(--sys)">4 пути</div><div class="pk">всё тело</div></div>
+    </div>
+    ${lockNote}
+    <div class="pw-tbl">
+      <div class="pw-tbl-r hd"><span>Возможности</span><span class="c">Старт</span><span class="c" style="color:var(--gold)">Контракт</span></div>
+      <div class="pw-tbl-r"><span>Врата рангов E → S (73 шт.)</span><span class="c" style="color:var(--muted)">3 дня E</span><span class="c" style="color:var(--ok);font-weight:700">✓ Все</span></div>
+      <div class="pw-tbl-r"><span>Глубокое Подземелье и боссы</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
+      <div class="pw-tbl-r"><span>Живая Кузня и броня S-ранга</span><span class="c" style="color:var(--muted)">База</span><span class="c" style="color:var(--ok);font-weight:700">✓ Полная</span></div>
+      <div class="pw-tbl-r"><span>Бездна (12 боссов) и Разлом</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
+      <div class="pw-tbl-r"><span>Титул «Контрактор» в топе</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
+    </div>
     ${subCheckWarningHTML()}
-    <button class="btn" id="paywallPayBtn" style="margin:0;width:100%">Оформить за ${SUBSCRIPTION_PRICE_RUB} ₽</button>
+    <button class="btn gold-btn" id="paywallNextBtn" style="margin:0;width:100%">Выбрать срок Контракта ›</button>
     <button class="btn ghost" id="paywallCloseBtn" style="margin:8px 0 0;width:100%">Позже</button>
-    <div class="sub" style="font-size:11px;margin-top:10px;text-align:center"><a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферта</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политика конфиденциальности</a></div>
+  </div>`;
+}
+/* Шаг 2 Пейволла 2.0: 3 компактные строки тарифов (990 / 349 ★ / 149 ₽) + снятие страха. */
+function paywallPlansHTML(){
+  const cur = getPaywallPlanObj();
+  return `<div class="syswin pw-win">
+    <div class="pw-head">
+      <button type="button" class="pw-head-btn" id="paywallBackBtn">‹ Назад</button>
+      <div class="sys-tag" style="margin:0;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> КОНТРАКТ ОХОТНИКА</div>
+      <button type="button" class="pw-head-btn" id="paywallCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="pw-safe">
+      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--ok)"></span><span><b>Сегодня:</b> открываются все Врата, Подземелье и Кузня</span></div>
+      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--sys)"></span><span><b>Без автосписаний:</b> карта не привязывается</span></div>
+      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--gold)"></span><span><b>Навсегда твоё:</b> ранг, вещи и статистика не сгорают</span></div>
+    </div>
+    <div class="pw-plans">
+      ${SUBSCRIPTION_PLANS_UI.map(p => `
+        <button type="button" class="pw-plan ${p.cls}${p.id === cur.id ? ' on' : ''}" data-plan="${p.id}">
+          ${p.badge ? `<span class="pw-plan-b ${p.badgeCls}">${p.badge}</span>` : ''}
+          <div>
+            <div class="pw-plan-t">${p.title}</div>
+            <div class="pw-plan-s">${p.sub}</div>
+          </div>
+          <div>
+            <div class="pw-plan-p" style="color:${p.color}">${p.price} ₽</div>
+            ${p.oldPrice ? `<div class="pw-plan-old">${p.oldPrice}</div>` : ''}
+          </div>
+        </button>`).join('')}
+    </div>
+    ${subCheckWarningHTML()}
+    <button class="btn gold-btn" id="paywallPayBtn" style="margin:0;width:100%">Оформить · ${cur.cta} ›</button>
+    <div class="sub" style="font-size:11px;margin-top:8px;text-align:center">Без автопродления · СБП или карта (Prodamus)</div>
+    <div class="sub" style="font-size:11px;margin-top:4px;text-align:center"><a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферта</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политика конфиденциальности</a></div>
   </div>`;
 }
 function paywallCheckingHTML(){
@@ -7503,7 +7737,7 @@ function paywallSuccessHTML(){
   return `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid);text-align:center">
     ${paywallEmblemHTML()}
     <div class="sys-tag" style="justify-content:center"><span class="bang">!</span> КОНТРАКТ ЗАКЛЮЧЁН</div>
-    <div style="font-size:14px;line-height:1.5;margin:10px 0 10px">Врата D, C, B и A открыты, Охотник.</div>
+    <div style="font-size:14px;line-height:1.5;margin:10px 0 10px">Все Врата, Глубокое Подземелье и Живая Кузня открыты, Охотник.</div>
     <div style="font-size:12.5px;line-height:1.5;color:var(--muted);margin-bottom:16px">Получен титул <b style="color:var(--gold)">Контрактор</b> — он виден другим охотникам в таблице лидеров.</div>
     <button class="btn" id="paywallDoneBtn" style="margin:0;width:100%">Отлично</button>
   </div>`;
@@ -7520,6 +7754,7 @@ function renderPaywallStage(stage){
   if(!paywallWrap) return;
   stopPaywallPoll();
   const html = stage==='offer' ? paywallOfferHTML()
+    : stage==='plans' ? paywallPlansHTML()
     : stage==='checking' ? paywallCheckingHTML()
     : stage==='success' ? paywallSuccessHTML()
     : paywallTimeoutHTML();
@@ -7532,9 +7767,6 @@ function paywallPoll(){
   fetch(ME_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
     .then(r=>{ if(!r.ok) throw new Error('bad response'); return r.json(); })
     .then(data=>{
-      // Титулы здесь намеренно не объявляем: поверх открыто окно оплаты, и
-      // вторая модалка легла бы на него. Объявятся при следующем запуске —
-      // checkSubscription() делает это на старте.
       setSubFromServer(data);
       saveState();
       if(S.sub.subscribed){ renderPaywallStage('success'); render(); return; }
@@ -7543,41 +7775,48 @@ function paywallPoll(){
     .catch(()=>{ schedulePaywallPoll(); });
 }
 function schedulePaywallPoll(){
-  if(!paywallWrap) return; // окно уже закрыли — не поллим вникуда
+  if(!paywallWrap) return;
   if(Date.now() > paywallPollDeadline){ renderPaywallStage('timeout'); return; }
   paywallPollT = setTimeout(paywallPoll, 4000);
 }
 function wirePaywallStage(){
+  const nextBtn = document.getElementById('paywallNextBtn');
+  const backBtn = document.getElementById('paywallBackBtn');
   const payBtn = document.getElementById('paywallPayBtn');
   const closeBtn = document.getElementById('paywallCloseBtn');
   const recheckBtn = document.getElementById('paywallRecheckBtn');
   const doneBtn = document.getElementById('paywallDoneBtn');
+  if(nextBtn) nextBtn.onclick = ()=>{
+    trackEvent('paywall_step2', paywallFrom);
+    renderPaywallStage('plans');
+  };
+  if(backBtn) backBtn.onclick = ()=>{ renderPaywallStage('offer'); };
+  if(paywallWrap){
+    const planBtns = paywallWrap.querySelectorAll('.pw-plan[data-plan]');
+    planBtns.forEach(btn => {
+      btn.onclick = ()=>{
+        paywallPlan = btn.getAttribute('data-plan') || '3m';
+        hapticImpact('light');
+        renderPaywallStage('plans');
+      };
+    });
+  }
   if(payBtn) payBtn.onclick = ()=>{
-    const url = paymentUrlForCurrentUser();
+    const plan = getPaywallPlanObj();
+    const url = paymentUrlForCurrentUser(plan.id);
     if(!url){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
-    // Именно здесь человек уходит на страницу оплаты — это и есть последний
-    // шаг воронки, который мы контролируем. Всё, что дальше, знает только
-    // Prodamus (и вебхук, пишущий 'sub_active').
-    trackEvent('paywall_click', paywallFrom);
-    /* Запоминаем НАМЕРЕНИЕ заплатить вместе с источником. Событие об успехе
-       шлёт клиент, а не сервер: вебхук Prodamus знает, что оплата прошла, но
-       не знает, что человек пришёл со стены, — а без источника четвёртый шаг
-       воронки не с чем сравнивать.
-       Метка нужна потому, что оплата уходит НАРУЖУ: половина людей платит и
-       закрывает Telegram, не дождавшись, пока опрос увидит подписку. Без
-       метки такие оплаты в воронку не попадали бы вовсе, и последний шаг
-       выглядел бы вдвое хуже, чем есть. */
-    S.payIntent = { from: paywallFrom, at: Date.now() };
+    trackEvent('paywall_click', paywallFrom + ':' + plan.id);
+    S.payIntent = { from: paywallFrom, plan: plan.id, at: Date.now() };
     saveState();
     openExternalLink(url);
     renderPaywallStage('checking');
-    paywallPollDeadline = Date.now() + 3*60000; // 3 минуты автополлинга после оплаты
+    paywallPollDeadline = Date.now() + 3*60000;
     paywallPollT = setTimeout(paywallPoll, 4000);
   };
   if(closeBtn) closeBtn.onclick = closePaywallModal;
   if(recheckBtn) recheckBtn.onclick = ()=>{
     renderPaywallStage('checking');
-    paywallPollDeadline = Date.now() + 20000; // ручная проверка — один короткий забег, не 3 минуты
+    paywallPollDeadline = Date.now() + 20000;
     paywallPoll();
   };
   if(doneBtn) doneBtn.onclick = ()=>{ closePaywallModal(); render(); };
@@ -7614,18 +7853,19 @@ function paywallHint(where){
 /* Оплата прямо со стены, без промежуточного окна. Дальше всё как после
    «Оформить» в окне: метка намерения, внешняя страница оплаты и окно
    проверки, которое само ловит появившийся контракт. */
-function payFromWall(from){
+function payFromWall(from, planId){
   if(paywallWrap) return;
   const src = from || 'trial';
-  const url = paymentUrlForCurrentUser();
+  const plan = getPaywallPlanObj(planId || '1m');
+  const url = paymentUrlForCurrentUser(plan.id);
   if(!url){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
   paywallFrom = src;
-  trackEvent('paywall_click', src);
-  S.payIntent = { from: src, at: Date.now() };
+  trackEvent('paywall_click', src + ':' + plan.id);
+  S.payIntent = { from: src, plan: plan.id, at: Date.now() };
   saveState();
   modalOpenCount++;
   paywallWrap = document.createElement('div');
-  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
+  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:16px';
   paywallWrap.innerHTML = paywallCheckingHTML();
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
   document.body.appendChild(paywallWrap);
@@ -7634,16 +7874,16 @@ function payFromWall(from){
   paywallPollDeadline = Date.now() + 3*60000;
   paywallPollT = setTimeout(paywallPoll, 4000);
 }
-function showPaywallModal(from){
+function showPaywallModal(from, opts){
   if(paywallWrap) return; // уже открыта
-  /* Событие ПОСЛЕ проверки, а не до: повторный вызов при уже открытом окне
-     засчитывал второй просмотр того же самого окна и завышал верх воронки. */
   paywallFrom = from || 'lock';
+  paywallPlan = '3m'; // по умолчанию Сезон 90 дней
   trackEvent('paywall_view', paywallFrom);
   modalOpenCount++;
   paywallWrap = document.createElement('div');
-  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:24px';
-  paywallWrap.innerHTML = paywallOfferHTML();
+  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.78);padding:16px';
+  const startStep = (opts && opts.startStep === 'plans') ? 'plans' : 'offer';
+  paywallWrap.innerHTML = startStep === 'plans' ? paywallPlansHTML() : paywallOfferHTML();
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
   document.body.appendChild(paywallWrap);
   wirePaywallStage();
@@ -7686,6 +7926,7 @@ function renderQuizBottom(){
 
 /* ============ РЕНДЕР ============ */
 const root = document.getElementById('root');
+let _noFadeRender = false;
 function h(html){
   // Защита от «залипших» инлайн-стилей: если экран сменился, пока не отработал
   // 340-мс таймер очистки в hAnimated() (см. ниже), root мог остаться с
@@ -7693,7 +7934,7 @@ function h(html){
   // экран рисуется внутри этой обрезанной коробки и визуально "не влезает"/не
   // скроллится. Явный сброс перед каждой обычной отрисовкой убирает этот риск.
   root.style.cssText = '';
-  root.innerHTML = html; root.className=''; const el=root.firstElementChild; if(el) el.classList.add('screen-fade');
+  root.innerHTML = html; root.className=''; const el=root.firstElementChild; if(el && !_noFadeRender) el.classList.add('screen-fade');
 }
 function go(screen){
   // Закрываем открытые поверх модалки и шторку слотов, чтобы они не зависали поверх нового экрана.
@@ -7706,7 +7947,7 @@ function go(screen){
   }
   // Камера/детектор нужны только на экранах боя и отдыха между мобами —
   // при уходе куда-либо ещё (отступление, победа, карта) сразу освобождаем стрим.
-  if(screen!=='raid' && screen!=='rest' && screen!=='forgeCam' && screen!=='dungeonCam') stopCamera();
+  if(screen!=='raid' && screen!=='rest' && screen!=='forgeCam' && screen!=='ritualCam' && screen!=='dungeonCam') stopCamera();
   // Рейтинг — не клиентское состояние, а снимок с сервера: при каждом заходе
   // на экран запрашиваем заново (см. loadLeaderboard()), а не показываем то,
   // что могло устареть с прошлого визита.
@@ -7775,17 +8016,20 @@ function render(opts){
   // Слайд-переход между шагами квиза сохраняет текущую позицию скролла (double-buffer
   // на месте) — принудительный scrollTo(0,0) в этом случае только даёт лишний рывок.
   const isSlideTransition = S.screen==='quiz' && !!S._navDir;
+  _noFadeRender = keepScroll;
+  try{
   ({
     splash: rSplash, quiz: rQuiz, reveal: rReveal, journey: rJourney, trialFight: rTrialFight,
     hub: rHub, map: rMap, raid: rRaid, rest: rRest, victory: rVictory, profile: rProfile, settings: rSettings,
     death: rDeath, titles: rTitlesScreen, rank: rRank, instructions: rInstructions,
     gatePreview: rGatePreview, duelHome: rDuelHome, duel: rDuel, duelResult: rDuelResult,
-    inventory: rInventory, forgeCam: rForgeCam, dungeon: rDungeon, dungeonCam: rDungeonCam,
+    inventory: rInventory, forgeCam: rForgeCam, ritualCam: rRitualCam, dungeon: rDungeon, dungeonCam: rDungeonCam,
     otherProfile: rOtherProfile, guild: rGuild, guildPreview: rGuildPreview,
     rename: rRename,
     friends: rFriends, shop: rShop,
     abyss: rAbyss, abyssFight: rAbyssFight,
   })[S.screen]();
+  } finally { _noFadeRender = false; }
   updateTgBackButton();
   updateSwipeLock();
   renderQuizBottom(); // на не-квиз экранах прячет persistent-кнопку "Далее" (см. выше)
@@ -8082,18 +8326,18 @@ function showFirstWinContractModal(){
     </div>
     <div class="fw-price">
       <div>
-        <span class="display" style="font-size:26px;color:var(--gold)">${SUBSCRIPTION_PRICE_RUB} ₽</span>
-        <span style="font-size:12px;color:rgba(244,231,200,.72)"> / 30 дней</span>
+        <span class="display" style="font-size:24px;color:var(--gold)">от 83 ₽</span>
+        <span style="font-size:12px;color:rgba(244,231,200,.72)"> / мес · 30 / 90 / 365 дн.</span>
       </div>
       <div style="font-size:11px;color:var(--ok);font-weight:700;text-align:right;line-height:1.3">Карта или СБП<br>без автосписаний</div>
     </div>
-    <button class="btn gold-btn" style="margin-top:12px" id="fwPayBtn">Оформить Контракт — ${SUBSCRIPTION_PRICE_RUB} ₽</button>
+    <button class="btn gold-btn" style="margin-top:12px" id="fwPayBtn">Выбрать Контракт ›</button>
     <button class="tf-link" style="color:rgba(244,231,200,.68);margin-top:2px" onclick="closeModal()">Продолжить бесплатно (3 дня)</button>
   </div>`);
   const btn = document.getElementById('fwPayBtn');
   if(btn) btn.onclick = ()=>{
     closeModal();
-    payFromWall('first_win');
+    showPaywallModal('first_win', { startStep:'plans' });
   };
 }
 
@@ -8399,8 +8643,8 @@ function trialWallHTML(){
           сразу ведёт на оплату. */ ''}
     <div class="trial-wall-b" style="margin-top:0">${paywallWhatYouGetHTML()}</div>
     ${subCheckWarningHTML()}
-    <button class="btn" style="width:100%" onclick="payFromWall()">Оформить за ${SUBSCRIPTION_PRICE_RUB} ₽</button>
-    <div class="trial-wall-sub">30 дней, без автопродления · картой или через СБП на защищённой странице Prodamus</div>
+    <button class="btn gold-btn" style="width:100%" onclick="showPaywallModal('trial',{startStep:'plans'})">Выбрать Контракт · от 149 ₽ ›</button>
+    <div class="trial-wall-sub">30, 90 или 365 дней без автопродления · СБП или карта (Prodamus)</div>
     <div class="trial-wall-sub"><a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферта</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политика конфиденциальности</a></div>
   </div>`;
 }
@@ -8527,6 +8771,54 @@ function openProfile(){
   if(S.screen !== 'profile') S.profileBack = S.screen;
   go('profile');
 }
+function openSettingsFromHub(){
+  S.prevScreen = S.screen || 'hub';
+  go('settings');
+}
+function hubHunterMood(){
+  if(hasTodayActivityLocal()){
+    return {
+      key: 'charged',
+      badge: `⚡ СЕРИЯ ЗАЩИЩЕНА · ${S.streak || 1} ${pluralRuClient(S.streak || 1,['ДН.','ДН.','ДН.'])}`,
+      quote: 'Аура стабильна. Сегодняшний день закрыт — можно добить ещё врата или спуститься в Подземелье.',
+    };
+  }
+  const td = todayStr();
+  const last = S.lastWinDate;
+  const daysGap = last ? Math.round((Date.parse(td + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000) : 0;
+  if(last && daysGap >= 2){
+    return {
+      key: 'tired',
+      badge: `🌫 ТУМАН · ${daysGap} ${pluralRuClient(daysGap,['ДЕНЬ','ДНЯ','ДНЕЙ'])} ПРОПУСКА`,
+      quote: 'Охотник слабеет в тумане. Хватит 5 повторений за 20 секунд, чтобы разогнать мрак.',
+    };
+  }
+  return {
+    key: 'ready',
+    badge: S.streak > 0 ? `🔥 СЕРИЯ ${S.streak} ДН. · СЕГОДНЯ 0` : '👁 ГОТОВ К РЕЙДУ',
+    quote: 'Врата открыты. Один заход защитит серию и откроет награду сегодняшнего дня.',
+  };
+}
+function hubHunterMiniStageHTML(moodKey){
+  const eq = (typeof Items !== 'undefined' && Items.equip) || {};
+  const avId = eq.avatar;
+  const avImg = avId && AVATAR_IMAGES && AVATAR_IMAGES[avId] ? AVATAR_IMAGES[avId] : null;
+  const skin = (eq.armor && typeof HUNTER_ARMOR_SKINS !== 'undefined' && HUNTER_ARMOR_SKINS[eq.armor]) || null;
+  const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
+  const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
+  const wpnId = eq.weapon && ITEM_IMAGES && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
+  if(wpnId) setTimeout(() => applyWeaponBackImg('hubWpnBack', wpnId), 0);
+  const auraCss = (typeof auraTintCSS === 'function' && eq.aura) ? auraTintCSS(eq.aura) : '';
+  const styleAttr = auraCss ? ` style="--hb-aura:${auraCss}"` : '';
+  return `<button class="hb-hero-stage ${moodKey}"${styleAttr} onclick="openHubInventory('hero')" aria-label="Открыть снаряжение Охотника">
+    <div class="hb-hero-box">
+      ${wpnId ? `<img class="hb-hero-wpn${_wpnCutCache[wpnId]?' ready':''}" id="hubWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
+      <img class="hb-hero-body" src="${bodySrc}" alt="Охотник">
+      ${avImg ? `<div class="hb-hero-ava"><img src="${avImg}" alt=""></div><img class="hb-hero-hood" src="${hoodSrc}" alt="">` : ''}
+    </div>
+    ${moodKey === 'tired' ? `<div class="hb-hero-mist">в тумане</div>` : ''}
+  </button>`;
+}
 function hubOpenTrack(track){
   if(S.currentTrack === track){ go('map'); return; }
   go('map');
@@ -8579,10 +8871,13 @@ function quickStartFight(){
 const HUB_SVG = {
   abyss:'<svg viewBox="0 0 24 24"><path d="M12 3c2.5 3.2 5 5.6 5 9a5 5 0 1 1-10 0c0-2 1-4 2.5-5.5.2 1.8 1.2 2.8 2.5 2.8-.6-2-.7-4.1 0-6.3z"/></svg>',
   arena:'<svg viewBox="0 0 24 24"><path d="M4 4l10 10M14 14l-2 4M14 14l4-2M20 4L10 14M10 14l2 4M10 14l-4-2"/></svg>',
+  dungeon:'<svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3M14 8l2 2"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/></svg>',
   bag:'<svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2M9 13h6"/></svg>',
   forge:'<svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3zM12 10L5 17l2 2 7-7M4 20h16"/></svg>',
   shop:'<svg viewBox="0 0 24 24"><path d="M12 3l7 6-7 12-7-12 7-6zM5 9h14"/></svg>',
   clan:'<svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h12l-3 4 3 4H6"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
 };
 const HUB_TRACK_NAMES = { strength:'Отжимания', endurance:'Приседания', core:'Пресс', stamina:'Планка' };
 
@@ -8603,7 +8898,7 @@ function rHub(){
   const fsIco = fsOn
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
-  const hubHeader = `<div class="hb-head${showFs?' has-fs':''}">
+  const hubHeader = `<div class="hb-head has-utils">
     <button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
       <span class="hb-ava">${ava}</span>
       <span class="hb-who">
@@ -8611,15 +8906,19 @@ function rHub(){
           <span class="hb-nm">${escapeHtml(a.name) || 'Охотник'}</span>
           <span class="hb-prank">${S.rank} · УР. ${S.level}</span>
         </span>
-        <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b> · Сегодня: <b>${todayLabel}</b></span>
+        <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b> · Сег.: <b>${todayLabel}</b></span>
         <span class="hb-pxp"><i style="width:${Math.max(0,Math.min(100,S.xp))}%"></i></span>
       </span>
-      <span class="hb-pgo">${showFs ? '›' : 'Профиль ›'}</span>
+      <span class="hb-pgo">›</span>
     </button>${showFs ? `
     <button class="hb-fs-btn${fsOn?' on':''}" onclick="toggleTgFullscreen()" aria-label="${fsOn?'Свернуть из полного экрана':'Открыть на весь экран'}">
       ${fsIco}
       <span>${fsOn?'ОКНО':'ЭКРАН'}</span>
     </button>` : ''}
+    <button class="hb-fs-btn" onclick="openSettingsFromHub()" aria-label="Открыть настройки">
+      ${HUB_SVG.settings}
+      <span>НАСТР</span>
+    </button>
   </div>`;
 
   /* Упрощённый Хаб новичка (до закрытия первых врат): убираем перегруз из
@@ -8664,6 +8963,7 @@ function rHub(){
 
   const tp = trackProgress(S.currentTrack);
   const trackPct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;
+  const mood = hubHunterMood();
   let termBody = '';
   if(gatesLockedNow()){
     termBody = trialWallHTML();
@@ -8677,27 +8977,39 @@ function rHub(){
     const goalText = totalVal
       ? (isPlank ? (totalVal + ' сек') : (totalVal + ' ' + pluralRuClient(totalVal, ['повтор','повтора','повторов'])))
       : '';
-    const ctaText = st === 'pay' ? 'Открыть по контракту'
-      : st === 'seq' ? 'Посмотреть врата'
-      : rs ? `Продолжить (${rs.idx}/${rs.n})`
-      : 'Войти во врата';
+    const ctaText = st === 'pay' ? 'Открыть по контракту ›'
+      : st === 'seq' ? 'Посмотреть врата ›'
+      : rs ? `Продолжить (${rs.idx}/${rs.n}) ›`
+      : 'Войти во врата ›';
     const ctaCls = st === 'pay' ? 'btn gold-btn' : 'btn';
     termBody = `
-      <div class="hb-gate-row">
-        <div class="hb-gate-ico">${firstMob ? mobVisual(firstMob.kind, 50, firstMob.name) : ''}</div>
-        <div style="flex:1;min-width:0">
+      <div class="hb-hero-row">
+        ${hubHunterMiniStageHTML(mood.key)}
+        <div style="min-width:0">
           <div class="hb-gate-nm">${escapeHtml(g.name)}</div>
-          <div class="hb-gate-sub">${escapeHtml(gateStageText(g))}${gateMobsText(g) ? ' · ' + escapeHtml(gateMobsText(g)) : ''}${goalText ? ' · <b>' + goalText + '</b>' : ''}</div>
+          <div class="hb-gate-sub">${escapeHtml(gateStageText(g))}${goalText ? ' · <b>' + goalText + '</b>' : ''}</div>
           <div class="hb-gate-prog"><i style="width:${Math.max(4, trackPct)}%"></i></div>
+          <div class="hb-hero-quote">${mood.quote}</div>
         </div>
       </div>
-      <button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>`;
+      ${mood.key === 'tired' && st === 'open'
+        ? `<button class="btn gold-btn" onclick="startQuickRitual()">⚡ Разбудить Охотника (5 повт. · 20 сек) ›</button>
+           <button class="hb-rit-btn" onclick="${gateClick(S.currentTrack, g, nx.i)}"><span>Или сразу в бой: <b>${escapeHtml(g.name)}</b></span><span class="hb-rit-go" style="color:var(--mana)">Войти ›</span></button>`
+        : `<button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>
+           ${hubQuickRitualBtnHTML()}`}`;
   } else {
-    termBody = `<div class="hb-empty" style="margin-bottom:10px">Путь «${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}» пройден до конца. Выбери другое упражнение выше.</div>
-      <button class="btn ghost" onclick="go('map')">Открыть карту врат</button>`;
+    termBody = `
+      <div class="hb-hero-row">
+        ${hubHunterMiniStageHTML(mood.key)}
+        <div style="min-width:0">
+          <div class="hb-gate-nm">Путь пройден!</div>
+          <div class="hb-hero-quote">Выбери другое упражнение выше или спустись в Подземелье.</div>
+        </div>
+      </div>
+      <button class="btn ghost" onclick="go('map')">Открыть карту врат ›</button>`;
   }
 
-  // Данные Бездны для левой карточки режимов
+  // Данные Бездны и Подземелья для чистой 2×2 сетки режимов
   const abSt = AB.st, abCfg = AB.cfg;
   const abSub = (abSt && abCfg && abCfg.bosses[abSt.boss])
     ? `Босс ${abSt.boss + 1}/${abCfg.bosses.length} · ${escapeHtml(abCfg.bosses[abSt.boss].name)}`
@@ -8707,6 +9019,14 @@ function rHub(){
   const abFoot = abSt
     ? `${abGems(abSt.gems)}${abReady ? ' <span class="ab-dot" style="margin-left:2px"></span>' : ''}`
     : 'Меч и шахта';
+
+  const dgKeys = itemCount('dungeon_key');
+  const dgGold = itemCount('rift_gold_key');
+  const dgActive = !!(Dungeon && Dungeon.run && Dungeon.run.status === 'active');
+  const dgReady = dgActive || dgGold > 0 || dgKeys >= 3;
+  const dgBestFloor = (Items && Items.dungeonBest && Items.dungeonBest.maxFloor) || (Dungeon && Dungeon.best && Dungeon.best.maxFloor) || 0;
+  const dgSub = dgActive ? `Идёт спуск · Этаж ${Dungeon.run.floor}` : (dgBestFloor > 0 ? `Рекорд: Этаж ${dgBestFloor}` : 'Руда для Кузни и боссы');
+  const dgFoot = dgActive ? 'Продолжить ›' : (dgGold > 0 ? `🔑 Золотой ×${dgGold}` : `🗝 ${dgKeys}/3 ключей`);
 
   // Бейджи для Сумки и Кузни
   const chestsN = myChests().reduce((acc, c) => acc + itemCount(c.id), 0);
@@ -8721,7 +9041,7 @@ function rHub(){
 
     <div class="hb-term">
       <div class="hb-term-top">
-        <div class="hb-term-tag"><span class="bang">!</span> СЛЕДУЮЩАЯ ТРЕНИРОВКА</div>
+        <span class="hb-mood-pill ${mood.key}">${mood.badge}</span>
         <button class="hb-term-map" onclick="go('map')">Карта ${String(tp.done).padStart(2,'0')}/${tp.total} ›</button>
       </div>
       <div class="hb-ex">${Object.keys(HUB_TRACK_NAMES).map(k=>
@@ -8730,14 +9050,16 @@ function rHub(){
       ${termBody}
     </div>
 
+    ${hubCheckinHTML()}
+
     <div class="hb-lbl">Боевые режимы</div>
     <div class="hb-modes">
-      <button class="hb-mode ab" onclick="openAbyss('hub')">
+      <button class="hb-mode dg${dgReady?' ready':''}" onclick="openDungeon()">
         <div>
-          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.abyss}<span>Бездна</span></span><span class="hb-mode-arr">›</span></div>
-          <div class="hb-mode-s">${abSub}</div>
+          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.dungeon}<span>Подземелье</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-s">${dgSub}</div>
         </div>
-        <div class="hb-mode-f">${abFoot}</div>
+        <div class="hb-mode-f" style="${dgReady?'color:var(--gold);font-weight:700':''}">${dgFoot}</div>
       </button>
       <button class="hb-mode ar" onclick="openDuelHome()">
         <div>
@@ -8746,8 +9068,21 @@ function rHub(){
         </div>
         <div class="hb-mode-f">Отжимания · камера</div>
       </button>
+      <button class="hb-mode ab" onclick="openAbyss('hub')">
+        <div>
+          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.abyss}<span>Бездна</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-s">${abSub}</div>
+        </div>
+        <div class="hb-mode-f">${abFoot}</div>
+      </button>
+      <button class="hb-mode mp" onclick="go('map')">
+        <div>
+          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.map}<span>Карта Врат</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-s">${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}</div>
+        </div>
+        <div class="hb-mode-f">Пройдено ${tp.done}/${tp.total}</div>
+      </button>
     </div>
-    ${hubDungeonCardHTML()}
 
     ${riftHTML()}
     ${hintHTML()}
@@ -8764,6 +9099,7 @@ function rHub(){
   </div>`);
   loadRift();
   abyssLoad();
+  loadCheckin();
 }
 function rMap(){
   const track = S.currentTrack;
@@ -9812,7 +10148,9 @@ function camFallbackHTML(screen){
         ? 'Для пробного боя нужна камера — или начни первые врата на главном экране.'
         : scr === 'forgeCam'
           ? 'В Живой Кузне пока можно считать повторы кнопкой «+1» внизу справа.'
-          : scr === 'dungeonCam'
+          : scr === 'ritualCam'
+            ? 'В Быстром ритуале пока можно засчитать повторы кнопкой «+1» внизу справа.'
+            : scr === 'dungeonCam'
             ? 'В Подземелье пока можно считать повторы кнопкой «+1» внизу справа.'
             : 'Во Вратах пока можно считать вручную кнопкой «+» справа.';
   if(Cam.errorCode === 'NotAllowedError'){
@@ -10107,7 +10445,7 @@ function startCameraWithIntro(){
        карточка всё равно всплывала — по второму флагу. Со стороны это выглядит
        как сломанная кнопка и как «настройки не сохраняются». Теперь выключатель
        один и гасит показ отовсюду. */
-    if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='dungeonCam' || S.settings.poseIntroSeen || !S.settings.trackTips){ startCamera(); return; }
+    if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='ritualCam' || S.screen==='dungeonCam' || S.settings.poseIntroSeen || !S.settings.trackTips){ startCamera(); return; }
     S.settings.poseIntroSeen = true;
     saveState();
     showTrackIntro(S.currentTrack, ()=>startCamera());
@@ -11281,6 +11619,7 @@ function plankTick(res){
     Cam._plankHeldMs -= 1000;
     if(S.screen === 'dungeonCam'){ onDungeonCamRep(); }
     else if(S.screen === 'forgeCam'){ onForgeCamRep(); }
+    else if(S.screen === 'ritualCam'){ onRitualCamRep(); }
     else { registerPush('cam'); }
     plankSecondSound();
   }
@@ -11288,6 +11627,7 @@ function plankTick(res){
   const r = S.raid;
   const heldCnt = S.screen === 'dungeonCam' ? ((S.dungCam && S.dungCam.reps) || 0)
     : S.screen === 'forgeCam' ? ((S.forge && S.forge.reps) || 0)
+    : S.screen === 'ritualCam' ? ((S.ritual && S.ritual.reps) || 0)
     : (r ? (r.reps || 0) : 0);
   setCamStatus(forgiven ? plankHint(res.why)
     : 'Держишь · ' + fmtHold(heldCnt));
@@ -11332,7 +11672,7 @@ function camLoop(){
   Cam.rafId = requestAnimationFrame(camLoop);
   // Цикл распознавания обслуживает экраны с камерой. Всё, что ниже — общее
   // (модель, скелет, углы), различается только куда уходит засчитанный повтор.
-  if((S.screen!=='raid' && S.screen!=='duel' && S.screen!=='abyssFight' && S.screen!=='trialFight' && S.screen!=='forgeCam' && S.screen!=='dungeonCam') || !Cam.running || !Cam.detector || !Cam.videoEl) return;
+  if((S.screen!=='raid' && S.screen!=='duel' && S.screen!=='abyssFight' && S.screen!=='trialFight' && S.screen!=='forgeCam' && S.screen!=='ritualCam' && S.screen!=='dungeonCam') || !Cam.running || !Cam.detector || !Cam.videoEl) return;
   if(Cam.lastKeypoints){ try{ drawSkeleton(Cam.lastKeypoints, Cam.lastExercise); }catch(e){} }
   if(Cam.videoEl.readyState < 2 || Cam.switching) return;
   const loopNow = performance.now();
@@ -11432,7 +11772,7 @@ function camLoop(){
       }
       if(S.screen==='duel') duelCalibration(null, null);
       else if(S.screen==='abyssFight'){ if(!abyssFightLive()) abyssCalib(null, null); else maybeShowNoPoseHint(); }
-      else if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='dungeonCam') maybeShowNoPoseHint();
+      else if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='ritualCam' || S.screen==='dungeonCam') maybeShowNoPoseHint();
       else if(S.raid && !S.raid.started) updateCalibration(null, null);
       else maybeShowNoPoseHint();
       return;
@@ -11483,7 +11823,7 @@ function camLoop(){
     } else if(S.screen==='duel'){
       // В дуэли до старта минуты идёт своя калибровка, после — только счёт.
       if(S.duel && S.duel.phase !== 'fight'){ duelCalibration(angle, depth); return; }
-    } else if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='dungeonCam'){
+    } else if(S.screen==='trialFight' || S.screen==='forgeCam' || S.screen==='ritualCam' || S.screen==='dungeonCam'){
       // Пробный бой, живая ковка и Подземелье — считаем сразу без долгой калибровки.
     } else if(S.raid && !S.raid.started){
       const calibAngle = (angle == null && ex === 'squat' && isSquatCalibVisible(pose.keypoints)) ? 170 : angle;
@@ -11697,7 +12037,7 @@ function camLoop(){
    onCameraRep() обнуляет счётчик попыток. */
 function maybeShowRepStuckHint(){
   // В дуэли и на калибровке молчим: там свои экраны и свои подсказки.
-  if(S.screen === 'duel' || S.screen === 'abyssFight' || S.screen === 'trialFight' || S.screen === 'forgeCam' || S.screen === 'dungeonCam' || !S.raid || !S.raid.started) return;
+  if(S.screen === 'duel' || S.screen === 'abyssFight' || S.screen === 'trialFight' || S.screen === 'forgeCam' || S.screen === 'ritualCam' || S.screen === 'dungeonCam' || !S.raid || !S.raid.started) return;
   const swings = Cam.uncountedSwings || 0;
   const longEnough = Cam._poseSince && (performance.now() - Cam._poseSince > REP_STUCK_MS);
   if(swings < UNCOUNTED_SWINGS && !longEnough) return;
@@ -13388,7 +13728,7 @@ function rForgeCam(){
   const exLbl = exerciseLabel(f.ex);
   const camInner = Cam.error
     ? camFallbackHTML('forgeCam')
-    : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Начинай ${exLbl.verb} — ковка идёт!</div>`;
+    : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus" style="bottom:calc(74px + var(--sa-bottom))">Начинай ${exLbl.verb} — ковка идёт!</div>`;
   h(`<div class="screen raid-fullbleed">
     <div class="cam-wrap" id="camWrap">${camInner}</div>
     <button class="raid-back" onclick="exitForgeCam()">✕</button>
@@ -13411,6 +13751,217 @@ function rForgeCam(){
       <div style="display:flex;gap:8px">
         <button class="btn" id="fgDoneBtn" style="flex:1" onclick="finishForgeCamera()" ${f.reps<f.tiers[0]?'disabled':''}>${f.reps>=f.tiers[0]?'Забрать':'Сделай ещё '+(f.tiers[0]-f.reps)}</button>
         <button class="btn ghost" style="width:62px;padding:12px 0" onclick="forgeManualRep()" aria-label="Добавить повтор вручную">+1</button>
+      </div>
+    </div>
+  </div>`);
+  attachCamRefs();
+  if(!Cam.running && !Cam.error) startCameraWithIntro();
+}
+
+/* ============ КАЛЕНДАРЬ 1–7 ДНЕЙ «ПРИЗЫВ СИСТЕМЫ» И БЫСТРЫЙ РИТУАЛ (Этап 3) ============ */
+const Checkin = { data:null, loading:false, busy:false };
+const CHECKIN_ICONS = [
+  { ico:'🧪', q:'×1' },
+  { ico:'🪨', q:'×2' },
+  { ico:'🗝', q:'×1' },
+  { ico:'📜', q:'+🧪' },
+  { ico:'⛓', q:'×2' },
+  { ico:'💎', q:'+🗝' },
+  { ico:'🎁', q:'+🔑' },
+];
+function hasTodayActivityLocal(){
+  return ((S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0) + (S.plankSecToday||0)) > 0;
+}
+function loadCheckin(force){
+  if(!TG || !TG.initData || !rankChatId()) return Promise.resolve();
+  if(Checkin.loading) return Promise.resolve();
+  if(Checkin.data && !force) return Promise.resolve();
+  if(!force && !Checkin.data && Checkin.failAt && Date.now() - Checkin.failAt < 30000) return Promise.resolve();
+  Checkin.loading = true;
+  return fetch(CHECKIN_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      Checkin.loading = false;
+      if(d && d.ok){
+        Checkin.data = d;
+        Checkin.failAt = 0;
+        if(S.screen === 'hub') render({ keepScroll:true });
+      } else {
+        Checkin.failAt = Date.now();
+      }
+    })
+    .catch(()=>{ Checkin.loading = false; Checkin.failAt = Date.now(); });
+}
+function claimCheckin(){
+  if(Checkin.busy || !TG || !TG.initData) return;
+  Checkin.busy = true;
+  render({ keepScroll:true });
+  fetch(CHECKIN_CLAIM_API_URL, { method:'POST', headers:{ 'X-Init-Data':TG.initData } })
+    .then(r => r.json().then(d => ({ ok:r.ok, d })))
+    .then(({ ok, d }) => {
+      Checkin.busy = false;
+      if(!ok || !d || !d.ok){
+        if(d && d.reason === 'need_activity') showToast('Сначала сделай любой бой или Быстрый ритуал (5 повт.)');
+        else if(d && d.reason === 'already_claimed') showToast('Награда за сегодня уже получена');
+        else showToast('Не удалось забрать награду — проверь связь');
+        loadCheckin(true);
+        return;
+      }
+      Checkin.data = d;
+      const names = (d.granted || []).map(x => `${x.name}${x.qty>1?' ×'+x.qty:''}`).join(' + ');
+      if(S.settings.vibration) hapticImpact('heavy');
+      playHitSound(true);
+      showToast(`✓ День ${d.day}: ${names || 'Награда получена!'}`);
+      loadItems(true);
+      render({ keepScroll:true });
+    })
+    .catch(()=>{ Checkin.busy = false; showToast('Нет связи с Системой'); render({ keepScroll:true }); });
+}
+function hubQuickRitualBtnHTML(){
+  if(gatesLockedNow() || hasTodayActivityLocal()) return '';
+  const isPlank = (S.currentTrack === 'stamina');
+  const lbl = isPlank ? '15 сек планки' : '5 повт. · 20 сек';
+  return `<button class="hb-rit-btn" onclick="startQuickRitual()">
+    <span>⚡ Мало сил? <b>Быстрый ритуал</b> (${lbl})</span>
+    <span class="hb-rit-go">Спасти ›</span>
+  </button>`;
+}
+function hubCheckinHTML(){
+  const d = Checkin.data;
+  if(!d || !Array.isArray(d.days)) return '';
+  const curDayObj = d.days.find(x => x.day === d.currentDay) || d.days[0];
+  const rwNames = (curDayObj && curDayObj.items || []).map(x => `${x.name}${x.qty>1?' ×'+x.qty:''}`).join(' + ');
+  const actReady = d.canClaim;
+  const foot = d.claimedToday
+    ? `<div class="chk-ok">✓ Награда Дня ${d.currentDay} получена! ${d.currentDay>=7 ? 'Завтра начнётся новый круг.' : 'Возвращайся завтра за Днём '+(d.currentDay+1)+'.'}</div>`
+    : actReady
+      ? `<button class="btn" style="width:100%;background:var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text);padding:10px" onclick="claimCheckin()" ${Checkin.busy?'disabled':''}>${Checkin.busy?'Получаю…':'🎁 Забрать награду Дня '+d.currentDay+': '+escapeHtml(rwNames)}</button>`
+      : `<div class="chk-hint">Награда Дня ${d.currentDay}: <b style="color:var(--text)">${escapeHtml(rwNames)}</b> · откроется после боя или Быстрого ритуала</div>
+         ${!gatesLockedNow() ? `<button class="btn ghost" style="width:100%;padding:9px;font-size:12px" onclick="startQuickRitual()">⚡ Быстрый ритуал (5 повт. · 20 сек) ›</button>` : ''}`;
+  return `<div class="chk-card">
+    <div class="chk-head">
+      <span class="chk-title">ПРИЗЫВ СИСТЕМЫ · 7 ДНЕЙ</span>
+      <span class="chk-day">День ${d.currentDay}/7</span>
+    </div>
+    <div class="chk-grid">
+      ${d.days.map((x, idx) => {
+        const meta = CHECKIN_ICONS[idx] || { ico:'🎁', q:'×1' };
+        const cls = x.done ? 'done' : (x.current ? 'cur' : (x.day === 7 ? 'big' : ''));
+        return `<div class="chk-cell ${cls}">
+          <div class="chk-d">Д${x.day}</div>
+          <div class="chk-ico">${x.done ? '✓' : meta.ico}</div>
+          <div class="chk-q">${meta.q}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="chk-foot">${foot}</div>
+  </div>`;
+}
+function startQuickRitual(exChoice){
+  if(gatesLockedNow()){ showPaywallModal('ritual', { startStep:'plans' }); return; }
+  const trackMap = { strength:'pushup', endurance:'squat', core:'situp', stamina:'plank' };
+  const ex = exChoice || trackMap[S.currentTrack] || 'pushup';
+  const target = isHoldExercise(ex) ? 15 : 5;
+  S.ritual = { ex, target, reps:0, repsCam:0, done:false };
+  resetRepCounter();
+  Cam.lastKeypoints = null;
+  Cam.smoothPts = {};
+  Cam.vel = {};
+  go('ritualCam');
+}
+function onRitualCamRep(source){
+  const rt = S.ritual;
+  if(!rt || rt.done) return;
+  const byCam = source !== 'manual';
+  rt.reps++;
+  if(byCam) rt.repsCam = (rt.repsCam || 0) + 1;
+  creditExerciseReps(rt.ex, 1, byCam);
+  if(S.settings.vibration) hapticImpact('medium');
+  const numEl = document.getElementById('ritRepNum');
+  if(numEl) numEl.textContent = `${rt.reps}/${rt.target}`;
+  const fillEl = document.getElementById('ritFill');
+  if(fillEl) fillEl.style.width = Math.min(100, Math.round(rt.reps / rt.target * 100)) + '%';
+  if(rt.reps >= rt.target){
+    finishQuickRitual();
+  }
+}
+function ritualManualRep(){ onRitualCamRep('manual'); }
+function finishQuickRitual(){
+  const rt = S.ritual;
+  if(!rt || rt.done) return;
+  rt.done = true;
+  stopCamera();
+  if(S.settings.vibration) hapticImpact('heavy');
+  playHitSound(true);
+  // Засчитываем день в серию и даём символические +5 XP
+  const td = todayStr();
+  if(S.lastWinDate !== td){
+    S.streak = (S.streak || 0) + 1;
+    S.lastWinDate = td;
+    S.justStreakInc = true;
+  }
+  S.xp = (S.xp || 0) + 5;
+  while(S.xp >= 100){ S.xp -= 100; S.level = (S.level || 1) + 1; }
+  saveState();
+  try{ sendScore(); }catch(e){}
+  setTimeout(()=>{ loadCheckin(true); }, 650);
+  render();
+}
+function exitRitualCam(){
+  const rt = S.ritual;
+  stopCamera();
+  if(rt && rt.reps > 0 && !rt.done){
+    saveState();
+    try{ sendScore(); }catch(e){}
+  }
+  S.ritual = null;
+  go('hub');
+}
+function rRitualCam(){
+  const rt = S.ritual;
+  if(!rt){ go('hub'); return; }
+  if(rt.done){
+    const nx = nextGateOf(S.currentTrack);
+    const canRaid = nx && !gatesLockedNow() && gateStateOf(S.currentTrack, nx.g, nx.i) === 'open';
+    const unit = isHoldExercise(rt.ex) ? `${rt.target} сек` : `${rt.target} повт.`;
+    h(`<div class="screen reveal" style="justify-content:center;gap:14px">
+      <div class="syswin" style="width:100%;border-color:var(--ok);text-align:center">
+        <div class="sys-tag" style="justify-content:center;color:var(--ok)"><span class="bang" style="border-color:var(--ok);color:var(--ok)">✓</span> БЫСТРЫЙ РИТУАЛ ВЫПОЛНЕН</div>
+        <div class="display" style="font-size:24px;margin-top:4px;color:var(--ok)">СЕРИЯ СПАСЕНА!</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.45">
+          Выполнено <b style="color:var(--text)">${unit}</b> · <b style="color:var(--sys)">+5 XP</b> · Серия: <b style="color:var(--gold)">${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b>.<br>
+          Награда сегодняшнего дня в Календаре разблокирована!
+        </div>
+      </div>
+      <div class="bottom" style="width:100%;display:flex;flex-direction:column;gap:8px">
+        ${canRaid ? `<button class="btn" onclick="S.ritual=null;startRaid('${S.currentTrack}',${nx.g.id})">⚔ Разогрелся? Войти во врата: ${escapeHtml(nx.g.name)} ›</button>` : ''}
+        <button class="btn gold-btn" onclick="S.ritual=null;loadCheckin(true);go('hub')">🎁 Забрать награду дня в Хабе ›</button>
+      </div>
+    </div>`);
+    return;
+  }
+  const exLbl = exerciseLabel(rt.ex);
+  const unit = isHoldExercise(rt.ex) ? 'секунд планки' : 'повторений';
+  const camInner = Cam.error
+    ? camFallbackHTML('ritualCam')
+    : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus" style="bottom:calc(74px + var(--sa-bottom))">Быстрый ритуал: сделай ${rt.target} ${unit}</div>`;
+  h(`<div class="screen raid-fullbleed">
+    <div class="cam-wrap" id="camWrap">${camInner}</div>
+    <button class="raid-back" onclick="exitRitualCam()">✕</button>
+    <div class="fg-cam-hud">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <div style="font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)">⚡ Быстрый ритуал · 20 сек</div>
+          <div style="font-size:11.5px;color:var(--muted)">${exLbl.name} · спасёт серию и откроет награду дня</div>
+        </div>
+        <div id="ritRepNum" style="font-family:Oswald,sans-serif;font-size:30px;color:var(--ok);line-height:1">${rt.reps}/${rt.target}</div>
+      </div>
+      <div class="fg-anvil-track"><div class="fg-anvil-fill" id="ritFill" style="background:var(--ok);width:${Math.min(100,Math.round(rt.reps/rt.target*100))}%"></div></div>
+    </div>
+    <div class="fg-cam-bot">
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" style="flex:1" onclick="exitRitualCam()">Выйти</button>
+        <button class="btn" style="width:78px;padding:12px 0;background:var(--ok);color:#052016" onclick="ritualManualRep()" aria-label="Добавить повтор вручную">+1</button>
       </div>
     </div>
   </div>`);
@@ -15850,6 +16401,7 @@ function onCameraRep(){
   if(S.screen === 'abyssFight'){ abyssOnRep(); return; }
   if(S.screen === 'trialFight'){ onTrialFightRep(); return; }
   if(S.screen === 'forgeCam'){ onForgeCamRep(); return; }
+  if(S.screen === 'ritualCam'){ onRitualCamRep(); return; }
   if(S.screen === 'dungeonCam'){ onDungeonCamRep(); return; }
   if(S.screen === 'duel'){
     const d = S.duel;
@@ -16546,10 +17098,81 @@ function openDuelHome(){
   loadDuelState();
 }
 
+/* Умная главная кнопка экрана Победы (убираем тупик «Вернуться к карте»):
+   ведём игрока сразу в самый сильный следующий шаг (сундук → Подземелье →
+   готовый крафт → следующие открытые врата → карта). */
+function victoryPrimaryActionHTML(){
+  const clearFlags = `S.justRanked=null;S.justFinishedFree=false;`;
+  // 1. В сумке есть сундук — открыть прямо сейчас
+  const chests = (typeof myChests === 'function') ? myChests() : [];
+  if(chests.length > 0 && itemCount(chests[0].id) > 0){
+    const ch = chests[0];
+    return {
+      primary: `<button class="btn gold-btn" onclick="${clearFlags}openChest('${ch.id}')">🎁 Открыть сундук сейчас ›</button>`,
+      secondary: true,
+    };
+  }
+  // 2. Выпал ключ или хватает ключей на спуск в Подземелье
+  const hasGoldKey = itemCount('rift_gold_key') >= 1;
+  const hasKeys = itemCount('dungeon_key') >= 3;
+  if(!gatesLockedNow() && ((S.raid && S.raid.keyDropped && (hasKeys || hasGoldKey)) || hasGoldKey || hasKeys)){
+    const lbl = hasGoldKey ? '🔑 Спуститься в Подземелье (Золотой ключ) ›'
+      : `🗝 Спуститься в Подземелье (${itemCount('dungeon_key')} кл.) ›`;
+    return {
+      primary: `<button class="btn gold-btn" onclick="${clearFlags}openDungeon()">${lbl}</button>`,
+      secondary: true,
+    };
+  }
+  // 3. Хватает ресурсов на новый крафт в Живой Кузне
+  if(Items.catalog && Items.catalog.recipes){
+    const readyRcp = Items.catalog.recipes.find(r => !itemCount(r.result) && recipeState(r).ready);
+    if(readyRcp){
+      const resDef = itemDef(readyRcp.result);
+      const nm = resDef ? resDef.name : 'вещь';
+      return {
+        primary: `<button class="btn" style="background:var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text)" onclick="${clearFlags}openHubInventory('forge')">🔨 Выковать «${escapeHtml(nm)}» в Кузне ›</button>`,
+        secondary: true,
+      };
+    }
+  }
+  // 4. Следующие открытые врата на текущем треке
+  const nx = nextGateOf(S.currentTrack);
+  if(nx && !gatesLockedNow() && gateStateOf(S.currentTrack, nx.g, nx.i) === 'open'){
+    return {
+      primary: `<button class="btn" onclick="${clearFlags}startRaid('${S.currentTrack}',${nx.g.id})">⚔ Следующие врата: ${escapeHtml(nx.g.name)} ›</button>`,
+      secondary: true,
+    };
+  }
+  return {
+    primary: `<button class="btn" onclick="${clearFlags}go('map')">Вернуться к карте</button>`,
+    secondary: false,
+  };
+}
+function animateVictoryNumbers(totalReps, xpGain, xpPct){
+  const elReps = document.getElementById('vicRepsNum');
+  const elXp = document.getElementById('vicXpNum');
+  const elBar = document.getElementById('vicXpBar');
+  if(!elReps || !elXp || typeof requestAnimationFrame !== 'function') return;
+  const start = performance.now();
+  const dur = 540;
+  const fromBar = Math.max(0, Math.min(100, (xpPct || 0) - Math.min(40, xpGain || 0)));
+  function step(now){
+    if(S.screen !== 'victory') return;
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    elReps.textContent = '+' + Math.round(totalReps * e);
+    elXp.textContent = '+' + Math.round((xpGain || 0) * e);
+    if(elBar) elBar.style.width = Math.round(fromBar + ((xpPct || 0) - fromBar) * e) + '%';
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
 function rVictory(){
   const g=S.raid.gate;
   const total = S.raid.mobs.reduce((a,m)=>a+m.maxHp,0);
   const lastMob = S.raid.mobs[S.raid.mobs.length-1];
+  const xpGained = S.raid.xpGained || 0;
+  const act = victoryPrimaryActionHTML();
   h(`<div class="screen reveal">
     <div class="syswin" style="width:100%"><div class="sys-tag"><span class="bang">!</span> ВРАТА ЗАКРЫТЫ</div>
       <div style="font-size:15px">Все монстры (<b class="gold">${S.raid.mobs.length}</b>) повержены. Угроза устранена.</div>
@@ -16565,19 +17188,24 @@ function rVictory(){
     ${lootWonHTML()}
     ${recipeUnlockHTML()}
     <div class="loot">
-      <div class="card"><div class="v">+${total}</div><div class="k">повторений</div></div>
-      <div class="card"><div class="v">+${S.raid.xpGained||0}</div><div class="k">опыта</div></div>
+      <div class="card"><div class="v" id="vicRepsNum">+${total}</div><div class="k">повторений</div></div>
+      <div class="card"><div class="v" id="vicXpNum">+${xpGained}</div><div class="k">опыта</div></div>
       <div class="card"><div class="v">${S.justStreakInc?'+1':S.streak}</div><div class="k">${S.justStreakInc?'к серии':'серия, дн.'}</div></div>
     </div>
     <div style="width:100%;text-align:left">
       <div style="display:flex;justify-content:space-between;font-size:12px" class="mono"><span>УРОВЕНЬ ${S.level}</span><span>${S.xp}/100 XP</span></div>
-      <div class="xpbar"><i style="width:${S.xp}%"></i></div>
+      <div class="xpbar"><i id="vicXpBar" style="width:${S.xp}%"></i></div>
     </div>
     ${firstWinPathHTML()}
     ${examOfferHTML()}
     ${hintHTML()}
-    <div class="bottom" style="width:100%"><button class="btn" onclick="S.justRanked=null;S.justFinishedFree=false;go('map')">Вернуться к карте</button></div>
+    <div class="bottom" style="width:100%;display:flex;flex-direction:column;gap:8px">
+      ${act.primary}
+      ${act.secondary ? `<button class="btn ghost" style="width:100%" onclick="S.justRanked=null;S.justFinishedFree=false;go('map')">На карту / В Хаб</button>` : ''}
+    </div>
   </div>`);
+  animateVictoryNumbers(total, xpGained, S.xp);
+  if(typeof loadCheckin === 'function') loadCheckin(true);
   if(S.justFinishedFree && !isSubActive()) paywallHint('exam');
   if(S._showFirstWinOffer && !isSubActive()){
     S._showFirstWinOffer = false;
@@ -17301,11 +17929,50 @@ function doLocalReset(){
        что сам он от смены экрана не исчезнет: сбросить его надо руками, иначе
        после сброса профиля поверх заставки остался бы открытый сундук. */
     Chest.busy=false; Chest.open=null; Chest.error=null; chestSceneClose();
+    Checkin.data=null; Checkin.loading=false; Checkin.busy=false; S.ritual=null;
     Guild.data=null; Guild.meta=null; Guild.list=null; Guild.preview=null; Guild.previewId=null;
     Guild.loading=false; Guild.error=false; Guild.listLoading=false; Guild.listError=false; Guild.busy=false;
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
     go('splash');
   }
+}
+
+/* Диплинк из кнопок умных напоминаний бота (?go=dungeon|forge|guild|map|hero|shop|hub
+   или Telegram start_param). Срабатывает только для уже прошедшего онбординг
+   охотника и не обходит блокировку триала; после перехода сразу очищает query,
+   чтобы перезагрузка страницы не прыгала повторно. */
+function readStartDeepLink(){
+  let target = '';
+  try{
+    const sp = new URLSearchParams(location.search || '');
+    target = (sp.get('go') || '').trim().toLowerCase();
+  }catch(e){}
+  if(!target && TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param){
+    const raw = String(TG.initDataUnsafe.start_param).trim().toLowerCase();
+    if(raw.startsWith('go_')) target = raw.slice(3);
+  }
+  return target;
+}
+function applyStartDeepLink(hasProfile){
+  if(!hasProfile || !S.onboarded) return;
+  const target = readStartDeepLink();
+  if(!target) return;
+  try{
+    const u = new URL(location.href);
+    if(u.searchParams.has('go')){
+      u.searchParams.delete('go');
+      history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+    }
+  }catch(e){}
+  if(target === 'hub') return;
+  if(gatesLockedNow() && (target === 'dungeon' || target === 'map' || target === 'ritual')) return;
+  if(target === 'ritual'){ startQuickRitual(); return; }
+  if(target === 'dungeon'){ openDungeon(); return; }
+  if(target === 'forge'){ openHubInventory('forge'); return; }
+  if(target === 'hero' || target === 'inventory'){ openHubInventory('hero'); return; }
+  if(target === 'guild'){ openGuild(); return; }
+  if(target === 'shop'){ openShop(); return; }
+  if(target === 'map'){ go('map'); return; }
 }
 
 function boot(){
@@ -17327,6 +17994,7 @@ function boot(){
     setTimeout(()=>{ finishCloudRestore(true); }, CLOUD_RESTORE_MAX_WAIT_MS);
   }
   render();
+  applyStartDeepLink(hasProfile);
   syncFromCloud();
   syncFromServer();
   if(hasProfile) syncReminder(); // на случай если прошлая отправка не долетела
@@ -17336,6 +18004,7 @@ function boot(){
   // подсказок «где добыть». Запрос лёгкий (одна строка на вид предмета),
   // а без него первый заход в инвентарь показывал бы спиннер.
   loadItems();
+  loadCheckin();
   // Состояние дуэлей на старте больше не грузим: карточка с карты убрана, а
   // экран Арены сам вызывает loadDuelState() при каждом открытии
   // (см. openDuelHome()). Запрос на каждый запуск приложения был бы потрачен
