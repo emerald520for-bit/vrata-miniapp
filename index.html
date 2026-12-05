@@ -2562,21 +2562,22 @@ svg.abf-win-img{height:70%}
 .hb-mood-pill.charged{color:var(--ok);border-color:rgba(95,211,154,.45);background:rgba(95,211,154,.12)}
 .hb-mood-pill.ready{color:var(--gold);border-color:rgba(233,184,97,.45);background:rgba(233,184,97,.10)}
 .hb-mood-pill.tired{color:var(--danger);border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.12)}
-.hb-hero-row{display:grid;grid-template-columns:92px 1fr;gap:11px;align-items:center;margin-bottom:11px}
-.hb-hero-stage{position:relative;height:118px;background:radial-gradient(ellipse at 50% 52%, var(--hb-aura, rgba(142,107,255,.28)) 0%, rgba(11,10,16,.92) 74%);border:1.5px solid var(--line-2);overflow:hidden;cursor:pointer;padding:0;display:flex;align-items:flex-end;justify-content:center;transition:transform .14s ease,border-color .15s}
+.hb-hero-row{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.hb-hero-stage{position:relative;height:98px;background:radial-gradient(ellipse at 50% 52%, var(--hb-aura, rgba(142,107,255,.28)) 0%, rgba(11,10,16,.92) 74%);border:1.5px solid var(--line-2);overflow:hidden;cursor:pointer;padding:0;display:flex;align-items:flex-end;justify-content:center;transition:transform .14s ease,border-color .15s}
 .hb-hero-stage:active{transform:scale(.97)}
 .hb-hero-stage.charged{border-color:rgba(95,211,154,.55);--hb-aura:rgba(95,211,154,.26)}
 .hb-hero-stage.tired{border-color:rgba(229,72,77,.45);--hb-aura:rgba(120,112,140,.16)}
 .hb-hero-stage.tired .hb-hero-body,.hb-hero-stage.tired .hb-hero-wpn{filter:saturate(.45) brightness(.74)}
-.hb-hero-box{position:relative;width:82px;height:112px;pointer-events:none}
-.hb-hero-wpn{position:absolute;left:50%;top:10px;width:54px;height:66px;transform:translateX(-50%) rotate(-18deg);object-fit:contain;opacity:0;transition:opacity .2s;z-index:1;filter:drop-shadow(0 0 6px var(--hb-aura,rgba(142,107,255,.45)))}
+.hb-hero-box{position:relative;width:70px;height:94px;pointer-events:none}
+.hb-hero-wpn{position:absolute;left:50%;top:8px;width:46px;height:56px;transform:translateX(-50%) rotate(-18deg);object-fit:contain;opacity:0;transition:opacity .2s;z-index:1;filter:drop-shadow(0 0 6px var(--hb-aura,rgba(142,107,255,.45)))}
 .hb-hero-wpn.ready{opacity:.95}
 .hb-hero-body{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;object-position:center bottom}
-.hb-hero-ava{position:absolute;left:50%;top:11.5%;width:21%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;overflow:hidden;z-index:3}
-.hb-hero-ava img{width:100%;height:100%;object-fit:cover}
-.hb-hero-hood{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:4;pointer-events:none}
-.hb-hero-mist{position:absolute;left:0;right:0;bottom:0;padding:4px 3px 3px;background:linear-gradient(to top, rgba(11,10,16,.92), transparent);font-family:Oswald,sans-serif;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;z-index:5}
-.hb-hero-quote{font-size:11.5px;color:#CFCAD9;line-height:1.35;margin-top:5px}
+.hb-hero-mist{position:absolute;left:0;right:0;bottom:0;padding:3px 2px 2px;background:linear-gradient(to top, rgba(11,10,16,.92), transparent);font-family:Oswald,sans-serif;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;z-index:5}
+.hb-hero-quote{font-size:11px;color:#CFCAD9;line-height:1.3;margin-top:4px}
+.hb-cta-row{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:stretch}
+.hb-cta-row .btn{margin:0;padding:12px 10px;font-size:13.5px;white-space:nowrap}
+.hb-cta-side{padding:12px 12px!important;font-size:12px!important;color:var(--mana)!important;border-color:var(--line-2)!important}
+.hb-cta-side.ok{color:var(--ok)!important;border-color:rgba(95,211,154,.45)!important}
 .hb-mode{transition:transform .12s ease,border-color .15s,background .15s}
 .hb-mode:active{transform:scale(.97)}
 .hb-mode.dg{border-left:2.5px solid var(--gold)}
@@ -2688,6 +2689,23 @@ svg.abf-win-img{height:70%}
 .hb-rit-btn{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:var(--void);border:1.5px solid var(--line-2);color:var(--text);font-size:11.5px;font-family:inherit;cursor:pointer;text-align:left}
 .hb-rit-btn:active{background:var(--panel-2)}
 .hb-rit-go{font-family:Oswald,sans-serif;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);font-weight:700;white-space:nowrap}
+.chk-wrap{margin-top:8px}
+.chk-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:var(--panel);border:1.5px solid rgba(233,184,97,.42);border-left:3px solid var(--gold);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;transition:background .12s,transform .12s}
+.chk-bar:active{background:var(--panel-2);transform:scale(.99)}
+.chk-bar.claim{background:var(--ok);border:1.5px solid var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text)}
+.chk-bar.done{border-color:rgba(95,211,154,.38);border-left:3px solid var(--ok)}
+.chk-bar-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.chk-bar-ico{font-size:18px;line-height:1;flex:none}
+.chk-bar-txt{min-width:0;flex:1}
+.chk-bar-t{font-family:Oswald,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk-bar.claim .chk-bar-t{color:#052016}
+.chk-bar.done .chk-bar-t{color:var(--ok)}
+.chk-bar-s{font-size:11px;color:var(--muted);line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk-bar.claim .chk-bar-s{color:rgba(5,32,22,.82);font-weight:600}
+.chk-bar-r{font-family:Oswald,sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);flex:none;white-space:nowrap}
+.chk-bar.claim .chk-bar-r{color:#052016}
+.chk-bar.done .chk-bar-r{color:var(--ok)}
+.chk-drawer{padding:9px 10px 10px;background:var(--panel);border:1.5px solid rgba(233,184,97,.35);border-top:none}
 .chk-card{margin-top:10px;padding:10px 10px 11px;background:var(--panel);border:1.5px solid var(--line);border-top:2px solid var(--gold)}
 .chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .chk-title{font-family:Oswald,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
@@ -7605,9 +7623,9 @@ function showToast(msg){
 const PAY_REDIRECT_URL = 'https://api.gatesyou.ru/api/pay';
 const SUBSCRIPTION_PRICE_RUB = 149; // базовая цена 30 дней; в чек цена уходит из воркера
 const SUBSCRIPTION_PLANS_UI = [
-  { id:'12m', cls:'p12', title:'Год · 365 дней',  price:990, oldPrice:'1 788 ₽', sub:'83 ₽ / мес · ~19 ₽ / нед', badge:'−45%',          badgeCls:'ok',   cta:'990 ₽ за 365 дней', color:'var(--ok)' },
-  { id:'3m',  cls:'p3',  title:'Сезон · 90 дней', price:349, oldPrice:'447 ₽',   sub:'116 ₽ / мес · ~27 ₽ / нед', badge:'★ Выгодно −22%', badgeCls:'gold', cta:'349 ₽ за 90 дней',  color:'var(--gold)' },
-  { id:'1m',  cls:'p1',  title:'Месяц · 30 дней', price:149, oldPrice:'',        sub:'149 ₽ / мес · базовый',     badge:'',              badgeCls:'',     cta:'149 ₽ за 30 дней',  color:'var(--text)' },
+  { id:'12m', cls:'p12', title:'Год · 365 дней',  price:990, oldPrice:'1 788 ₽', sub:'', badge:'−45%',          badgeCls:'ok',   cta:'990 ₽ за 365 дней', color:'var(--ok)' },
+  { id:'3m',  cls:'p3',  title:'Сезон · 90 дней', price:349, oldPrice:'447 ₽',   sub:'', badge:'★ Выгодно −22%', badgeCls:'gold', cta:'349 ₽ за 90 дней',  color:'var(--gold)' },
+  { id:'1m',  cls:'p1',  title:'Месяц · 30 дней', price:149, oldPrice:'',        sub:'', badge:'',              badgeCls:'',     cta:'149 ₽ за 30 дней',  color:'var(--text)' },
 ];
 let paywallPlan = '3m'; // по умолчанию выделяем Сезон 90 дней
 function getPaywallPlanObj(id){
@@ -7622,10 +7640,30 @@ function paymentUrlForCurrentUser(planId){
   return apiUrlFor(PAY_REDIRECT_URL) + '?uid=' + encodeURIComponent(uid) + '&plan=' + encodeURIComponent(p);
 }
 function openExternalLink(url){
-  if(TG && TG.openLink){ try{ TG.openLink(url, {try_instant_view:false}); return; }catch(e){} }
+  if(TG && TG.openLink){
+    try{ TG.openLink(url, {try_instant_view:false}); return; }catch(e){}
+    try{ TG.openLink(url); return; }catch(e){}
+  }
   try{ window.open(url, '_blank'); }catch(e){}
 }
 let paywallWrap = null;
+let paywallLastUrl = null;
+let paywallResolving = false;
+/* Получаем короткую российскую ссылку Prodamus (https://link.payform.ru/?orderId=...)
+   через наш API (внутри мини-аппа работает автопереключение workers.dev ↔ api.gatesyou.ru).
+   Так внешний браузер на телефоне открывает напрямую российский Prodamus без VPN. */
+async function resolveDirectPayUrl(planId){
+  const fallback = paymentUrlForCurrentUser(planId);
+  if(!fallback) return null;
+  try{
+    const r = await fetch(fallback + '&format=json', { cache:'no-store' });
+    if(r && r.ok){
+      const d = await r.json();
+      if(d && d.ok && typeof d.url === 'string' && d.url.startsWith('https://')) return d.url;
+    }
+  }catch(e){}
+  return fallback;
+}
 /* Откуда открыли окно оплаты. Живёт рядом с самим окном, а не передаётся в
    обработчик кнопки: кнопка рисуется заново на каждой стадии (offer → plans →
    checking → …), и замыкание с источником потерялось бы при перерисовке. */
@@ -7710,7 +7748,7 @@ function paywallPlansHTML(){
           ${p.badge ? `<span class="pw-plan-b ${p.badgeCls}">${p.badge}</span>` : ''}
           <div>
             <div class="pw-plan-t">${p.title}</div>
-            <div class="pw-plan-s">${p.sub}</div>
+            ${p.sub ? `<div class="pw-plan-s">${p.sub}</div>` : ''}
           </div>
           <div>
             <div class="pw-plan-p" style="color:${p.color}">${p.price} ₽</div>
@@ -7728,8 +7766,9 @@ function paywallCheckingHTML(){
   return `<div class="syswin" style="max-width:340px;width:100%;background:var(--panel-solid);text-align:center">
     ${paywallEmblemHTML()}
     <div class="sys-tag" style="justify-content:center"><span class="bang">!</span> ПРОВЕРЯЮ КОНТРАКТ</div>
-    <div style="font-size:14px;line-height:1.5;margin:10px 0 16px">Если оплата уже прошла, Система заметит это в течение пары минут. Можно спокойно закрыть это окно — прогресс не потеряется.</div>
-    <button class="btn ghost" id="paywallRecheckBtn" style="margin:0;width:100%">Проверить сейчас</button>
+    <div style="font-size:14px;line-height:1.5;margin:10px 0 14px">Если страница оплаты не открылась сама — нажми кнопку ниже. После оплаты Система откроет доступ автоматически.</div>
+    ${paywallLastUrl ? `<button class="btn gold-btn" id="paywallReopenBtn" style="margin:0 0 8px;width:100%">Открыть страницу оплаты ›</button>` : ''}
+    <button class="btn ghost" id="paywallRecheckBtn" style="margin:0;width:100%">Я оплатил · Проверить сейчас</button>
     <button class="btn ghost" id="paywallCloseBtn" style="margin:8px 0 0;width:100%">Закрыть</button>
   </div>`;
 }
@@ -7801,17 +7840,35 @@ function wirePaywallStage(){
       };
     });
   }
-  if(payBtn) payBtn.onclick = ()=>{
+  if(payBtn) payBtn.onclick = async ()=>{
+    if(paywallResolving) return;
     const plan = getPaywallPlanObj();
-    const url = paymentUrlForCurrentUser(plan.id);
-    if(!url){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
+    const baseUrl = paymentUrlForCurrentUser(plan.id);
+    if(!baseUrl){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
+    paywallResolving = true;
+    const origTxt = payBtn.textContent;
+    payBtn.disabled = true;
+    payBtn.textContent = 'Открываю оплату…';
     trackEvent('paywall_click', paywallFrom + ':' + plan.id);
     S.payIntent = { from: paywallFrom, plan: plan.id, at: Date.now() };
     saveState();
-    openExternalLink(url);
+    let finalUrl = baseUrl;
+    try{
+      finalUrl = (await resolveDirectPayUrl(plan.id)) || baseUrl;
+    }catch(e){}
+    paywallResolving = false;
+    paywallLastUrl = finalUrl;
+    if(!paywallWrap) return;
+    payBtn.disabled = false;
+    payBtn.textContent = origTxt;
+    openExternalLink(finalUrl);
     renderPaywallStage('checking');
     paywallPollDeadline = Date.now() + 3*60000;
     paywallPollT = setTimeout(paywallPoll, 4000);
+  };
+  const reopenBtn = document.getElementById('paywallReopenBtn');
+  if(reopenBtn) reopenBtn.onclick = ()=>{
+    if(paywallLastUrl) openExternalLink(paywallLastUrl);
   };
   if(closeBtn) closeBtn.onclick = closePaywallModal;
   if(recheckBtn) recheckBtn.onclick = ()=>{
@@ -7853,16 +7910,21 @@ function paywallHint(where){
 /* Оплата прямо со стены, без промежуточного окна. Дальше всё как после
    «Оформить» в окне: метка намерения, внешняя страница оплаты и окно
    проверки, которое само ловит появившийся контракт. */
-function payFromWall(from, planId){
-  if(paywallWrap) return;
+async function payFromWall(from, planId){
+  if(paywallWrap || paywallResolving) return;
   const src = from || 'trial';
   const plan = getPaywallPlanObj(planId || '1m');
-  const url = paymentUrlForCurrentUser(plan.id);
-  if(!url){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
+  const baseUrl = paymentUrlForCurrentUser(plan.id);
+  if(!baseUrl){ showToast('Открой мини-апп внутри Telegram, чтобы оформить подписку'); return; }
+  paywallResolving = true;
   paywallFrom = src;
   trackEvent('paywall_click', src + ':' + plan.id);
   S.payIntent = { from: src, plan: plan.id, at: Date.now() };
   saveState();
+  let finalUrl = baseUrl;
+  try{ finalUrl = (await resolveDirectPayUrl(plan.id)) || baseUrl; }catch(e){}
+  paywallResolving = false;
+  paywallLastUrl = finalUrl;
   modalOpenCount++;
   paywallWrap = document.createElement('div');
   paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.72);padding:16px';
@@ -7870,7 +7932,7 @@ function payFromWall(from, planId){
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
   document.body.appendChild(paywallWrap);
   wirePaywallStage();
-  openExternalLink(url);
+  openExternalLink(finalUrl);
   paywallPollDeadline = Date.now() + 3*60000;
   paywallPollT = setTimeout(paywallPoll, 4000);
 }
@@ -8780,7 +8842,7 @@ function hubHunterMood(){
     return {
       key: 'charged',
       badge: `⚡ СЕРИЯ ЗАЩИЩЕНА · ${S.streak || 1} ${pluralRuClient(S.streak || 1,['ДН.','ДН.','ДН.'])}`,
-      quote: 'Аура стабильна. Сегодняшний день закрыт — можно добить ещё врата или спуститься в Подземелье.',
+      quote: 'День закрыт — можно добить врата или спуститься в Подземелье.',
     };
   }
   const td = todayStr();
@@ -8790,22 +8852,19 @@ function hubHunterMood(){
     return {
       key: 'tired',
       badge: `🌫 ТУМАН · ${daysGap} ${pluralRuClient(daysGap,['ДЕНЬ','ДНЯ','ДНЕЙ'])} ПРОПУСКА`,
-      quote: 'Охотник слабеет в тумане. Хватит 5 повторений за 20 секунд, чтобы разогнать мрак.',
+      quote: '5 повторов за 20 сек разгонят туман и откроют награду дня.',
     };
   }
   return {
     key: 'ready',
     badge: S.streak > 0 ? `🔥 СЕРИЯ ${S.streak} ДН. · СЕГОДНЯ 0` : '👁 ГОТОВ К РЕЙДУ',
-    quote: 'Врата открыты. Один заход защитит серию и откроет награду сегодняшнего дня.',
+    quote: 'Один заход защитит серию и откроет награду сегодняшнего дня.',
   };
 }
 function hubHunterMiniStageHTML(moodKey){
   const eq = (typeof Items !== 'undefined' && Items.equip) || {};
-  const avId = eq.avatar;
-  const avImg = avId && AVATAR_IMAGES && AVATAR_IMAGES[avId] ? AVATAR_IMAGES[avId] : null;
   const skin = (eq.armor && typeof HUNTER_ARMOR_SKINS !== 'undefined' && HUNTER_ARMOR_SKINS[eq.armor]) || null;
   const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
-  const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
   const wpnId = eq.weapon && ITEM_IMAGES && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
   if(wpnId) setTimeout(() => applyWeaponBackImg('hubWpnBack', wpnId), 0);
   const auraCss = (typeof auraTintCSS === 'function' && eq.aura) ? auraTintCSS(eq.aura) : '';
@@ -8814,7 +8873,6 @@ function hubHunterMiniStageHTML(moodKey){
     <div class="hb-hero-box">
       ${wpnId ? `<img class="hb-hero-wpn${_wpnCutCache[wpnId]?' ready':''}" id="hubWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
       <img class="hb-hero-body" src="${bodySrc}" alt="Охотник">
-      ${avImg ? `<div class="hb-hero-ava"><img src="${avImg}" alt=""></div><img class="hb-hero-hood" src="${hoodSrc}" alt="">` : ''}
     </div>
     ${moodKey === 'tired' ? `<div class="hb-hero-mist">в тумане</div>` : ''}
   </button>`;
@@ -8982,6 +9040,7 @@ function rHub(){
       : rs ? `Продолжить (${rs.idx}/${rs.n}) ›`
       : 'Войти во врата ›';
     const ctaCls = st === 'pay' ? 'btn gold-btn' : 'btn';
+    const ritShort = isPlank ? '⚡ 15 сек' : '⚡ 5 повт.';
     termBody = `
       <div class="hb-hero-row">
         ${hubHunterMiniStageHTML(mood.key)}
@@ -8993,10 +9052,16 @@ function rHub(){
         </div>
       </div>
       ${mood.key === 'tired' && st === 'open'
-        ? `<button class="btn gold-btn" onclick="startQuickRitual()">⚡ Разбудить Охотника (5 повт. · 20 сек) ›</button>
-           <button class="hb-rit-btn" onclick="${gateClick(S.currentTrack, g, nx.i)}"><span>Или сразу в бой: <b>${escapeHtml(g.name)}</b></span><span class="hb-rit-go" style="color:var(--mana)">Войти ›</span></button>`
-        : `<button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>
-           ${hubQuickRitualBtnHTML()}`}`;
+        ? `<div class="hb-cta-row">
+             <button class="btn gold-btn" onclick="startQuickRitual()">⚡ Разбудить · ${isPlank ? '15 сек' : '5 повт.'} ›</button>
+             <button class="btn ghost hb-cta-side" onclick="${gateClick(S.currentTrack, g, nx.i)}">В бой ›</button>
+           </div>`
+        : (!hasTodayActivityLocal() && st === 'open'
+            ? `<div class="hb-cta-row">
+                 <button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>
+                 <button class="btn ghost hb-cta-side ok" onclick="startQuickRitual()" title="Быстрый ритуал · спасёт серию и откроет награду дня">${ritShort}</button>
+               </div>`
+            : `<button class="${ctaCls}" onclick="${gateClick(S.currentTrack, g, nx.i)}">${ctaText}</button>`)}`;
   } else {
     termBody = `
       <div class="hb-hero-row">
@@ -13826,24 +13891,20 @@ function hubQuickRitualBtnHTML(){
     <span class="hb-rit-go">Спасти ›</span>
   </button>`;
 }
+function toggleCheckinDrawer(){
+  Checkin.open = !Checkin.open;
+  if(S.settings.vibration) hapticImpact('light');
+  render({ keepScroll:true });
+}
 function hubCheckinHTML(){
   const d = Checkin.data;
   if(!d || !Array.isArray(d.days)) return '';
+  const curIdx = Math.max(0, (d.currentDay || 1) - 1);
   const curDayObj = d.days.find(x => x.day === d.currentDay) || d.days[0];
+  const curMeta = CHECKIN_ICONS[curIdx] || { ico:'🎁', q:'×1' };
   const rwNames = (curDayObj && curDayObj.items || []).map(x => `${x.name}${x.qty>1?' ×'+x.qty:''}`).join(' + ');
   const actReady = d.canClaim;
-  const foot = d.claimedToday
-    ? `<div class="chk-ok">✓ Награда Дня ${d.currentDay} получена! ${d.currentDay>=7 ? 'Завтра начнётся новый круг.' : 'Возвращайся завтра за Днём '+(d.currentDay+1)+'.'}</div>`
-    : actReady
-      ? `<button class="btn" style="width:100%;background:var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text);padding:10px" onclick="claimCheckin()" ${Checkin.busy?'disabled':''}>${Checkin.busy?'Получаю…':'🎁 Забрать награду Дня '+d.currentDay+': '+escapeHtml(rwNames)}</button>`
-      : `<div class="chk-hint">Награда Дня ${d.currentDay}: <b style="color:var(--text)">${escapeHtml(rwNames)}</b> · откроется после боя или Быстрого ритуала</div>
-         ${!gatesLockedNow() ? `<button class="btn ghost" style="width:100%;padding:9px;font-size:12px" onclick="startQuickRitual()">⚡ Быстрый ритуал (5 повт. · 20 сек) ›</button>` : ''}`;
-  return `<div class="chk-card">
-    <div class="chk-head">
-      <span class="chk-title">ПРИЗЫВ СИСТЕМЫ · 7 ДНЕЙ</span>
-      <span class="chk-day">День ${d.currentDay}/7</span>
-    </div>
-    <div class="chk-grid">
+  const gridHTML = `<div class="chk-grid">
       ${d.days.map((x, idx) => {
         const meta = CHECKIN_ICONS[idx] || { ico:'🎁', q:'×1' };
         const cls = x.done ? 'done' : (x.current ? 'cur' : (x.day === 7 ? 'big' : ''));
@@ -13853,8 +13914,55 @@ function hubCheckinHTML(){
           <div class="chk-q">${meta.q}</div>
         </div>`;
       }).join('')}
-    </div>
-    <div class="chk-foot">${foot}</div>
+    </div>`;
+
+  // 1) Награда сегодняшнего дня разблокирована — яркая зелёная 1-строчная кнопка «Взять»
+  if(!d.claimedToday && actReady){
+    return `<div class="chk-wrap">
+      <button class="chk-bar claim" onclick="claimCheckin()" ${Checkin.busy?'disabled':''}>
+        <div class="chk-bar-l">
+          <span class="chk-bar-ico">🎁</span>
+          <div class="chk-bar-txt">
+            <div class="chk-bar-t">${Checkin.busy ? 'ПОЛУЧАЮ НАГРАДУ…' : 'ЗАБРАТЬ НАГРАДУ · ДЕНЬ ' + d.currentDay + '/7'}</div>
+            <div class="chk-bar-s">${escapeHtml(rwNames)} · нажми чтобы забрать</div>
+          </div>
+        </div>
+        <span class="chk-bar-r">ВЗЯТЬ ›</span>
+      </button>
+    </div>`;
+  }
+
+  // 2) Уже получена сегодня — тихая компактная шторка
+  if(d.claimedToday){
+    const nextHint = d.currentDay >= 7 ? 'Завтра новый круг' : `Завтра · День ${d.currentDay + 1}`;
+    return `<div class="chk-wrap">
+      <button class="chk-bar done" onclick="toggleCheckinDrawer()">
+        <div class="chk-bar-l">
+          <span class="chk-bar-ico">✓</span>
+          <div class="chk-bar-txt">
+            <div class="chk-bar-t">ПРИЗЫВ · ДЕНЬ ${d.currentDay}/7 ПОЛУЧЕН</div>
+            <div class="chk-bar-s">${nextHint} · ${Checkin.open ? 'свернуть' : 'показать 7 дней'}</div>
+          </div>
+        </div>
+        <span class="chk-bar-r">${Checkin.open ? '▴' : '▾'}</span>
+      </button>
+      ${Checkin.open ? `<div class="chk-drawer">${gridHTML}</div>` : ''}
+    </div>`;
+  }
+
+  // 3) Обычное состояние до активности — компактная 1-строчная шторка, раскрывающая Д1–Д7 по тапу
+  return `<div class="chk-wrap">
+    <button class="chk-bar" onclick="toggleCheckinDrawer()">
+      <div class="chk-bar-l">
+        <span class="chk-bar-ico">${curMeta.ico}</span>
+        <div class="chk-bar-txt">
+          <div class="chk-bar-t">ПРИЗЫВ · ДЕНЬ ${d.currentDay}/7 · ${escapeHtml(rwNames)}</div>
+          <div class="chk-bar-s">Откроется после боя или ⚡ · ${Checkin.open ? 'свернуть' : 'показать 7 дней'}</div>
+        </div>
+      </div>
+      <span class="chk-bar-r">${Checkin.open ? '▴' : '▾'}</span>
+    </button>
+    ${Checkin.open ? `<div class="chk-drawer">${gridHTML}</div>` : ''}
   </div>`;
 }
 function startQuickRitual(exChoice){
