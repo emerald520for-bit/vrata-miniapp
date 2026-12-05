@@ -10677,19 +10677,32 @@ function getDepthSignal(keypoints){
   const shoulderMidY = (ls.y+rs.y)/2;
   return (nose.y - shoulderMidY) / shoulderWidth;
 }
-// Цвет скелета отражает реальное состояние счётчика повторов, а не статичен:
-// голубой — ждём (рука вверху), янтарный — спуск пошёл, но ещё не подтверждён
-// (не хватило подряд идущих кадров), золотой — зафиксировано "внизу", зелёная
-// вспышка — только что реально засчитан удар (первые ~250мс после него).
-function skeletonColor(){
-  if(Cam.lastRepAt && performance.now()-Cam.lastRepAt < 250) return '#34D399';
-  if(Cam.armState==='down') return '#F5C242';
-  if((Cam.downStreak||0) > 0) return '#FFB454';
+// Палитра фаз для каждого скина скелета.
+// Главное правило: цвет нижней точки (down — амплитуда набрана, можно вставать)
+// всегда резко контрастирует с базовым цветом скина (противоположная часть
+// цветового круга), а зелёная вспышка (#34D399) едина для всех — «повтор засчитан».
+const SKELETON_THEMES = {
+  default:      { idle:'#4CC9FF', glow:null,      going:'#FFB454', down:'#F5C242', rep:'#34D399' },
+  skel_igris:   { idle:'#FF3B4E', glow:'#B91C1C', going:'#E040FB', down:'#22E5FF', rep:'#34D399' },
+  skel_frost:   { idle:'#8CEEFF', glow:'#229CFF', going:'#A78BFA', down:'#FFD43B', rep:'#34D399' },
+  skel_monarch: { idle:'#F4C96B', glow:'#D99B26', going:'#C084FC', down:'#8E6BFF', rep:'#34D399' },
+};
+function skeletonVisual(){
   const sk = Items && Items.equip && Items.equip.skel_style;
-  if(sk === 'skel_igris') return '#FF5A5F';
-  if(sk === 'skel_frost') return '#58D5FF';
-  if(sk === 'skel_monarch') return '#F4C96B';
-  return '#4CC9FF';
+  const th = SKELETON_THEMES[sk] || SKELETON_THEMES.default;
+  if(Cam.lastRepAt && performance.now() - Cam.lastRepAt < 280){
+    return { phase:'rep', color:th.rep, glow:th.rep, lineWidth:8, jointR:6.5, ring:true };
+  }
+  if(Cam.armState === 'down'){
+    return { phase:'down', color:th.down, glow:th.down, lineWidth:7, jointR:6, ring:true };
+  }
+  if((Cam.downStreak || 0) > 0){
+    return { phase:'going', color:th.going, glow:null, lineWidth:5.5, jointR:5.2, ring:false };
+  }
+  return { phase:'idle', color:th.idle, glow:th.glow, lineWidth:5, jointR:5, ring:false };
+}
+function skeletonColor(){
+  return skeletonVisual().color;
 }
 // Модель позы отдаёт координаты покадрово и без всякой временной связи между
 // кадрами — на спуске отжимания (быстрее движение, локоть чаще частично
@@ -10950,20 +10963,57 @@ function drawSkeleton(keypoints, exercise){
       smoothed[name] = null;
     }
   });
-  const color = skeletonColor();
-  ctx.strokeStyle=color; ctx.lineWidth=5; ctx.lineCap='round'; ctx.lineJoin='round';
+  const vis = skeletonVisual();
+  const color = vis.color;
+  ctx.lineCap='round'; ctx.lineJoin='round';
   const BONES = SKELETON_BONES[exercise] || SKELETON_BONES.pushup;
+  // Мягкая подложка/ореол без дорогого shadowBlur (безопасно для FPS на телефоне)
+  if(vis.glow){
+    ctx.save();
+    ctx.globalAlpha = vis.ring ? 0.36 : 0.28;
+    ctx.strokeStyle = vis.glow;
+    ctx.lineWidth = vis.lineWidth + 5;
+    BONES.forEach(([a,b])=>{
+      const A=smoothed[a], B=smoothed[b];
+      if(A && B){
+        ctx.beginPath(); ctx.moveTo(mx(A.x),my(A.y)); ctx.lineTo(mx(B.x),my(B.y)); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = color; ctx.lineWidth = vis.lineWidth;
   BONES.forEach(([a,b])=>{
     const A=smoothed[a], B=smoothed[b];
     if(A && B){
       ctx.beginPath(); ctx.moveTo(mx(A.x),my(A.y)); ctx.lineTo(mx(B.x),my(B.y)); ctx.stroke();
     }
   });
-  ctx.fillStyle=color;
   JOINTS.forEach(name=>{
     const p=smoothed[name];
-    if(p){ ctx.beginPath(); ctx.arc(mx(p.x),my(p.y),5,0,Math.PI*2); ctx.fill(); }
+    if(!p) return;
+    const jx = mx(p.x), jy = my(p.y);
+    if(vis.ring){
+      ctx.globalAlpha = 0.34;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(jx, jy, vis.jointR + 4, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(jx, jy, vis.jointR, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(jx, jy, 2.8, 0, Math.PI*2); ctx.fill();
+    } else {
+      if(vis.glow){
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = vis.glow;
+        ctx.beginPath(); ctx.arc(jx, jy, vis.jointR + 2.5, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(jx, jy, vis.jointR, 0, Math.PI*2); ctx.fill();
+    }
   });
+  ctx.globalAlpha = 1;
 }
 // Пороги угла локтя + требование нескольких подряд идущих кадров в "мёртвой
 // зоне" между ними — иначе одиночный шумный кадр от детектора позы (позу
