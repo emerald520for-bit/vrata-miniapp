@@ -2249,13 +2249,13 @@ svg.ab-boss{width:150px;height:150px;mix-blend-mode:normal}
 .ab-wname.sm{font-size:15px;margin:3px 0 2px}
 .ab-card .sub{font-size:12px}
 .ab-nx{display:flex;align-items:center;gap:12px;margin-top:8px}
-.ab-nx-art{width:34px;height:56px;flex:none}.ab-nx-art svg,.ab-nx-art img{width:100%;height:100%}
+.ab-nx-art{width:34px;height:56px;flex:none}.ab-nx-art svg,.ab-nx-art img{width:100%;height:100%;object-fit:contain}
 .ab-nx-tx{flex:1;min-width:0}
 .ab-list{display:flex;flex-direction:column;gap:4px}
 .ab-it{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--panel);border-left:4px solid var(--line);font-size:13px}
 .ab-it.cur{border-left-color:var(--mana);background:#1c1832}
 .ab-it.lk{opacity:.75}
-.ab-it-art{width:16px;height:26px;flex:none}.ab-it-art svg,.ab-it-art img{width:100%;height:100%}
+.ab-it-art{width:16px;height:26px;flex:none}.ab-it-art svg,.ab-it-art img{width:100%;height:100%;object-fit:contain}
 .ab-it .n{flex:1;min-width:0;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:13.5px}
 .ab-it .n small{display:block;font-family:'Golos Text',sans-serif;text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--muted)}
 .ab-it .p{display:inline-flex;align-items:center;gap:4px;font-family:Oswald,sans-serif;color:var(--gem);font-size:13px;min-width:58px;justify-content:flex-end}
@@ -2327,7 +2327,7 @@ svg.ab-boss{width:150px;height:150px;mix-blend-mode:normal}
 .abf-sub{font-size:11px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .abf-rail{position:absolute;right:14px;top:calc(140px + var(--sa-top));bottom:calc(150px + var(--sa-bottom));width:34px;z-index:5;border-left:2px dashed rgba(255,255,255,.25)}
 .abf-sword{position:absolute;left:-8px;width:44px;height:72px;transform:translateY(-50%);transition:top .08s linear;filter:drop-shadow(0 0 6px rgba(142,107,255,.8))}
-.abf-sword svg,.abf-sword img{width:100%;height:100%}
+.abf-sword svg,.abf-sword img{width:100%;height:100%;object-fit:contain}
 .abf-sword.strike{animation:abStrike .3s ease}
 @keyframes abStrike{0%{filter:drop-shadow(0 0 14px #fff) brightness(2)}100%{filter:drop-shadow(0 0 6px rgba(142,107,255,.8))}}
 .abf-depth{position:absolute;left:14px;top:calc(140px + var(--sa-top));bottom:calc(150px + var(--sa-bottom));width:10px;z-index:5;background:rgba(8,7,14,.7);border:2px solid var(--line-2)}
@@ -2355,7 +2355,7 @@ svg.ab-boss{width:150px;height:150px;mix-blend-mode:normal}
 .ab-it-art .ab-wimg{height:100%;width:auto}
 .ab-nx-art{width:40px;height:66px;display:flex;justify-content:center}
 .ab-nx-art .ab-wimg{height:100%;width:auto}
-.abf-sword .ab-wimg{height:100%;width:100%}
+.abf-sword .ab-wimg{height:100%;width:100%;object-fit:contain}
 .abf-sword{height:84px}
 .ab-entry-art{background-size:cover}
 .abf-rail{background:linear-gradient(90deg,rgba(8,7,14,0),rgba(8,7,14,.55))}
@@ -2695,7 +2695,15 @@ svg.abf-win-img{height:70%}
 .chk-bar.claim{background:var(--ok);border:1.5px solid var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text)}
 .chk-bar.done{border-color:rgba(95,211,154,.38);border-left:3px solid var(--ok)}
 .chk-bar-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
-.chk-bar-ico{font-size:18px;line-height:1;flex:none}
+.svg-ico{display:inline-flex;align-items:center;justify-content:center;vertical-align:-2px;flex:none;line-height:0}
+.svg-ico svg{display:block;width:100%;height:100%}
+.dg-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-right:5px;vertical-align:1px;animation:dgPulse 1.6s ease-in-out infinite}
+@keyframes dgPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+.chk-bar-ico{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none}
+.chk-bar-ico svg{width:20px;height:20px;display:block}
+.chk-ico{height:18px;display:flex;align-items:center;justify-content:center;line-height:1}
+.chk-ico svg{width:16px;height:16px;display:block}
+.hb-mode.dg.active-run{border-color:rgba(95,211,154,.6);border-left:2.5px solid var(--ok);background:linear-gradient(135deg, rgba(95,211,154,.12), var(--panel))}
 .chk-bar-txt{min-width:0;flex:1}
 .chk-bar-t{font-family:Oswald,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chk-bar.claim .chk-bar-t{color:#052016}
@@ -2753,11 +2761,16 @@ svg.abf-win-img{height:70%}
 .ht-wpn-back{position:absolute;left:50%;top:10px;width:128px;height:128px;transform:translateX(-14%) rotate(14deg);z-index:0;pointer-events:none;user-select:none;object-fit:contain;filter:drop-shadow(0 0 10px rgba(142,107,255,.38));opacity:0;transition:opacity .18s}
 .ht-wpn-back.ready{opacity:.96}
 .ht-fig-img{width:180px;height:270px;object-fit:contain;display:block;position:relative;z-index:1;filter:drop-shadow(0 0 18px var(--ht-aura,rgba(142,107,255,.32)));user-select:none;pointer-events:none}
-.ht-hood-ava{position:absolute;left:50%;top:12.5%;transform:translate(-50%,-50%);width:30px;height:33px;overflow:hidden;border-radius:42%;z-index:2;pointer-events:none;background:#07060C}
-.ht-hood-ava img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(1.05);filter:brightness(.81) contrast(1.15) saturate(.70);display:block}
+.ht-hood-ava{position:absolute;left:50%;top:12.5%;transform:translate(-50%,-50%);width:30px;height:33px;overflow:hidden;border-radius:42%;z-index:2;pointer-events:none;background:#07060C;transition:width .18s ease,height .18s ease,border-radius .18s ease}
+.ht-hood-ava img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(1.05);filter:brightness(.81) contrast(1.15) saturate(.70);display:block;transition:filter .18s ease,transform .18s ease}
+.ht-hood-ava.open{top:11.5%;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(233,184,97,.65);box-shadow:0 0 14px var(--ht-aura,rgba(142,107,255,.45)),0 2px 10px rgba(0,0,0,.75);z-index:3}
+.ht-hood-ava.open img{object-position:50% 28%;transform:scale(1);filter:none}
 .ht-hood-mask{position:absolute;left:34.375%;top:3.75%;width:31.25%;height:20.8333%;z-index:3;pointer-events:none;user-select:none;display:block}
-.ht-hood-hit{position:absolute;left:50%;top:13%;transform:translate(-50%,-50%);width:48px;height:52px;background:transparent;border:none;padding:0;cursor:pointer;z-index:4}
-.ht-hood-tag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:rgba(11,10,16,.86);border:1px solid var(--line);padding:2px 8px;font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);white-space:nowrap;cursor:pointer;z-index:5}
+.ht-hood-hit{position:absolute;left:50%;top:13%;transform:translate(-50%,-50%);width:54px;height:54px;background:transparent;border:none;padding:0;cursor:pointer;z-index:4}
+.ht-fig-btns{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;z-index:5;max-width:100%}
+.ht-hood-tag{background:rgba(11,10,16,.88);border:1px solid var(--line);padding:2px 7px;font-family:Oswald,sans-serif;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap;cursor:pointer;line-height:1.35}
+.ht-hood-tag.hood-btn{color:var(--muted);border-color:var(--line)}
+.ht-hood-tag.hood-btn.off{color:var(--ok);border-color:rgba(95,211,154,.45);background:rgba(11,24,18,.88)}
 
 .ht-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
 .ht-st{background:var(--panel);border:1px solid var(--line);padding:7px 4px;text-align:center}
@@ -2768,7 +2781,7 @@ svg.abf-win-img{height:70%}
 .ht-belt{margin-top:10px;background:var(--panel);border:1px solid var(--line);padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ht-belt-items{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ht-bchip{display:inline-flex;align-items:center;gap:5px;background:var(--panel-2);border:1px solid var(--line);padding:3px 7px 3px 4px;font-size:12px;font-family:Oswald,sans-serif;color:var(--text)}
-.ht-bchip img{width:20px;height:20px;display:block;object-fit:cover}
+.ht-bchip img{width:20px;height:20px;display:block;object-fit:contain}
 .ht-belt-go{background:rgba(142,107,255,.16);border:1px solid var(--sys);color:var(--text);padding:6px 10px;font-family:Oswald,sans-serif;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 
 .ht-drawer-bg{position:fixed;inset:0;background:rgba(5,4,9,.72);z-index:1200;display:flex;align-items:flex-end;justify-content:center}
@@ -2817,7 +2830,7 @@ svg.abf-win-img{height:70%}
 .fg-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 6px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
 .fg-chip.ok{border-color:rgba(95,211,154,.45);color:var(--ok)}
 .fg-chip.no{border-color:rgba(229,72,77,.4);color:#ff8a8e}
-.fg-chip img{width:14px;height:14px;object-fit:cover}
+.fg-chip img{width:14px;height:14px;object-fit:contain}
 .fg-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
 .fg-tier{background:#0E0D15;border:1px solid var(--line);padding:5px 4px;text-align:center;font-size:10.5px;color:var(--muted)}
 .fg-tier b{display:block;font-family:Oswald,sans-serif;font-size:13px;color:var(--text)}
@@ -2858,7 +2871,7 @@ svg.abf-win-img{height:70%}
 .dg-cell.guarded{opacity:.72;border-color:rgba(229,72,77,.42);border-style:dashed}
 .dg-cell.player{border:2px solid var(--gold);box-shadow:0 0 12px rgba(233,184,97,.45)}
 .dg-cell.sel{outline:2px solid #fff;outline-offset:-2px}
-.dg-cell img{width:78%;height:78%;object-fit:cover;display:block}
+.dg-cell img{width:78%;height:78%;object-fit:contain;display:block}
 .dg-cell-tag{position:absolute;bottom:1px;left:1px;right:1px;background:rgba(11,10,16,.84);font-family:Oswald,sans-serif;font-size:8.5px;text-align:center;line-height:1.15;padding:1px 0;color:var(--text)}
 .dg-lock{position:absolute;top:2px;right:2px;background:rgba(229,72,77,.92);color:#fff;font-size:9px;padding:1px 3px;line-height:1;font-weight:700}
 .dg-you{position:absolute;top:2px;left:2px;background:var(--gold);color:#0B0A10;font-family:Oswald,sans-serif;font-size:8.5px;font-weight:700;padding:1px 3px;line-height:1}
@@ -2866,21 +2879,21 @@ svg.abf-win-img{height:70%}
 .dg-belt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .dg-use-btn{background:var(--panel);border:1px solid var(--line);padding:7px 6px;display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer;text-align:left}
 .dg-use-btn:disabled{opacity:.42;cursor:default}
-.dg-use-btn img{width:26px;height:26px;object-fit:cover;flex-shrink:0}
+.dg-use-btn img{width:26px;height:26px;object-fit:contain;flex-shrink:0}
 .dg-use-btn b{display:block;font-family:Oswald,sans-serif;font-size:11px;line-height:1.1;text-transform:uppercase}
 .dg-use-btn span{font-size:10.5px;color:var(--gold)}
 
 .dg-act{background:var(--panel);border:1px solid var(--line);padding:11px 12px}
 .dg-act-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .dg-act-ico{width:46px;height:46px;background:#0B0A10;border:1px solid var(--line);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.dg-act-ico img{width:100%;height:100%;object-fit:cover}
+.dg-act-ico img{width:100%;height:100%;object-fit:contain}
 .dg-entry-box{background:var(--panel);border:1px solid var(--line);padding:14px 12px;margin-bottom:10px}
 .dg-top-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 
 .rift-rew{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
 .rift-rew-chips{display:flex;flex-wrap:wrap;gap:5px}
 .rift-rew-chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel-2);border:1px solid rgba(233,184,97,.35);padding:3px 7px 3px 4px;font-size:11px;color:var(--text)}
-.rift-rew-chip img{width:16px;height:16px;object-fit:cover}
+.rift-rew-chip img{width:16px;height:16px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -4643,10 +4656,14 @@ function loadItems(force){
     .then(r=>{ if(!r.ok) throw new Error('bad response'); return r.json(); })
     .then(data=>{
       Items.have = data.have || {};
-      Items.equip = Object.assign({ weapon:null, armor:null, relic:null, aura:null, frame:null, avatar:null, skel_style:null }, data.equip || {});
+      Items.equip = Object.assign({ weapon:null, armor:null, relic:null, aura:null, frame:null, avatar:null, skel_style:null, hide_hood:false }, data.equip || {});
+      if(data.equip && 'hide_hood' in data.equip){
+        S.settings.hideHood = !!data.equip.hide_hood;
+      }
       Items.qualities = data.qualities || {};
       Items.smith = data.smith || Items.smith;
       Items.dungeonBest = data.dungeonBest || Items.dungeonBest;
+      if('dungeonActive' in data) Items.dungeonActive = data.dungeonActive || null;
       Items.ownedAvatars = data.ownedAvatars || [];
       Items.stats = data.stats || Items.stats;
       Items.catalog = data.catalog || null;
@@ -7243,7 +7260,18 @@ function avatarBadge(o){
 /* Новые RPG-арты 03.12.2026: силуэт Охотника, 4 руды, ключи, расходники, броня, талисманы, тайлы Подземелья */
 const HUNTER_SILHOUETTE_IMG = "card-assets/img-3/31409ae51892.webp";
 const HUNTER_HOOD_OVERLAY_IMG = "card-assets/img-3/e08c5bade2f7.png";
-const HUNTER_ARMOR_SKINS = {"armor_brigandine":{"body":"card-assets/img-3/7c50bf48cecb.webp","hood":"card-assets/img-3/900a37f9e05d.webp"},"armor_cuirass":{"body":"card-assets/img-4/20a3aec1acda.webp","hood":"card-assets/img-4/8811b132d119.webp"},"armor_shadow_cloak":{"body":"card-assets/img-4/97627bb88a95.webp","hood":"card-assets/img-4/3e03c7b6d1e1.webp"},"armor_monarch_plate":{"body":"card-assets/img-4/78b2ec99761e.webp","hood":"card-assets/img-4/292e02078667.webp"}};
+const HUNTER_ARMOR_SKINS = {
+  "armor_brigandine":       {"body":"card-assets/img-3/7c50bf48cecb.webp","hood":"card-assets/img-3/900a37f9e05d.webp"},
+  "armor_ranger_mail":      {"body":"card-assets/img-4/skin_armor_ranger_mail_body.webp","hood":"card-assets/img-4/skin_armor_ranger_mail_hood.webp"},
+  "armor_cuirass":          {"body":"card-assets/img-4/20a3aec1acda.webp","hood":"card-assets/img-4/8811b132d119.webp"},
+  "armor_miner_cloak":      {"body":"card-assets/img-4/skin_armor_miner_cloak_body.webp","hood":"card-assets/img-4/skin_armor_miner_cloak_hood.webp"},
+  "armor_shadow_cloak":     {"body":"card-assets/img-4/97627bb88a95.webp","hood":"card-assets/img-4/3e03c7b6d1e1.webp"},
+  "armor_guardian_plate":   {"body":"card-assets/img-4/skin_armor_guardian_plate_body.webp","hood":"card-assets/img-4/skin_armor_guardian_plate_hood.webp"},
+  "armor_dragon_scale":     {"body":"card-assets/img-4/skin_armor_dragon_scale_body.webp","hood":"card-assets/img-4/skin_armor_dragon_scale_hood.webp"},
+  "armor_blood_vestment":   {"body":"card-assets/img-4/skin_armor_blood_vestment_body.webp","hood":"card-assets/img-4/skin_armor_blood_vestment_hood.webp"},
+  "armor_monarch_plate":    {"body":"card-assets/img-4/78b2ec99761e.webp","hood":"card-assets/img-4/292e02078667.webp"},
+  "armor_shadow_sovereign": {"body":"card-assets/img-4/skin_armor_shadow_sovereign_body.webp","hood":"card-assets/img-4/skin_armor_shadow_sovereign_hood.webp"},
+};
 Object.assign(ITEM_IMAGES, {
   blood_flask: "card-assets/img-4/f5da87310cc5.jpg",
   ore_monarch: "card-assets/img-4/6c8a93fa6697.jpg",
@@ -7265,6 +7293,26 @@ Object.assign(ITEM_IMAGES, {
   tile_vein: "card-assets/img-4/06a684fd4172.jpg",
   tile_chest: "card-assets/img-4/ec863ff3a1e4.jpg",
   ore_shadow: "card-assets/img-4/9d0999c4ff7c.jpg",
+  mana_dust: "card-assets/img-4/mana_dust.webp",
+  blood_crystal: "card-assets/img-4/blood_crystal.webp",
+  abyss_ember: "card-assets/img-4/abyss_ember.webp",
+  armor_ranger_mail: "card-assets/img-4/armor_ranger_mail.webp",
+  armor_miner_cloak: "card-assets/img-4/armor_miner_cloak.webp",
+  armor_guardian_plate: "card-assets/img-4/armor_guardian_plate.webp",
+  armor_dragon_scale: "card-assets/img-4/armor_dragon_scale.webp",
+  armor_blood_vestment: "card-assets/img-4/armor_blood_vestment.webp",
+  armor_shadow_sovereign: "card-assets/img-4/armor_shadow_sovereign.webp",
+  relic_vein_charm: "card-assets/img-4/relic_vein_charm.webp",
+  relic_iron_ring: "card-assets/img-4/relic_iron_ring.webp",
+  relic_hunter_pendant: "card-assets/img-4/relic_hunter_pendant.webp",
+  relic_delver_compass: "card-assets/img-4/relic_delver_compass.webp",
+  relic_abyss_eye: "card-assets/img-4/relic_abyss_eye.webp",
+  relic_immortal_crown: "card-assets/img-4/relic_immortal_crown.webp",
+  wpn_depths_pickaxe: "card-assets/img-4/wpn_depths_pickaxe.webp",
+  wpn_crimson_daggers: "card-assets/img-4/wpn_crimson_daggers.webp",
+  wpn_bastion_axe: "card-assets/img-4/wpn_bastion_axe.webp",
+  wpn_bloodmoon_scythe: "card-assets/img-4/wpn_bloodmoon_scythe.webp",
+  wpn_titan_hammer: "card-assets/img-4/wpn_titan_hammer.webp",
 });
 function itemIcon(id, size=44){
   const img = ITEM_IMAGES[id];
@@ -8837,11 +8885,52 @@ function openSettingsFromHub(){
   S.prevScreen = S.screen || 'hub';
   go('settings');
 }
+function getLiveDungeonStatus(){
+  if(typeof Dungeon !== 'undefined' && Dungeon._loaded){
+    const r = Dungeon.run;
+    return (r && r.status === 'active')
+      ? { floor: r.floor || 1, mode: r.mode || 'normal', hp: r.hp || 0, maxHp: r.maxHp || 100 }
+      : null;
+  }
+  if(typeof Dungeon !== 'undefined' && Dungeon.run && Dungeon.run.status === 'active'){
+    const r = Dungeon.run;
+    return { floor: r.floor || 1, mode: r.mode || 'normal', hp: r.hp || 0, maxHp: r.maxHp || 100 };
+  }
+  return (Items && Items.dungeonActive) || null;
+}
+function syncDungeonActiveFromRun(){
+  if(typeof Dungeon === 'undefined' || typeof Items === 'undefined') return;
+  const r = Dungeon.run;
+  Items.dungeonActive = (r && r.status === 'active')
+    ? { floor: r.floor || 1, mode: r.mode || 'normal', hp: r.hp || 0, maxHp: r.maxHp || 100 }
+    : null;
+}
+const UI_SVG = {
+  flask:   '<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.2L5.6 16.5A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.5L14 8.2V3" stroke="#E5484D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 15.2c1.8-1 3.5.9 5.3.2 1.4-.5 2.6-.9 4.1-.2l1.2 2.1A2 2 0 0 1 16.2 20H7.8a2 2 0 0 1-1.7-2.9l1.2-1.9Z" fill="rgba(229,72,77,.42)"/></svg>',
+  ore:     '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,3 19,8 17,18 12,21 7,18 5,8" stroke="#B6B1C9" stroke-width="1.8" fill="rgba(182,177,201,.18)" stroke-linejoin="round"/><path d="M12 3v18M5 8l7 3 7-3" stroke="#B6B1C9" stroke-width="1.4" opacity=".7"/></svg>',
+  key:     '<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4" stroke="#E9B861" stroke-width="1.9"/><path d="M11.2 11.2 19 4m-3 3 2.5 2.5M14 9l2 2" stroke="#E9B861" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  goldKey: '<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4" stroke="#FFD466" stroke-width="2" fill="rgba(255,212,102,.2)"/><path d="M11.2 11.2 20 3m-3.2 3.2 2.8 2.8M14 9l2.2 2.2" stroke="#FFD466" stroke-width="2" stroke-linecap="round"/></svg>',
+  scroll:  '<svg viewBox="0 0 24 24" fill="none"><path d="M7 5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h11" stroke="#E9B861" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 5a2 2 0 0 0-2 2v10M9 9h6M9 13h4" stroke="#E9B861" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  iron:    '<svg viewBox="0 0 24 24" fill="none"><polygon points="4,16 8,9 16,9 20,16" stroke="#C8C4D8" stroke-width="1.8" fill="rgba(200,196,216,.2)" stroke-linejoin="round"/><path d="M8 9l2 7m4-7 2 7M6 19h12" stroke="#C8C4D8" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  mithril: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2.5 18.5,10 12,21.5 5.5,10" stroke="#4CC9FF" stroke-width="1.9" fill="rgba(76,201,255,.22)" stroke-linejoin="round"/><path d="M5.5 10h13M12 2.5 9.5 10 12 21.5 14.5 10 12 2.5Z" stroke="#8CEEFF" stroke-width="1.2" opacity=".75"/></svg>',
+  chest:   '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="12" rx="1.5" stroke="#E9B861" stroke-width="1.9" fill="rgba(233,184,97,.18)"/><path d="M3 12h18M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" stroke="#E9B861" stroke-width="1.8"/><rect x="10.5" y="10.5" width="3" height="3.5" rx=".5" fill="#E9B861"/></svg>',
+  gift:    '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-3.2-5-3.5-5-1.2 0 1.4 2.3 1.2 5 1.2Zm0 0c1.5-3.2 5-3.5 5-1.2 0 1.4-2.3 1.2-5 1.2Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  check:   '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.8 17 19 7.5" stroke="#5FD39A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bolt:    '<svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4.5,13.5 11.5,13.5 10.5,22 19.5,10.5 12.5,10.5" fill="currentColor"/></svg>',
+  flame:   '<svg viewBox="0 0 24 24" fill="none"><path d="M12.5 2.5c.4 3.4-2.4 5.2-2.4 8 0 1.4 1 2.4 2.3 2.4 1.5 0 2.6-1.3 2.6-3.2 2.4 1.8 3.8 4.4 3.8 7.1A6.8 6.8 0 0 1 12 22a6.8 6.8 0 0 1-6.8-6.8c0-4.1 2.8-7.7 7.3-12.7Z" fill="#E9B861" fill-opacity=".28" stroke="#E9B861" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  mist:    '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9h13a2 2 0 1 0-2-2M3 13h16a2 2 0 1 1-2 2M5 17h9" stroke="#FF8589" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+function svgIco(name, size){
+  const s = size || 16;
+  const g = UI_SVG[name] || UI_SVG.chest;
+  return `<span class="svg-ico" style="width:${s}px;height:${s}px">${g}</span>`;
+}
+
 function hubHunterMood(){
   if(hasTodayActivityLocal()){
     return {
       key: 'charged',
-      badge: `⚡ СЕРИЯ ЗАЩИЩЕНА · ${S.streak || 1} ${pluralRuClient(S.streak || 1,['ДН.','ДН.','ДН.'])}`,
+      badge: `${svgIco('bolt',12)} СЕРИЯ ЗАЩИЩЕНА · ${S.streak || 1} ${pluralRuClient(S.streak || 1,['ДН.','ДН.','ДН.'])}`,
       quote: 'День закрыт — можно добить врата или спуститься в Подземелье.',
     };
   }
@@ -8851,13 +8940,13 @@ function hubHunterMood(){
   if(last && daysGap >= 2){
     return {
       key: 'tired',
-      badge: `🌫 ТУМАН · ${daysGap} ${pluralRuClient(daysGap,['ДЕНЬ','ДНЯ','ДНЕЙ'])} ПРОПУСКА`,
+      badge: `${svgIco('mist',12)} ТУМАН · ${daysGap} ${pluralRuClient(daysGap,['ДЕНЬ','ДНЯ','ДНЕЙ'])} ПРОПУСКА`,
       quote: '5 повторов за 20 сек разгонят туман и откроют награду дня.',
     };
   }
   return {
     key: 'ready',
-    badge: S.streak > 0 ? `🔥 СЕРИЯ ${S.streak} ДН. · СЕГОДНЯ 0` : '👁 ГОТОВ К РЕЙДУ',
+    badge: S.streak > 0 ? `${svgIco('flame',12)} СЕРИЯ ${S.streak} ДН. · СЕГОДНЯ 0` : 'ГОТОВ К РЕЙДУ',
     quote: 'Один заход защитит серию и откроет награду сегодняшнего дня.',
   };
 }
@@ -9087,11 +9176,16 @@ function rHub(){
 
   const dgKeys = itemCount('dungeon_key');
   const dgGold = itemCount('rift_gold_key');
-  const dgActive = !!(Dungeon && Dungeon.run && Dungeon.run.status === 'active');
+  const dgLive = getLiveDungeonStatus();
+  const dgActive = !!dgLive;
   const dgReady = dgActive || dgGold > 0 || dgKeys >= 3;
   const dgBestFloor = (Items && Items.dungeonBest && Items.dungeonBest.maxFloor) || (Dungeon && Dungeon.best && Dungeon.best.maxFloor) || 0;
-  const dgSub = dgActive ? `Идёт спуск · Этаж ${Dungeon.run.floor}` : (dgBestFloor > 0 ? `Рекорд: Этаж ${dgBestFloor}` : 'Руда для Кузни и боссы');
-  const dgFoot = dgActive ? 'Продолжить ›' : (dgGold > 0 ? `🔑 Золотой ×${dgGold}` : `🗝 ${dgKeys}/3 ключей`);
+  const dgSub = dgActive
+    ? `${dgLive.mode === 'gold' ? '★ Золотой спуск' : 'Идёт спуск'} · Этаж ${dgLive.floor}`
+    : (dgBestFloor > 0 ? `Рекорд: Этаж ${dgBestFloor}` : 'Руда для Кузни и боссы');
+  const dgFoot = dgActive
+    ? `<span class="dg-live-dot"></span>Продолжить · ${dgLive.hp}/${dgLive.maxHp} HP ›`
+    : (dgGold > 0 ? `${svgIco('goldKey',13)} Золотой ×${dgGold}` : `${svgIco('key',13)} ${dgKeys}/3 ключей`);
 
   // Бейджи для Сумки и Кузни
   const chestsN = myChests().reduce((acc, c) => acc + itemCount(c.id), 0);
@@ -9119,12 +9213,12 @@ function rHub(){
 
     <div class="hb-lbl">Боевые режимы</div>
     <div class="hb-modes">
-      <button class="hb-mode dg${dgReady?' ready':''}" onclick="openDungeon()">
+      <button class="hb-mode dg${dgActive?' active-run':(dgReady?' ready':'')}" onclick="openDungeon()">
         <div>
           <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.dungeon}<span>Подземелье</span></span><span class="hb-mode-arr">›</span></div>
-          <div class="hb-mode-s">${dgSub}</div>
+          <div class="hb-mode-s" style="${dgActive?'color:var(--ok);font-weight:600':''}">${dgSub}</div>
         </div>
-        <div class="hb-mode-f" style="${dgReady?'color:var(--gold);font-weight:700':''}">${dgFoot}</div>
+        <div class="hb-mode-f" style="${dgActive?'color:var(--ok);font-weight:700':(dgReady?'color:var(--gold);font-weight:700':'')}">${dgFoot}</div>
       </button>
       <button class="hb-mode ar" onclick="openDuelHome()">
         <div>
@@ -13368,6 +13462,36 @@ function applyWeaponBackImg(elId, wpnId){
   img.src = ITEM_IMAGES[wpnId];
 }
 
+function isHoodHidden(){
+  if(typeof Items !== 'undefined' && Items.equip && typeof Items.equip.hide_hood === 'boolean'){
+    return Items.equip.hide_hood;
+  }
+  return !!(S.settings && S.settings.hideHood);
+}
+function toggleHood(btn){
+  const nextHide = !isHoodHidden();
+  if(typeof Items !== 'undefined'){
+    Items.equip = Items.equip || {};
+    Items.equip.hide_hood = nextHide;
+  }
+  S.settings.hideHood = nextHide;
+  saveState();
+  if(S.settings.vibration) hapticImpact('light');
+  if(btn && btn.querySelector && btn.querySelector('.toggle-pill')){
+    const pill = btn.querySelector('.toggle-pill');
+    pill.classList.toggle('on', !nextHide);
+    pill.textContent = nextHide ? 'ВЫКЛ' : 'ВКЛ';
+  } else {
+    render({ keepScroll:true });
+  }
+  if(TG && TG.initData){
+    fetch(EQUIP_API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
+      body: JSON.stringify({ slot:'hide_hood', item: nextHide ? 1 : 0 }),
+    }).catch(()=>{});
+  }
+}
 function rHunterTabHTML(){
   const eq = Items.equip || {};
   const st = Items.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0, oreBonus:0 };
@@ -13376,6 +13500,7 @@ function rHunterTabHTML(){
   const skin = (eq.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eq.armor]) || null;
   const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
   const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
+  const hoodHidden = isHoodHidden();
   const wpnId = eq.weapon && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
   if(wpnId) setTimeout(() => applyWeaponBackImg('htWpnBack', wpnId), 0);
   const keys = itemCount('dungeon_key');
@@ -13395,9 +13520,14 @@ function rHunterTabHTML(){
         <div class="ht-fig-box">
           ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="htWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
           <img class="ht-fig-img" src="${bodySrc}" alt="Охотник">
-          ${avImg ? `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">` : ''}
+          ${avImg ? (hoodHidden
+            ? `<div class="ht-hood-ava open"><img src="${avImg}" alt=""></div>`
+            : `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">`) : ''}
           <button class="ht-hood-hit" onclick="openSlotDrawer('avatar')" aria-label="Сменить лицо / аватар"></button>
-          <button class="ht-hood-tag" onclick="openSlotDrawer('avatar')">${avImg ? 'Лицо ✎' : 'Выбрать лицо ✎'}</button>
+          <div class="ht-fig-btns">
+            <button class="ht-hood-tag" onclick="openSlotDrawer('avatar')">${avImg ? 'Лицо ✎' : 'Выбрать лицо ✎'}</button>
+            ${avImg ? `<button class="ht-hood-tag hood-btn${hoodHidden?' off':''}" onclick="toggleHood()" aria-label="Переключить капюшон">${hoodHidden ? 'Капюшон: Выкл' : 'Капюшон: Вкл'}</button>` : ''}
+          </div>
         </div>
       </div>
       <div class="ht-col">
@@ -13826,13 +13956,13 @@ function rForgeCam(){
 /* ============ КАЛЕНДАРЬ 1–7 ДНЕЙ «ПРИЗЫВ СИСТЕМЫ» И БЫСТРЫЙ РИТУАЛ (Этап 3) ============ */
 const Checkin = { data:null, loading:false, busy:false };
 const CHECKIN_ICONS = [
-  { ico:'🧪', q:'×1' },
-  { ico:'🪨', q:'×2' },
-  { ico:'🗝', q:'×1' },
-  { ico:'📜', q:'+🧪' },
-  { ico:'⛓', q:'×2' },
-  { ico:'💎', q:'+🗝' },
-  { ico:'🎁', q:'+🔑' },
+  { svg:'flask',   q:'×1' },
+  { svg:'ore',     q:'×2' },
+  { svg:'key',     q:'×1' },
+  { svg:'scroll',  q:'+1' },
+  { svg:'iron',    q:'×2' },
+  { svg:'mithril', q:'+1' },
+  { svg:'chest',   q:'+ключ' },
 ];
 function hasTodayActivityLocal(){
   return ((S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0) + (S.plankSecToday||0)) > 0;
@@ -13901,16 +14031,16 @@ function hubCheckinHTML(){
   if(!d || !Array.isArray(d.days)) return '';
   const curIdx = Math.max(0, (d.currentDay || 1) - 1);
   const curDayObj = d.days.find(x => x.day === d.currentDay) || d.days[0];
-  const curMeta = CHECKIN_ICONS[curIdx] || { ico:'🎁', q:'×1' };
+  const curMeta = CHECKIN_ICONS[curIdx] || { svg:'chest', q:'×1' };
   const rwNames = (curDayObj && curDayObj.items || []).map(x => `${x.name}${x.qty>1?' ×'+x.qty:''}`).join(' + ');
   const actReady = d.canClaim;
   const gridHTML = `<div class="chk-grid">
       ${d.days.map((x, idx) => {
-        const meta = CHECKIN_ICONS[idx] || { ico:'🎁', q:'×1' };
+        const meta = CHECKIN_ICONS[idx] || { svg:'chest', q:'×1' };
         const cls = x.done ? 'done' : (x.current ? 'cur' : (x.day === 7 ? 'big' : ''));
         return `<div class="chk-cell ${cls}">
           <div class="chk-d">Д${x.day}</div>
-          <div class="chk-ico">${x.done ? '✓' : meta.ico}</div>
+          <div class="chk-ico">${x.done ? svgIco('check', 16) : svgIco(meta.svg, 16)}</div>
           <div class="chk-q">${meta.q}</div>
         </div>`;
       }).join('')}
@@ -13921,7 +14051,7 @@ function hubCheckinHTML(){
     return `<div class="chk-wrap">
       <button class="chk-bar claim" onclick="claimCheckin()" ${Checkin.busy?'disabled':''}>
         <div class="chk-bar-l">
-          <span class="chk-bar-ico">🎁</span>
+          <span class="chk-bar-ico">${svgIco('gift', 20)}</span>
           <div class="chk-bar-txt">
             <div class="chk-bar-t">${Checkin.busy ? 'ПОЛУЧАЮ НАГРАДУ…' : 'ЗАБРАТЬ НАГРАДУ · ДЕНЬ ' + d.currentDay + '/7'}</div>
             <div class="chk-bar-s">${escapeHtml(rwNames)} · нажми чтобы забрать</div>
@@ -13938,7 +14068,7 @@ function hubCheckinHTML(){
     return `<div class="chk-wrap">
       <button class="chk-bar done" onclick="toggleCheckinDrawer()">
         <div class="chk-bar-l">
-          <span class="chk-bar-ico">✓</span>
+          <span class="chk-bar-ico">${svgIco('check', 20)}</span>
           <div class="chk-bar-txt">
             <div class="chk-bar-t">ПРИЗЫВ · ДЕНЬ ${d.currentDay}/7 ПОЛУЧЕН</div>
             <div class="chk-bar-s">${nextHint} · ${Checkin.open ? 'свернуть' : 'показать 7 дней'}</div>
@@ -13954,10 +14084,10 @@ function hubCheckinHTML(){
   return `<div class="chk-wrap">
     <button class="chk-bar" onclick="toggleCheckinDrawer()">
       <div class="chk-bar-l">
-        <span class="chk-bar-ico">${curMeta.ico}</span>
+        <span class="chk-bar-ico">${svgIco(curMeta.svg, 20)}</span>
         <div class="chk-bar-txt">
           <div class="chk-bar-t">ПРИЗЫВ · ДЕНЬ ${d.currentDay}/7 · ${escapeHtml(rwNames)}</div>
-          <div class="chk-bar-s">Откроется после боя или ⚡ · ${Checkin.open ? 'свернуть' : 'показать 7 дней'}</div>
+          <div class="chk-bar-s">Откроется после боя или ритуала · ${Checkin.open ? 'свернуть' : 'показать 7 дней'}</div>
         </div>
       </div>
       <span class="chk-bar-r">${Checkin.open ? '▴' : '▾'}</span>
@@ -14141,6 +14271,8 @@ function loadDungeon(force){
       Dungeon.best = d.best || Dungeon.best;
       Dungeon.top = d.top || [];
       Dungeon.run = d.run || null;
+      Dungeon._loaded = true;
+      syncDungeonActiveFromRun();
       if(d.starterGranted){
         showToast('🔑 Система выдала 3 стартовых ключа Подземелья!');
         loadItems(true);
@@ -14684,6 +14816,7 @@ function dungeonActionPanelHTML(run){
 }
 
 function rDungeon(){
+  if(Dungeon._loaded) syncDungeonActiveFromRun();
   if(Dungeon.loading && !Dungeon.run && !Dungeon.keys && !Dungeon.top.length){
     h(`<div class="screen"><div class="topbar"><button class="back" onclick="tgBack()">‹</button><h2 style="margin:0;font-size:20px">Подземелье</h2></div><div class="inv-empty">Открываю врата глубин…</div></div>`);
     return;
@@ -15679,6 +15812,33 @@ function doCraft(rcpId){
     .catch(()=>{ _crafting = false; showToast('Нет связи'); closeModal(); });
 }
 
+function recipeStatDiffHTML(res){
+  if(!res || !res.slot || res.slot === 'skel_style') return '';
+  const eqId = Items.equip && Items.equip[res.slot];
+  if(!eqId || eqId === res.id) return '';
+  const curDef = itemDef(eqId);
+  if(!curDef) return '';
+  const newSt = res.baseComputed || res.stats || {};
+  const curSt = curDef.stats || curDef.baseComputed || {};
+  const META = [
+    ['maxHp', 'HP', ''],
+    ['armor', 'броня', '%'],
+    ['vamp', 'вампир.', '%'],
+    ['block', 'блок', '%'],
+    ['campfire', 'костёр', '%'],
+    ['oreBonus', 'руда', ''],
+  ];
+  const parts = [];
+  for(const [k, lbl, suf] of META){
+    const diff = (Number(newSt[k]) || 0) - (Number(curSt[k]) || 0);
+    if(!diff) continue;
+    const col = diff > 0 ? 'var(--ok)' : '#FF7B82';
+    const sign = diff > 0 ? '+' : '−';
+    parts.push(`<span style="color:${col};font-weight:700">${sign}${Math.abs(diff)}${suf} ${lbl}</span>`);
+  }
+  if(!parts.length) return '';
+  return `<div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45">vs <b style="color:var(--text)">${escapeHtml(curDef.name)}</b>: ${parts.join(' · ')}</div>`;
+}
 let _forgeExPick = null;
 function openRecipe(rcpId, pickedEx){
   if(!Items.catalog) return;
@@ -15690,6 +15850,7 @@ function openRecipe(rcpId, pickedEx){
   const ex = pickedEx || r.ex || 'pushup';
   _forgeExPick = ex;
   const statStr = fmtStatsShort(res && (res.baseComputed || res.stats));
+  const diffHtml = recipeStatDiffHTML(res);
   const rows = st.rows.map(row=>{
     const d = itemDef(row.id);
     return `<div class="rcp-need" onclick="closeModal();openItem('${row.id}')">
@@ -15715,6 +15876,7 @@ function openRecipe(rcpId, pickedEx){
     <div class="item-card-name">${escapeHtml(res?res.name:r.result)}</div>
     <div class="item-card-meta">${res?SLOT_NAMES[res.slot]:''} · ранг ${res?res.rank:''} · Живая Кузня</div>
     ${statStr ? `<div style="font-size:12px;color:var(--ok);margin-top:5px">База: ${escapeHtml(statStr)}</div>` : ''}
+    ${diffHtml}
     ${reforgeBanner}
     <div class="fg-tiers">
       <div class="fg-tier"><b>${tiers[0]}</b>Обыч. ×1</div>
@@ -15794,6 +15956,7 @@ function rOtherProfile(){
     const skin = (eq.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eq.armor]) || null;
     const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
     const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
+    const hoodHidden = !!eq.hide_hood;
     const wpnId = eq.weapon && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
     if(wpnId) setTimeout(() => applyWeaponBackImg('otherWpnBack', wpnId), 0);
     const smithLvl = (d.smith && d.smith.level) || 1;
@@ -15821,7 +15984,9 @@ function rOtherProfile(){
           <div class="ht-fig-box">
             ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="otherWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
             <img class="ht-fig-img" src="${bodySrc}" alt="Охотник">
-            ${avImg ? `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">` : ''}
+            ${avImg ? (hoodHidden
+              ? `<div class="ht-hood-ava open"><img src="${avImg}" alt=""></div>`
+              : `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">`) : ''}
           </div>
         </div>
         <div class="ht-col">
@@ -17615,7 +17780,7 @@ function rProfile(){
     <div class="pf-menu">
       <button class="pf-row" onclick="S.prevScreen=S.screen;go('titles')"><span>Титулы и бестиарий</span><span class="v">${S.titles.length + S.achievements.length}/${TITLES_LIST.length + ACHIEVEMENTS_LIST.length}</span></button>
       <button class="pf-row" onclick="openHubInventory('hero')"><span>Охотник и Кузня</span><span class="v ${!Items.seen?'red':''}">Кузнец ур. ${(Items.smith && Items.smith.level) || 1}</span></button>
-      <button class="pf-row" onclick="openDungeon()"><span>Глубокое Подземелье</span><span class="v">${(Items.dungeonBest && Items.dungeonBest.maxFloor) ? 'Рекорд: Этаж ' + Items.dungeonBest.maxFloor : 'спуститься'}</span></button>
+      <button class="pf-row" onclick="openDungeon()"><span>Глубокое Подземелье</span><span class="v">${(() => { const dl = getLiveDungeonStatus(); return dl ? `<b style="color:var(--ok)">Идёт спуск · Этаж ${dl.floor}</b>` : ((Items.dungeonBest && Items.dungeonBest.maxFloor) ? 'Рекорд: Этаж ' + Items.dungeonBest.maxFloor : 'спуститься'); })()}</span></button>
       <button class="pf-row" onclick="openShop()"><span>Лавка</span><span class="v">аватары за эссенции</span></button>
       <button class="pf-row" onclick="openFriends()"><span>Друзья</span><span class="v">позвать и сравнить</span></button>
     </div>
@@ -17864,7 +18029,7 @@ function rSettings(){
         <button class="btn ghost" style="margin-top:12px;width:100%" onclick="recheckSubscriptionInSettings()">Проверить статус</button>
       ` : `
         <div class="sys-tag" style="justify-content:center;margin-top:8px"><span class="bang">!</span> КОНТРАКТА НЕТ</div>
-        <div class="sub" style="font-size:13px">Врата рангов D, C, B и A закрыты. ${SUBSCRIPTION_PRICE_RUB} ₽ — доступ на 30 дней, без автопродления.</div>
+        <div class="sub" style="font-size:13px">Врата рангов D, C, B, A и S закрыты. От ${SUBSCRIPTION_PRICE_RUB} ₽ (30 / 90 / 365 дней), без автопродления.</div>
         ${subCheckWarningHTML()}
         <button class="btn" style="margin-top:12px;width:100%" onclick="showPaywallModal('settings')">Оформить контракт</button>
       `}
@@ -17898,6 +18063,10 @@ function rSettings(){
       <button class="toggle-row" onclick="toggleChannelMention(this)">
         <span>Упоминать меня в канале проекта</span>
         <span class="toggle-pill ${st.channelHide?'':'on'}">${st.channelHide?'ВЫКЛ':'ВКЛ'}</span>
+      </button>
+      <button class="toggle-row" onclick="toggleHood(this)">
+        <span>Капюшон на Охотнике</span>
+        <span class="toggle-pill ${isHoodHidden()?'':'on'}">${isHoodHidden()?'ВЫКЛ':'ВКЛ'}</span>
       </button>
       <button class="toggle-row" onclick="go('instructions')">
         <span>Инструкции</span>
