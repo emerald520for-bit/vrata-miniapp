@@ -3081,13 +3081,13 @@ const TG = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp 
 const inTelegram = !!(TG && TG.initData);
 
 /* ============ Умный автовыбор рабочего хоста API ============
-   Часть российских провайдеров режет Cloudflare ECH на api.gatesyou.ru,
-   часть — домен workers.dev. Стартуем с проверенного workers.dev, а при
+   Часть российских провайдеров режет домен workers.dev, часть — Cloudflare ECH
+   на api.gatesyou.ru. Стартуем с основного домена api.gatesyou.ru, а при
    сетевой ошибке или зависании >3.5 с автоматически переключаемся на
-   api.gatesyou.ru (и наоборот), запоминая рабочий хост на всю сессию.
+   workers.dev (и наоборот), запоминая рабочий хост на всю сессию.
    Таймаут гарантирует, что ни один экран не зависнет в «Загружаю…» вечно. */
-const API_HOST_PRIMARY  = 'https://vrata-bot.emerald520for.workers.dev';
-const API_HOST_FALLBACK = 'https://api.gatesyou.ru';
+const API_HOST_PRIMARY  = 'https://api.gatesyou.ru';
+const API_HOST_FALLBACK = 'https://vrata-bot.emerald520for.workers.dev';
 const API_FAILOVER_MS   = 3500;
 const API_TOTAL_MS      = 9000;
 let _apiHost = API_HOST_PRIMARY;
@@ -3225,6 +3225,7 @@ const ME_API_URL = 'https://api.gatesyou.ru/api/me';
    Объявление титулов сюда НЕ входит: из окна оплаты его звать нельзя, там
    поверх уже открыта модалка. */
 function setSubFromServer(data){
+  if(typeof SubCheck !== 'undefined'){ SubCheck.done = true; SubCheck.ok = true; SubCheck.reason = null; }
   S.sub = {
     subscribed: !!data.subscribed,
     paidUntil: data.paidUntil || null,
@@ -5192,6 +5193,13 @@ function sendScore(){
           riftChanged = true;
           if(riftSyncTitles(S.rift)) saveState();
         }
+        // Как только сервер принял сегодняшние повторы (Подземелье, Кузня, Бездна, Врата),
+        // сразу обновляем статус ежедневного календаря, чтобы кнопка «Забрать награду» загорелась без перезагрузки.
+        if(typeof Checkin !== 'undefined' && typeof loadCheckin === 'function'
+           && typeof hasTodayActivityLocal === 'function' && hasTodayActivityLocal()
+           && (!Checkin.data || (!Checkin.data.claimedToday && !Checkin.data.canClaim))){
+          loadCheckin(true);
+        }
         if(typeof data.streak !== 'number'){ if(riftChanged) render(); return; }
         const days = Math.max(0, Math.floor(data.streak));
         const changed = days !== S.streak;
@@ -5777,7 +5785,7 @@ function saveState(){
     doneGates:S.doneGates, doneGatesEndurance:S.doneGatesEndurance, doneGatesCore:S.doneGatesCore,
     doneGatesStamina:S.doneGatesStamina,
     settings:S.settings,
-    lastWinDate:S.lastWinDate, todayDate:S.todayDate, onboarded:S.onboarded,
+    lastWinDate:S.lastWinDate, todayDate:S.todayDate, todayWeek:S.todayWeek||null, onboarded:S.onboarded,
     titles:S.titles, bestiary:S.bestiary, selectedTitle:S.selectedTitle, contractSeen:S.contractSeen,
     achievements:S.achievements, everDied:S.everDied, sub:S.sub, needWasm:S.needWasm,
     trialFightDone:!!S.trialFightDone, firstWinOfferSeen:!!S.firstWinOfferSeen,
@@ -5856,6 +5864,7 @@ function applyStateFromRaw(raw){
     Object.assign(S.settings, data.settings||{});
     S.lastWinDate = data.lastWinDate || null;
     S.todayDate = data.todayDate || null;
+    S.todayWeek = data.todayWeek || null;
     S.onboarded = !!data.onboarded;
     S.titles = data.titles || [];
     S.bestiary = data.bestiary || {};
@@ -5883,18 +5892,19 @@ function applyStateFromRaw(raw){
     S.trialFightDone = !!data.trialFightDone;
     S.firstWinOfferSeen = !!data.firstWinOfferSeen;
     if(data.sub && typeof data.sub==='object'){
-      // payments обязателен: на нём держатся титулы «Верный контракту», и без
-      // него они исчезали после каждого восстановления из облака — до тех пор,
-      // пока checkSubscription() не сходит на сервер. Без сети — не исчезали бы,
-      // а просто пропадали.
-      /* trialUntil обязателен наравне с payments и по той же причине: без
-         него человек, восстановившийся из облака до ответа сервера, увидел
-         бы «срок неизвестен» — а по нашему правилу неизвестность врата не
-         запирает, и это верно, но лишний раз гонять человека через это
-         состояние незачем. */
-      S.sub = { subscribed:!!data.sub.subscribed, paidUntil:data.sub.paidUntil||null,
-                payments:Number(data.sub.payments)||0, checkedAt:data.sub.checkedAt||0,
-                trialUntil:data.sub.trialUntil||null, legacyFreeE:!!data.sub.legacyFreeE };
+      // payments и trialUntil обязательны при восстановлении до ответа /api/me,
+      // но если сервер уже подтвердил подписку в этой сессии (SubCheck.ok) или
+      // текущие данные проверены позже снимка — старый снимок облака не должен
+      // затирать свежий статус S.sub (иначе оплативший игрок увидит замки).
+      const liveChecked = typeof SubCheck !== 'undefined' && SubCheck.ok;
+      const curCheckedAt = Number(S.sub && S.sub.checkedAt) || 0;
+      const snapCheckedAt = Number(data.sub.checkedAt) || 0;
+      const curNewer = curCheckedAt > 0 && curCheckedAt >= snapCheckedAt;
+      if(!liveChecked && !curNewer){
+        S.sub = { subscribed:!!data.sub.subscribed, paidUntil:data.sub.paidUntil||null,
+                  payments:Number(data.sub.payments)||0, checkedAt:snapCheckedAt,
+                  trialUntil:data.sub.trialUntil||null, legacyFreeE:!!data.sub.legacyFreeE };
+      }
     }
     return true;
   }catch(e){ return false; }
@@ -9258,7 +9268,8 @@ function rHub(){
   </div>`);
   loadRift();
   abyssLoad();
-  loadCheckin();
+  const needCheckinRefresh = !!(hasTodayActivityLocal() && Checkin.data && !Checkin.data.claimedToday && !Checkin.data.canClaim);
+  loadCheckin(needCheckinRefresh);
 }
 function rMap(){
   const track = S.currentTrack;
@@ -13539,10 +13550,10 @@ function rHunterTabHTML(){
 
     <div class="ht-stats">
       <div class="ht-st hp"><b>${st.maxHp}</b><span>Макс HP</span></div>
-      <div class="ht-st ar"><b>${st.armor}%</b><span>Броня</span></div>
-      <div class="ht-st vm"><b>${st.vamp}%</b><span>Вампир.</span></div>
-      <div class="ht-st bl"><b>${st.block}%</b><span>Блок</span></div>
-      <div class="ht-st cf"><b>+${st.campfire}%</b><span>Костёр</span></div>
+      <div class="ht-st ar"><b>${st.armor}%</b><span>Броня${st.capped&&st.capped.armor?' <i style="font-style:normal;color:var(--gold);font-size:9px">MAX</i>':''}</span></div>
+      <div class="ht-st vm"><b>${st.vamp}%</b><span>Вампир.${st.capped&&st.capped.vamp?' <i style="font-style:normal;color:var(--gold);font-size:9px">MAX</i>':''}</span></div>
+      <div class="ht-st bl"><b>${st.block}%</b><span>Блок${st.capped&&st.capped.block?' <i style="font-style:normal;color:var(--gold);font-size:9px">MAX</i>':''}</span></div>
+      <div class="ht-st cf"><b>+${st.campfire}%</b><span>Костёр${st.capped&&st.capped.campfire?' <i style="font-style:normal;color:var(--gold);font-size:9px">MAX</i>':''}</span></div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-top:6px;padding:0 2px">
       <span>Кузнец <b style="color:var(--gold)">ур. ${smith.level}</b>${st.oreBonus?` · <b style="color:var(--ok)">+${st.oreBonus} руда с жилы</b>`:''}</span>
@@ -14495,8 +14506,8 @@ function startDungeonCamera(mode, x, y){
     shield: (run.buffs && run.buffs.shield) || 0,
     atk: cell.atk || 10,
     armor: st.armor || 0,
-    vamp: Math.min(45, (st.vamp || 0) + (whet ? 15 : 0)),
-    block: Math.min(60, (st.block || 0) + (whet ? 15 : 0)),
+    vamp: Math.min(65, (st.vamp || 0) + (whet ? 15 : 0)),
+    block: Math.min(80, (st.block || 0) + (whet ? 15 : 0)),
     lastEvent: mode === 'mine' ? 'Добывай руду честными повторами!' : 'Победи стража — HP сохранится после боя!',
     finishing: false,
   };
@@ -14558,7 +14569,7 @@ function updateDungeonCamDOM(){
   const dc = S.dungCam;
   if(!dc) return;
   const rEl = document.getElementById('dgCamRep');
-  if(rEl) rEl.textContent = `${dc.reps} / ${dc.targetReps}`;
+  if(rEl) rEl.textContent = `${dc.reps} / ${dc.targetReps}${isHoldExercise(dc.ex) ? ' сек' : ''}`;
   const mBar = document.getElementById('dgCamMobBar');
   if(mBar) mBar.style.width = Math.max(0, Math.round((dc.targetReps - dc.reps) / dc.targetReps * 100)) + '%';
   const hpBar = document.getElementById('dgCamHpBar');
@@ -14581,6 +14592,7 @@ function finishDungeonCam(outcome){
   if(dc.reps > 0){
     saveState();
     try { sendScore(); } catch(e){}
+    setTimeout(()=>{ if(typeof loadCheckin === 'function') loadCheckin(true); }, 650);
   }
 
   if(dc.mode === 'mine'){
@@ -14638,9 +14650,10 @@ function rDungeonCam(){
   const dc = S.dungCam;
   if(!dc){ go('dungeon'); return; }
   const exLbl = exerciseLabel(dc.ex);
+  const isHold = isHoldExercise(dc.ex);
   const camInner = Cam.error
     ? camFallbackHTML('dungeonCam')
-    : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus">Выполняй ${exLbl.verb}!</div>`;
+    : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus" style="bottom:calc(74px + var(--sa-bottom))">Выполняй ${exLbl.verb}!</div>`;
   const ico = dc.mode === 'mine' ? itemIcon(dc.oreId, 46) : mobVisual(dc.mobId, 46, dc.mobName);
   h(`<div class="screen raid-fullbleed">
     <div class="cam-wrap" id="camWrap">${camInner}</div>
@@ -14650,7 +14663,7 @@ function rDungeonCam(){
         <div class="dg-act-ico">${ico}</div>
         <div style="flex:1;min-width:0">
           <div style="font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.05em;text-transform:uppercase">${escapeHtml(dc.mobName)}</div>
-          <div style="font-size:11.5px;color:var(--gold)">${exLbl.name} · <span id="dgCamRep">${dc.reps} / ${dc.targetReps}</span></div>
+          <div style="font-size:11.5px;color:var(--gold)">${exLbl.name} · <span id="dgCamRep">${dc.reps} / ${dc.targetReps}${isHold ? ' сек' : ''}</span></div>
           <div class="fg-anvil-track" style="margin-top:5px"><div id="dgCamMobBar" style="height:100%;background:${dc.mode==='mine'?'var(--gold)':'var(--danger)'};width:${Math.max(0,Math.round((dc.targetReps-dc.reps)/dc.targetReps*100))}%"></div></div>
         </div>
       </div>
@@ -14662,7 +14675,7 @@ function rDungeonCam(){
     <div class="fg-cam-bot">
       <div style="display:flex;gap:8px">
         <button class="btn ghost" style="flex:1" onclick="exitDungeonCam()">Отступить</button>
-        <button class="btn" style="width:74px;padding:12px 0" onclick="dungeonManualRep()">+1</button>
+        <button class="btn" style="width:74px;padding:12px 0" onclick="dungeonManualRep()">${isHold ? '+1с' : '+1'}</button>
       </div>
     </div>
   </div>`);
@@ -15818,8 +15831,11 @@ function recipeStatDiffHTML(res){
   if(!eqId || eqId === res.id) return '';
   const curDef = itemDef(eqId);
   if(!curDef) return '';
+  // Сравниваем на равной базе (×1.0 vs ×1.0), чтобы мастерская надетая вещь
+  // не искажала сравнение с новым рецептом того же ранга.
   const newSt = res.baseComputed || res.stats || {};
-  const curSt = curDef.stats || curDef.baseComputed || {};
+  const curSt = curDef.baseComputed || curDef.stats || {};
+  const qNote = itemQuality(eqId) > 0 ? ' (база)' : '';
   const META = [
     ['maxHp', 'HP', ''],
     ['armor', 'броня', '%'],
@@ -15837,7 +15853,7 @@ function recipeStatDiffHTML(res){
     parts.push(`<span style="color:${col};font-weight:700">${sign}${Math.abs(diff)}${suf} ${lbl}</span>`);
   }
   if(!parts.length) return '';
-  return `<div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45">vs <b style="color:var(--text)">${escapeHtml(curDef.name)}</b>: ${parts.join(' · ')}</div>`;
+  return `<div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45">vs <b style="color:var(--text)">${escapeHtml(curDef.name)}</b>${qNote}: ${parts.join(' · ')}</div>`;
 }
 let _forgeExPick = null;
 function openRecipe(rcpId, pickedEx){
@@ -16043,24 +16059,33 @@ function gainXP(amount){
 }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 function yesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
-/* Сбрасывает "сегодня"/"неделя" при смене календарного дня — иначе счётчики
-   в профиле продолжали бы расти вечно после полуночи. */
+function isoWeekKeyUTC(d){
+  const dt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - day);
+  const yStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((dt - yStart) / 86400000) + 1) / 7);
+  return dt.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+}
+/* Сбрасывает "сегодня"/"неделя" при смене календарного дня/ISO-недели — иначе
+   счётчики в профиле при пропуске понедельника суммировались бы с прошлой неделей. */
 function ensureDay(){
+  const now = new Date();
   const today = todayStr();
+  const wk = isoWeekKeyUTC(now);
   if(S.todayDate !== today){
     S.pushToday = 0;
     S.pushupsToday = 0; S.squatsToday = 0; S.situpsToday = 0;
     S.plankSecToday = 0; S.plankSecCamToday = 0;
-    // Камерные счётчики сбрасываются вместе с обычными — иначе «за сегодня»
-    // у них означало бы разные периоды, и сравнивать их было бы нельзя.
     S.pushupsCamToday = 0; S.squatsCamToday = 0; S.situpsCamToday = 0;
-    if(new Date().getDay()===1){
-      S.pushWeek = 0; S.pushupsWeek = 0; S.squatsWeek = 0; S.situpsWeek = 0;
-      S.pushupsCamWeek = 0; S.squatsCamWeek = 0; S.situpsCamWeek = 0;
-      S.plankSecWeek = 0; S.plankSecCamWeek = 0;
-    } // понедельник — новая неделя
     S.todayDate = today;
   }
+  if(S.todayWeek && S.todayWeek !== wk){
+    S.pushWeek = 0; S.pushupsWeek = 0; S.squatsWeek = 0; S.situpsWeek = 0;
+    S.pushupsCamWeek = 0; S.squatsCamWeek = 0; S.situpsCamWeek = 0;
+    S.plankSecWeek = 0; S.plankSecCamWeek = 0;
+  }
+  S.todayWeek = wk;
 }
 
 /* Единый зачёт повторений для всех режимов (Арена, Живая Кузня, Подземелье и т.д.):
