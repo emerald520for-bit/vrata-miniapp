@@ -4271,8 +4271,7 @@ function riftRewardsHTML(r){
   const rews = r && r.rewards ? Object.entries(r.rewards) : [];
   if(!rews.length) return '';
   const chips = rews.map(([id, qty]) => {
-    const d = itemDef(id);
-    const lbl = d ? d.name : (id === 'rift_gold_key' ? 'Золотой ключ' : id === 'ore_mithril' ? 'Багровый мифрил' : id === 'ore_monarch' ? 'Осколок Монарха' : id === 'blood_flask' ? 'Фляга крови' : id === 'skel_igris' ? 'Скелет Игриса' : id);
+    const lbl = itemName(id);
     return `<span class="rift-rew-chip">${itemIcon(id, 16)}<span>${escapeHtml(lbl)} ×${qty}</span></span>`;
   }).join('');
   const btn = r.state === 'live'
@@ -4637,6 +4636,19 @@ function itemDef(id){
       || ((Items.catalog.chests || []).find(c=>c.id===id))
       || null;
 }
+/* Встроенный справочник названий предметов (100% синхронизирован с каталогом
+   сервера). Нужен на случай холодного старта или сбоя /api/items, чтобы ни на
+   одном экране (жилы Подземелья, лут, мешок, сундуки, Кузня, Разлом) никогда
+   не всплывал сырой технический ID вроде ORE_MONARCH. */
+const ITEM_FALLBACK_NAMES = Object.freeze({"slime_core":"Ядро слизня","rat_tail":"Крысиный хвост","goblin_ear":"Гоблинское ухо","bone_shard":"Костяной осколок","ogre_fang":"Клык огра","orc_tusk":"Клык орка","wolf_fang":"Волчий клык","marked_knuckles":"Меченый кастет","boar_tusk":"Вепрев бивень","hyena_claw":"Коготь гиены","withered_finger":"Гнилой палец","imp_horn":"Бесий рог","abyss_shard":"Осколок бездны","troll_hide":"Тролличья шкура","witch_amulet":"Ведьмин амулет","ash_dust":"Пепельная пыль","spider_gland":"Паучья железа","harpy_feather":"Перо гарпии","mantis_scythe":"Серп богомола","frozen_wisp":"Застывший огонёк","stone_wing":"Каменное крыло","scream_echo":"Эхо крика","cult_seal":"Печать культа","basilisk_eye":"Глаз василиска","naga_scale":"Чешуя наги","phylactery":"Филактерия","minotaur_horn":"Рог минотавра","golem_core":"Сердечник голема","centaur_tip":"Наконечник кентавра","wyrm_scale":"Чешуя вирма","dark_mass":"Сгусток тьмы","juggernaut_plate":"Пластина джаггернаута","demon_horn":"Демонический рог","broken_vow":"Разбитая клятва","archdemon_seal":"Печать архидемона","wyvern_sting":"Жало виверны","hydra_tooth":"Зуб гидры","griffin_feather":"Перо грифона","manticore_spike":"Шип мантикоры","phoenix_ash":"Пепел феникса","storm_scale":"Грозовая чешуя","chimera_mane":"Грива химеры","titan_shard":"Осколок титана","dragon_scale":"Драконья чешуя","rusty_blade":"Ржавый клинок","goblin_cleaver":"Гоблинский тесак","shepherd_club":"Пастушья дубина","dim_haze":"Тусклая дымка","bog_glow":"Болотный отблеск","plain_rim":"Простая оправа","goblin_forge":"Гоблинская ковка","orc_axe":"Орочий топор","fugitive_blade":"Клинок беглеца","ash_dagger":"Пепельный кинжал","ash_vortex":"Пепельный вихрь","wolf_shadow":"Волчья тень","steel_band":"Стальной обод","bone_frame":"Костяная рамка","serpent_staff":"Змеиный посох","basilisk_claw":"Коготь василиска","cult_blade":"Клинок культа","acid_halo":"Кислотный ореол","banshee_cry":"Крик банши","serpent_weave":"Змеиная вязь","obsidian_edge":"Обсидиановый край","juggernaut_hammer":"Молот джаггернаута","revenant_blade":"Клинок ревенанта","demon_flame":"Демоническое пламя","stone_dust":"Каменная пыль","demon_sigil":"Демоническая печать","granite_edge":"Гранитный кант","dragon_blade":"Драконий клинок","titan_spear":"Копьё титана","storm_arc":"Штормовой разряд","phoenix_flame":"Пламя феникса","dragon_rim":"Драконья оправа","storm_crown":"Штормовой венец","monarch_blade":"Клинок Монарха","monarch_aura":"Аура Монарха","monarch_crown":"Венец Монарха","bone_blade":"Костяной клинок","slime_halo":"Слизневый ореол","rat_rim":"Крысиная оправа","scavenger_blade":"Клинок падальщика","camp_crown":"Венец лагеря","wolf_blade":"Волчий клинок","ash_veil":"Пепельная вуаль","abyss_blade":"Клинок бездны","troll_rim":"Тролличья оправа","basilisk_blade":"Василисков клинок","cult_halo":"Ореол культа","bog_crown":"Венец Топи","oathbreaker_blade":"Клинок клятвопреступника","titan_crown":"Титанов венец","mob_rim":"Оправа отребья","swarm_veil":"Вуаль роя","core_blade":"Клинок сердечника","juggernaut_halo":"Ореол джаггернаута","armor_brigandine":"Бригантина разведчика","armor_ranger_mail":"Кольчуга следопыта","armor_cuirass":"Кованая кираса","armor_miner_cloak":"Плащ жилокопа","armor_shadow_cloak":"Мантия Теневого Охотника","armor_guardian_plate":"Латы стража","armor_dragon_scale":"Панцирь дракона","armor_blood_vestment":"Облачение крови","armor_monarch_plate":"Доспех Монарха","armor_shadow_sovereign":"Облачение Владыки Теней","relic_fang":"Амулет клыка","relic_vein_charm":"Талисман жилы","relic_iron_ring":"Кольцо железной воли","relic_hunter_pendant":"Кулон охотника","relic_blood_heart":"Сердце крови","relic_delver_compass":"Компас рудокопа","relic_abyss_eye":"Око Бездны","relic_monarch_ring":"Печать Монарха","relic_immortal_crown":"Корона Бессмертного","wpn_depths_pickaxe":"Кирка глубин","wpn_crimson_daggers":"Багровые клинки","wpn_bastion_axe":"Щит-топор бастиона","wpn_bloodmoon_scythe":"Коса Кровавой Луны","wpn_titan_hammer":"Громовой молот Титана","skel_igris":"Скелет: Пламя Игриса","skel_frost":"Скелет: Ледяной Монарх","skel_monarch":"Скелет: Золото S-ранга","ore_iron":"Железная руда","mana_dust":"Пыль маны","ore_shadow":"Теневая сталь","ore_mithril":"Багровый мифрил","blood_crystal":"Кровавый кристалл","abyss_ember":"Уголь Бездны","ore_monarch":"Осколок Монарха","dungeon_key":"Ключ Подземелья","rift_gold_key":"Золотой ключ Разлома","blood_flask":"Фляга крови","escape_scroll":"Свиток побега","whetstone":"Точильный камень","chest_E":"Сундук ранга E","chest_D":"Сундук ранга D","chest_C":"Сундук ранга C","chest_B":"Сундук ранга B","chest_A":"Сундук ранга A","chest_S":"Сундук ранга S"});
+function itemName(id, fallback){
+  const def = itemDef(id);
+  if(def && def.name) return def.name;
+  const k = String(id || '');
+  if(ITEM_FALLBACK_NAMES[k]) return ITEM_FALLBACK_NAMES[k];
+  if(/^chest_[EDCBAS]$/.test(k)) return 'Сундук ранга ' + k.slice(6);
+  return fallback || 'Предмет';
+}
 function itemCount(id){ return (Items.have && Items.have[id]) || 0; }
 /* Сундуки игрока: только те, что реально лежат, и в порядке рангов — сначала
    старшие. Порядок важен: если сундуков несколько, первым открывать интереснее
@@ -4729,7 +4741,7 @@ function openChest(id){
       // Сортируем: сначала базовый лут, в финале — бонусный Джекпот!
       Chest.open.loot = Object.entries(d.loot || {})
         .map(([tid, n])=>({
-          id: tid, count: n, name: (itemDef(tid) || {}).name || tid, bonus: bonusSet.has(tid),
+          id: tid, count: n, name: itemName(tid), bonus: bonusSet.has(tid),
         }))
         .sort((a, b) => (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0));
       // Подсвечиваем лучи цветом редкости ещё ДО взрыва (эффект предвкушения!)
@@ -7325,6 +7337,7 @@ Object.assign(ITEM_IMAGES, {
   wpn_titan_hammer: "card-assets/img-4/wpn_titan_hammer.webp",
 });
 function itemIcon(id, size=44){
+  if(/^chest_[EDCBAS]$/.test(String(id || ''))) return chestIcon(size);
   const img = ITEM_IMAGES[id];
   return img
     ? `<img src="${img}" width="${size}" height="${size}" alt="" style="display:block">`
@@ -7775,7 +7788,7 @@ function paywallOfferHTML(){
     ${lockNote}
     <div class="pw-tbl">
       <div class="pw-tbl-r hd"><span>Возможности</span><span class="c">Старт</span><span class="c" style="color:var(--gold)">Контракт</span></div>
-      <div class="pw-tbl-r"><span>Врата рангов E → S (73 шт.)</span><span class="c" style="color:var(--muted)">3 дня E</span><span class="c" style="color:var(--ok);font-weight:700">✓ Все</span></div>
+      <div class="pw-tbl-r"><span>Врата рангов E → S (74 шт.)</span><span class="c" style="color:var(--muted)">3 дня E</span><span class="c" style="color:var(--ok);font-weight:700">✓ Все</span></div>
       <div class="pw-tbl-r"><span>Глубокое Подземелье и боссы</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
       <div class="pw-tbl-r"><span>Живая Кузня и броня S-ранга</span><span class="c" style="color:var(--muted)">База</span><span class="c" style="color:var(--ok);font-weight:700">✓ Полная</span></div>
       <div class="pw-tbl-r"><span>Бездна (12 боссов) и Разлом</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
@@ -12753,7 +12766,7 @@ function recipeUnlockHTML(){
       const res = itemDef(r.result);
       return `<div style="display:flex;align-items:center;gap:9px;font-size:14px">
         ${itemIcon(r.result, 26)}
-        <span>Открыт рецепт: <b>${escapeHtml(res?res.name:r.result)}</b></span>
+        <span>Открыт рецепт: <b>${escapeHtml(itemName(r.result))}</b></span>
       </div>`;
     }).join('')}
     <button class="btn ghost" style="width:100%;margin-top:11px" onclick="S.invBack='map';S.invTab='forge';Items.seen=true;go('inventory');loadItems()">В кузню</button>
@@ -13627,14 +13640,13 @@ function rForgeTabHTML(){
         <div class="fg-rcp-h">
           <div class="ht-slot-ico">${itemIcon(a.result, 42)}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-weight:600;font-size:14px">${escapeHtml(res ? res.name : a.result)}</div>
+            <div style="font-weight:600;font-size:14px">${escapeHtml(itemName(a.result))}</div>
             <div style="margin-top:3px"><span class="fg-type-badge">${alchType}</span><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(res ? res.desc : '')}</span></div>
           </div>
           <button class="btn" style="padding:8px 12px;font-size:12px;width:auto;opacity:${ready?1:.45}" ${ready?`onclick="doAlchemy('${a.id}')"`:'disabled'}>Сварить</button>
         </div>
         <div class="fg-chips">${rows.map(r => {
-          const d = itemDef(r.id);
-          return `<span class="fg-chip ${r.ok?'ok':'no'}" onclick="openItem('${r.id}')">${itemIcon(r.id,14)}<span>${escapeHtml(d?d.name:r.id)} ${r.have}/${r.qty}</span></span>`;
+          return `<span class="fg-chip ${r.ok?'ok':'no'}" onclick="openItem('${r.id}')">${itemIcon(r.id,14)}<span>${escapeHtml(itemName(r.id))} ${r.have}/${r.qty}</span></span>`;
         }).join('')}</div>
       </div>`;
     }).join('');
@@ -13701,8 +13713,7 @@ function rForgeTabHTML(){
           <span style="font-family:Oswald,sans-serif;font-size:12px;color:${st.ready?'var(--ok)':'var(--gold)'};white-space:nowrap">${actLbl}</span>
         </div>
         <div class="fg-chips">${st.rows.map(row => {
-          const d = itemDef(row.id);
-          return `<span class="fg-chip ${row.ok?'ok':'no'}">${itemIcon(row.id,14)}<span>${escapeHtml(d?d.name:row.id)} ${row.count}/${row.qty}</span></span>`;
+          return `<span class="fg-chip ${row.ok?'ok':'no'}">${itemIcon(row.id,14)}<span>${escapeHtml(itemName(row.id))} ${row.count}/${row.qty}</span></span>`;
         }).join('')}</div>
         <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Усилие (${exLbl.name.toLowerCase()}): <b>${tiers[0]}</b> Обыч. · <b style="color:#5FD39A">${tiers[1]}</b> Закал. · <b style="color:var(--gold)">${tiers[2]}</b> Мастер.</div>
       </div>`;
@@ -13815,7 +13826,7 @@ function startForgeCamera(rcpId, exChoice){
   S.forge = {
     recipeId: r.id,
     resultId: r.result,
-    name: res ? res.name : r.result,
+    name: itemName(r.result),
     rank: res ? res.rank : 'E',
     ex: exChoice || r.ex || 'pushup',
     tiers: r.tiers || [12, 22, 35],
@@ -14184,7 +14195,7 @@ function rRitualCam(){
       </div>
       <div class="bottom" style="width:100%;display:flex;flex-direction:column;gap:8px">
         ${canRaid ? `<button class="btn" onclick="S.ritual=null;startRaid('${S.currentTrack}',${nx.g.id})">⚔ Разогрелся? Войти во врата: ${escapeHtml(nx.g.name)} ›</button>` : ''}
-        <button class="btn gold-btn" onclick="S.ritual=null;loadCheckin(true);go('hub')">🎁 Забрать награду дня в Хабе ›</button>
+        <button class="btn gold-btn" onclick="S.ritual=null;loadCheckin(true);go('hub')">🎁 Забрать награду дня в Штабе ›</button>
       </div>
     </div>`);
     return;
@@ -14264,6 +14275,7 @@ function openDungeon(){
   Dungeon.sel = null;
   Dungeon.lastMsg = '';
   go('dungeon');
+  if(!Items.catalog) loadItems();
   loadDungeon(true);
 }
 
@@ -14363,7 +14375,7 @@ function dungeonOpenChest(x, y){
       render({ keepScroll:true }); return;
     }
     Dungeon.run = d.run;
-    const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${(itemDef(id)||{}).name||id} ×${q}`).join(', ');
+    const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${itemName(id)} ×${q}`).join(', ');
     Dungeon.lastMsg = '📦 В сундуке: ' + lootTxt;
     if(S.settings.vibration) hapticImpact('heavy');
     showToast('Сундук открыт: ' + lootTxt);
@@ -14457,7 +14469,7 @@ function dungeonPortalAction(action){
 function showDungeonExtractModal(bag, floor, how){
   const entries = Object.entries(bag || {});
   const list = entries.length
-    ? entries.map(([id,q]) => `<div class="rcp-need">${itemIcon(id,22)}<span class="nm">${escapeHtml((itemDef(id)||{}).name||id)}</span><span class="qty ok">+${q}</span></div>`).join('')
+    ? entries.map(([id,q]) => `<div class="rcp-need">${itemIcon(id,22)}<span class="nm">${escapeHtml(itemName(id))}</span><span class="qty ok">+${q}</span></div>`).join('')
     : `<div class="inv-empty" style="padding:10px 0">Мешок был пуст, зато ты выжил!</div>`;
   showModal(`<div class="item-card rank-A">
     <div class="item-card-ico">${itemIcon('tile_portal', 72)}</div>
@@ -14474,7 +14486,7 @@ function showDungeonBagModal(){
   if(!run) return;
   const entries = Object.entries(run.bag || {});
   const list = entries.length
-    ? entries.map(([id,q]) => `<div class="rcp-need">${itemIcon(id,22)}<span class="nm">${escapeHtml((itemDef(id)||{}).name||id)}</span><span class="qty ok">×${q}</span></div>`).join('')
+    ? entries.map(([id,q]) => `<div class="rcp-need">${itemIcon(id,22)}<span class="nm">${escapeHtml(itemName(id))}</span><span class="qty ok">×${q}</span></div>`).join('')
     : `<div class="inv-empty" style="padding:12px 0">Пока пусто. Пробейся к жиле или сундуку!</div>`;
   showModal(`<div class="item-card rank-B">
     <div class="item-card-name">Мешок спуска (под риском)</div>
@@ -14498,7 +14510,7 @@ function startDungeonCamera(mode, x, y){
     ex: cell.ex || 'pushup',
     targetReps: cell.reps || (mode === 'mine' ? 5 : 12),
     reps: 0,
-    mobName: mode === 'mine' ? ('Рудная жила · ' + ((itemDef(cell.oreId)||{}).name || 'Руда')) : (cell.mobName || 'Страж'),
+    mobName: mode === 'mine' ? ('Рудная жила · ' + (cell.oreName || itemName(cell.oreId, 'Руда'))) : (cell.mobName || 'Страж'),
     mobId: cell.mobId || 'skeleton',
     oreId: cell.oreId || 'ore_iron',
     hp: run.hp,
@@ -14603,7 +14615,7 @@ function finishDungeonCam(outcome){
       S.dungCam = null;
       if(ok && d.run){
         Dungeon.run = d.run;
-        const nm = (itemDef(d.mined.id)||{}).name || d.mined.id;
+        const nm = (d.mined && d.mined.name) || itemName(d.mined && d.mined.id, 'Руда');
         Dungeon.lastMsg = `⛏ Добыто в мешок: ${nm} ×${d.mined.qty}`;
         showToast(`⛏ ${nm} ×${d.mined.qty}`);
       }
@@ -14629,7 +14641,7 @@ function finishDungeonCam(outcome){
     if(ok && d.run){
       Dungeon.run = d.run;
       if(outcome === 'win'){
-        const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${(itemDef(id)||{}).name||id} ×${q}`).join(', ');
+        const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${itemName(id)} ×${q}`).join(', ');
         Dungeon.lastMsg = `⚔ Страж повержен! Проход открыт.` + (lootTxt ? ` Добыча: ${lootTxt}` : '');
         showToast('⚔ Проход открыт!');
       } else {
@@ -14752,7 +14764,7 @@ function dungeonActionPanelHTML(run){
         <div class="dg-act-ico">${mobVisual(sel.mobId, 44, sel.mobName)}</div>
         <div style="flex:1">
           <div style="font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase">${escapeHtml(sel.mobName)}</div>
-          <div style="font-size:12px;color:var(--muted)">${exLbl.name} · <b style="color:var(--text)">${sel.reps}</b> · Урон врага ${sel.atk}</div>
+          <div style="font-size:12px;color:var(--muted)">${exLbl.name} · <b style="color:var(--text)">${sel.reps}${isHoldExercise(sel.ex)?' сек':' повт.'}</b> · Урон врага ${sel.atk}</div>
         </div>
       </div>
       ${sel.reachable
@@ -14761,18 +14773,19 @@ function dungeonActionPanelHTML(run){
     </div>`;
   }
   if(sel.type === 'vein' && !sel.mined){
-    const oreDef = itemDef(sel.oreId);
+    const oreTitle = sel.oreName || itemName(sel.oreId, 'Руда');
     const exLbl = exerciseLabel(sel.ex);
+    const repUnit = isHoldExercise(sel.ex) ? ' сек' : ' повт.';
     return `<div class="dg-act">
       <div class="dg-act-h">
         <div class="dg-act-ico">${itemIcon(sel.oreId, 44)}</div>
         <div style="flex:1">
-          <div style="font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase">Рудная жила · ${escapeHtml(oreDef?oreDef.name:sel.oreId)}</div>
-          <div style="font-size:12px;color:var(--ok)">Короткое усилие: ${sel.reps} (${exLbl.name.toLowerCase()})</div>
+          <div style="font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase">Рудная жила · ${escapeHtml(oreTitle)}</div>
+          <div style="font-size:12px;color:var(--ok)">Короткое усилие: ${sel.reps}${repUnit} (${exLbl.name.toLowerCase()})</div>
         </div>
       </div>
       ${sel.reachable
-        ? `<button class="btn gold-btn" style="width:100%" onclick="startDungeonCamera('mine',${sel.x},${sel.y})">⛏ Добыть жилу (${sel.reps} повт.)</button>`
+        ? `<button class="btn gold-btn" style="width:100%" onclick="startDungeonCamera('mine',${sel.x},${sel.y})">⛏ Добыть жилу (${sel.reps}${repUnit})</button>`
         : `<div style="font-size:12px;color:var(--muted)">Сначала подойди к этой клетке по коридору.</div>`}
     </div>`;
   }
@@ -15694,7 +15707,7 @@ function openItem(id, opts){
           const res = itemDef(r.result);
           return `<div class="rcp ${st.ready?'ready':''}" onclick="closeModal();openRecipe('${r.id}')">
             <div class="rcp-head">
-              <span style="flex:1;text-align:left;color:var(--text)">${escapeHtml(res?res.name:r.result)}</span>
+              <span style="flex:1;text-align:left;color:var(--text)">${escapeHtml(itemName(r.result))}</span>
               <span style="color:${st.ready?'var(--ok)':'var(--gold)'};font-size:12px">${st.ready?'готово':itemCount(id)+'/'+r.need[id]}</span>
             </div>
             ${st.ready?'':`<div class="rcp-prog"><i style="width:${st.pct}%"></i></div>`}
@@ -15730,7 +15743,7 @@ function openItem(id, opts){
   if(inspectOnly){
     extra += `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">Закрыть</button>`;
   }
-  const kindLbl = def.kind==='material' ? 'Руда' : def.kind==='key' ? 'Ключ' : def.kind==='consumable' ? 'Расходник' : (isTrophy ? 'Трофей' : (SLOT_NAMES[def.slot]||''));
+  const kindLbl = def.kind==='material' ? (String(def.id||'').startsWith('ore_') ? 'Руда' : 'Материал') : def.kind==='key' ? 'Ключ' : def.kind==='consumable' ? 'Расходник' : (isTrophy ? 'Трофей' : (SLOT_NAMES[def.slot]||''));
   showModal(`<div class="item-card rank-${def.rank||'E'}">
     <div class="item-card-ico">${def.slot==='skel_style'?`<span class="ht-skel-swatch" style="width:54px;height:54px;background:${def.skelColor||'#4CC9FF'}"></span>`:itemIcon(def.id, 84)}</div>
     <div class="item-card-name">${escapeHtml(def.name)}</div>
@@ -15868,10 +15881,9 @@ function openRecipe(rcpId, pickedEx){
   const statStr = fmtStatsShort(res && (res.baseComputed || res.stats));
   const diffHtml = recipeStatDiffHTML(res);
   const rows = st.rows.map(row=>{
-    const d = itemDef(row.id);
     return `<div class="rcp-need" onclick="closeModal();openItem('${row.id}')">
       ${itemIcon(row.id, 20)}
-      <span class="nm">${escapeHtml(d?d.name:row.id)}</span>
+      <span class="nm">${escapeHtml(itemName(row.id))}</span>
       <span class="qty ${row.ok?'ok':'no'}">${row.count}/${row.qty}</span>
     </div>`;
   }).join('');
@@ -15889,7 +15901,7 @@ function openRecipe(rcpId, pickedEx){
   const forgeBtnLbl = ownedIt ? (curQ >= 2 ? '🔥 Перековать ради опыта' : '🔥 Перековать (улучшить качество)') : '🔥 Ковать на камере';
   showModal(`<div class="item-card rank-${res?res.rank:'E'}">
     <div class="item-card-ico">${res && res.slot==='skel_style'?`<span class="ht-skel-swatch" style="width:54px;height:54px;background:${res.skelColor||'#4CC9FF'}"></span>`:itemIcon(r.result, 72)}</div>
-    <div class="item-card-name">${escapeHtml(res?res.name:r.result)}</div>
+    <div class="item-card-name">${escapeHtml(itemName(r.result))}</div>
     <div class="item-card-meta">${res?SLOT_NAMES[res.slot]:''} · ранг ${res?res.rank:''} · Живая Кузня</div>
     ${statStr ? `<div style="font-size:12px;color:var(--ok);margin-top:5px">База: ${escapeHtml(statStr)}</div>` : ''}
     ${diffHtml}
