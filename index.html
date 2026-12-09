@@ -4580,7 +4580,7 @@ function loadRift(force){
       if(!d) return;
       S.rift = d.rift || null;
       if(riftSyncTitles(S.rift)) saveState();
-      if(S.screen==='map') render();
+      if(S.screen==='map' || S.screen==='hub') render({ keepScroll:true });
     })
     .catch(()=>{});
 }
@@ -5160,11 +5160,17 @@ function endRaidItems(kept, outcome){
 function rankChatId(){
   return (TG && TG.initDataUnsafe && TG.initDataUnsafe.user) ? TG.initDataUnsafe.user.id : null;
 }
-function sendScore(){
+let _lastScoreSentAt = 0;
+let _scoreRetryTimer = null;
+const ACTIVE_CAM_SCREENS = ['raid','rest','abyssFight','dungeonCam','forgeCam','ritualCam','duel','trialFight'];
+function sendScore(retryAttempt){
   // chatId в теле больше не шлём — сервер доверяет только подписи в
   // X-Init-Data. rankChatId() тут используем просто как быструю проверку
   // "есть ли вообще Telegram-идентичность", не как значение для отправки.
   if(!TG || !TG.initData || !rankChatId()) return;
+  const attempt = Number(retryAttempt) || 0;
+  _lastScoreSentAt = Date.now();
+  if(_scoreRetryTimer){ clearTimeout(_scoreRetryTimer); _scoreRetryTimer = null; }
   try{
     fetch(SCORE_API_URL, {
       method:'POST',
@@ -5191,7 +5197,14 @@ function sendScore(){
         level:S.level,
       }),
     })
-      .then(r=>r.ok ? r.json().catch(()=>null) : null)
+      .then(r=>{
+        if(!r.ok){
+          const err = new Error('score_http_' + r.status);
+          err.status = r.status;
+          throw err;
+        }
+        return r.json().catch(()=>null);
+      })
       .then(data=>{
         /* Сервер возвращает СВОЮ серию, посчитанную по датам тренировок, и
            она главнее локальной. Локальный S.streak считает победы во вратах
@@ -5214,6 +5227,7 @@ function sendScore(){
         }
         if(data.rift !== undefined){
           S.rift = data.rift || null;
+          riftLoadAt = Date.now();
           riftChanged = true;
           if(riftSyncTitles(S.rift)) saveState();
         }
@@ -5224,14 +5238,33 @@ function sendScore(){
            && (!Checkin.data || (!Checkin.data.claimedToday && !Checkin.data.canClaim))){
           loadCheckin(true);
         }
-        if(typeof data.streak !== 'number'){ if(riftChanged) render(); return; }
+        const onCamScreen = ACTIVE_CAM_SCREENS.includes(S.screen);
+        const safeRerender = ()=>{
+          if(onCamScreen){
+            if(S.screen === 'raid' && S.rift && S.rift.state === 'live'){
+              const rb = document.querySelector('.raid-banner.rift b');
+              if(rb) rb.textContent = String(S.rift.mine || 0);
+            }
+            return;
+          }
+          render({ keepScroll:true });
+        };
+        if(typeof data.streak !== 'number'){ if(riftChanged) safeRerender(); return; }
         const days = Math.max(0, Math.floor(data.streak));
         const changed = days !== S.streak;
         S.streak = days;
-        if(checkStreakTitles(days) || changed){ saveState(); render(); }
-        else if(riftChanged) render();
+        if(checkStreakTitles(days) || changed){ saveState(); safeRerender(); }
+        else if(riftChanged) safeRerender();
       })
-      .catch(()=>{});
+      .catch(err=>{
+        // При разовом сетевом сбое или 5xx делаем до 2 автоматических повторов,
+        // чтобы подход не терялся для Разлома и рейтинга на слабой мобильной сети.
+        const st = err && err.status;
+        if((!st || st >= 500) && attempt < 2){
+          if(_scoreRetryTimer) clearTimeout(_scoreRetryTimer);
+          _scoreRetryTimer = setTimeout(()=>{ _scoreRetryTimer = null; sendScore(attempt + 1); }, 2500 * (attempt + 1));
+        }
+      });
   }catch(e){}
 }
 /* Титулы за серию. Открываются все, до которых человек дотянулся: если серия
@@ -9376,7 +9409,7 @@ function rHub(){
 
     ${navBar('hub')}
   </div>`);
-  loadRift();
+  loadRift(_lastScoreSentAt > riftLoadAt);
   abyssLoad();
   const needCheckinRefresh = !!(hasTodayActivityLocal() && Checkin.data && !Checkin.data.claimedToday && !Checkin.data.canClaim);
   loadCheckin(needCheckinRefresh);
@@ -12979,6 +13012,7 @@ function startRaid(track, id, resume){
     showPaywallModal();
     return;
   }
+  ensureDay();
   trackEvent('raid_start', gateTag(g));
   const mobs = g.mobs.map((m,i)=>({ ...m, n:i+1, hp:m.maxHp }));
   // Повторное прохождение уже закрытых врат не даёт НАГРАД (опыт, уровни) —
@@ -13363,7 +13397,7 @@ function rRaid(){
     <div class="cam-wrap" id="camWrap">${camInner}
       ${(!r.started && !Cam.error) ? calibOverlayHTML(r) : ''}
     </div>
-    <button class="raid-back" onclick="go('map')">‹</button>
+    <button class="raid-back" onclick="if(S.raid&&S.raid.reps>0){saveState();sendScoreThrottled(true);}go('map')">‹</button>
     ${queueDots ? `<div class="raid-mini-queue">${queueDots}</div>` : ''}
     <div class="raid-top-panel">
       ${(g.stage==='exam' && (EXAM_XP_MULT[g.rank]||1)>1) ? `<div class="raid-banner exam"><b>БОНУС СИСТЕМЫ</b> · Экзамен даёт ×${EXAM_XP_MULT[g.rank]} опыта за подход.</div>` : ''}
@@ -16425,6 +16459,7 @@ function registerPush(source){
   if(!r.started) return; // идёт отсчёт перед боем — повторы ещё не считаются
   const m=r.mobs[r.idx]; if(!m || m.hp<=0) return;
   const byCam = source === 'cam';
+  ensureDay();
   m.hp = Math.max(0, m.hp-1);
   // Первый засчитанный повтор захода — самый важный шаг воронки: он
   // отделяет «вошёл во врата» от «распознавание реально сработало».
