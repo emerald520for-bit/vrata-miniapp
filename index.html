@@ -3464,6 +3464,8 @@ function abyssLoad(force){
       if(!d || !d.state){ AB.failAt = Date.now(); return; }
       AB.error = false;
       AB.st = d.state; AB.cfg = d.cfg; AB.loadedAt = Date.now();
+      if((AB.st.unlocked || 0) >= 3) unlockAchievement('ab_league_2', true);
+      if((AB.st.unlocked || 0) >= 6) unlockAchievement('ab_league_3', true);
       if(S.screen === 'abyss' || S.screen === 'hub' || S.screen === 'map') render({ keepScroll:true });
     })
     .catch(()=>{
@@ -4262,7 +4264,7 @@ function riftHTML(){
     </div>
     <div class="rift-row">Твой вклад <b>${r.mine}</b><span class="rift-of">из ${r.personal[r.personal.length - 1]}</span></div>
     <div class="rift-bar"><div class="rift-fill me" style="width:${riftPct(r.mine, r.personal[r.personal.length - 1])}%"></div></div>
-    <div class="rift-note">Сегодня зачтено <b>${r.today}</b> из ${r.dayCap}${capped ? ' — дневной предел взят' : ''}.</div>
+    <div class="rift-note">Сегодня зачтено <b>${r.today}</b> из ${r.dayCap}${capped ? ' — дневной предел взят' : ''}. <span style="opacity:.75">Планка 4с = 1 повт. · сброс в 03:00 МСК.</span></div>
     ${riftTitlesHTML(r)}
     ${riftRewardsHTML(r)}
   </div>`;
@@ -4298,6 +4300,7 @@ function claimRiftRewards(){
       loadRift(true); return;
     }
     if(S.rift) S.rift.claimed = true;
+    unlockAchievement('rift_claim', true);
     if(S.settings.vibration) hapticImpact('heavy');
     showToast('★ Награды Разлома добавлены в Сумку!');
     loadItems(true);
@@ -4681,6 +4684,7 @@ function loadItems(force){
       Items.stats = data.stats || Items.stats;
       Items.catalog = data.catalog || null;
       Items.loading = false;
+      try { syncAchievementsFromState(); } catch(e){}
       if(S.screen==='inventory' || S.screen==='hub' || S.screen==='dungeon' || S.screen==='profile' || S.screen==='otherProfile') render({ keepScroll:true });
     })
     .catch(()=>{ Items.loading = false; Items.error = true;
@@ -4751,6 +4755,7 @@ function openChest(id){
         const tag = _chestEl.querySelector('#chestTag');
         if(tag && Chest.open.tier === 'jackpot') tag.textContent = '★ ЗОЛОТАЯ ПЕЧАТЬ ТРЕСКАЕТСЯ…';
       }
+      if(Chest.open.tier === 'jackpot') unlockAchievement('chest_jackpot', true);
       if(Chest.open.phase === 'await') chestReveal();
     })
     .catch(()=>{
@@ -5089,10 +5094,17 @@ function showGuildResultModal(g, last){
 function rollDropFor(mob, gate){
   if(!TG || !TG.initData || !rankChatId()) return;
   const r = S.raid; if(!r) return;
+  const isFirstClear = !!mob.isBoss && !(doneGatesForTrack(r.track) || []).includes(gate.id);
   fetch(DROP_API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
-    body: JSON.stringify({ kind: mob.kind, rank: gate.rank, isBoss: !!mob.isBoss }),
+    body: JSON.stringify({
+      kind: mob.kind,
+      rank: gate.rank,
+      isBoss: !!mob.isBoss,
+      firstClear: isFirstClear,
+      gateTag: isFirstClear ? gateTag(gate) : '',
+    }),
   })
     .then(res=>res.ok ? res.json() : null)
     .then(data=>{
@@ -5102,7 +5114,7 @@ function rollDropFor(mob, gate){
       cur.loot = cur.loot || [];
       cur.loot.push(data.item);
       Items.seen = false;
-      showDropFlash(data.item, !!data.pity);
+      showDropFlash(data.item, !!data.pity, !!data.firstClear);
       // Находка упала прямо сейчас, но человек в бою — подсказка подождёт
       // до карты или экрана победы (см. hintFire).
       hintFire('loot');
@@ -6539,9 +6551,12 @@ function combinedTrackKeys(){
   return Object.values(TRACKS).filter(t => t.combined).map(t => t.key);
 }
 function computeOverallRankIndex(){
-  const idxs = combinedTrackKeys().map(trackRankIndex).sort((a,b)=>a-b);
+  // Все 4 дисциплины (Отжимания, Приседания, Пресс, Планка):
+  // для повышения общего ранга нужно закрыть Экзамен минимум в 2 из 4 дисциплин
+  // (второй лучший ранг среди всех 4 направлений — старым игрокам ранг не откатится).
+  const idxs = Object.keys(TRACKS).map(trackRankIndex).sort((a,b)=>b-a);
   if(!idxs.length) return 0;
-  return idxs[Math.floor((idxs.length - 1) / 2)];
+  return idxs[Math.min(1, idxs.length - 1)];
 }
 
 /* ============ ТИТУЛЫ И БЕСТИАРИЙ ============
@@ -6766,14 +6781,34 @@ function isTitleUnlocked(t){
 // чек-лист. Условие получения у каждого — в коде рядом с местом разблокировки
 // (winRaid(), playerDied()/startRaid(), retreatRaid()), не здесь.
 const ACHIEVEMENTS_LIST = [
-  { id:'first_gate', name:'Первый шаг' },
-  { id:'first_rankup', name:'Пробуждение началось' },
-  { id:'first_trial', name:'Первое испытание позади' },
-  { id:'phoenix', name:'Восставший из пепла' },
-  { id:'first_retreat', name:'Разумное отступление' },
-  { id:'bestiary_complete', name:'Хранитель бестиария' }, // все мобы BESTIARY повержены хотя бы раз
-  { id:'all_rank_trials',   name:'Испытание без остатка' }, // все Trial-врата одного ранга закрыты во ВСЕХ трёх направлениях сразу (для D — 3 испытания × 3 направления = 9 врат)
-  { id:'d_rank_master',     name:'Испытавший бездну D-ранга' }, // закрыт Exam D-ранга во всех трёх направлениях
+  // ---- Врата и карьера (8 базовых) ----
+  { id:'first_gate',        name:'Первый шаг',                desc:'Закрой любые первые врата' },
+  { id:'first_rankup',      name:'Пробуждение началось',      desc:'Повысь общий ранг охотника впервые' },
+  { id:'first_trial',       name:'Первое испытание позади',   desc:'Победи босса врат Испытания' },
+  { id:'phoenix',           name:'Восставший из пепла',       desc:'Победи во вратах после поражения в бою', secret:true },
+  { id:'first_retreat',     name:'Разумное отступление',      desc:'Отступи из боя во вратах, сохранив добычу', secret:true },
+  { id:'bestiary_complete', name:'Хранитель бестиария',       desc:'Победи всех 44 монстров из Бестиария (Врата или Подземелье)' },
+  { id:'all_rank_trials',   name:'Испытание без остатка',     desc:'Закрой все врата Испытания одного ранга в 3 основных дисциплинах' },
+  { id:'d_rank_master',     name:'Испытавший бездну D-ранга', desc:'Закрой Красные врата (Экзамен) ранга D в 3 основных дисциплинах' },
+  // ---- Глубокое Подземелье (6) ----
+  { id:'dg_first_extract',  name:'Первый спуск',              desc:'Войди в Глубокое Подземелье и вынеси добычу через Портал' },
+  { id:'dg_floor_5',        name:'Исследователь глубин',      desc:'Дойди до 5-го этажа Глубокого Подземелья' },
+  { id:'dg_floor_10',       name:'Покоритель глубин',         desc:'Дойди до 10-го этажа Глубокого Подземелья' },
+  { id:'dg_gold_run',       name:'Золотой охотник',           desc:'Пройди Золотой спуск по Золотому ключу Разлома' },
+  { id:'dg_major_boss',     name:'Убийца Владык',             desc:'Победи Крупного босса Подземелья (этаж 3, 6, 9…)' },
+  { id:'dg_escape_scroll',  name:'Сбежавший из пасти',        desc:'Вынеси добычу из Подземелья с помощью Свитка побега', secret:true },
+  // ---- Живая Кузня и Алхимия (4) ----
+  { id:'fg_first_craft',    name:'Подмастерье',               desc:'Выкуй первый предмет в Живой Кузне' },
+  { id:'fg_master',         name:'Рука Мастера',              desc:'Выкуй предмет Мастерского качества (★)' },
+  { id:'fg_full_kit',       name:'В полном облачении',        desc:'Надень одновременно оружие, броню и талисман' },
+  { id:'fg_alchemy',        name:'Алхимик',                   desc:'Свари расходник или переплавь лишние трофеи в Алхимии' },
+  // ---- Бездна, Арена, Разлом, Сундуки и Призыв (6) ----
+  { id:'ab_league_2',       name:'Пустоши Бездны',            desc:'Открой 2-ю лигу Бездны (Пустоши, боссы 4–6)' },
+  { id:'ab_league_3',       name:'Под светом Луны',           desc:'Открой 3-ю лигу Бездны (Луна, боссы 7–9)' },
+  { id:'arena_first_win',   name:'Победитель Арены',          desc:'Выиграй первую дуэль 1 на 1 на Арене' },
+  { id:'checkin_day_7',     name:'Неделя Призыва',            desc:'Забери награду 7-го дня в Календаре Призыва' },
+  { id:'rift_claim',        name:'Дитя Разлома',              desc:'Забери награду за участие в еженедельном Разломе' },
+  { id:'chest_jackpot',     name:'Золотая печать',            desc:'Поймай Джекпот при открытии Сундука 2.0', secret:true },
 ];
 
 // unlockTitle() — единая точка записи разблокировки: пишет в постоянный
@@ -6786,14 +6821,69 @@ function unlockTitle(id){
   S.titles.push(id);
   if(S.raid) (S.raid.newTitles = S.raid.newTitles||[]).push(id);
 }
-// unlockAchievement() — тот же принцип, что unlockTitle(), но пишет в
-// отдельный S.achievements (не выбираются для показа под именем). Всплывающий
-// список на экране победы (titleUnlockHTML()) общий для обоих — id ачивки
-// ищется сначала в TITLES_LIST, потом в ACHIEVEMENTS_LIST.
-function unlockAchievement(id){
-  if(S.achievements.includes(id)) return;
+// unlockAchievement() — пишет в S.achievements; если открыто вне рейда Врат
+// и showNotice=true, показывает мгновенный тост и сохраняет прогресс.
+function unlockAchievement(id, showNotice){
+  if(!S.achievements) S.achievements = [];
+  if(S.achievements.includes(id)) return false;
   S.achievements.push(id);
-  if(S.raid) (S.raid.newTitles = S.raid.newTitles||[]).push(id);
+  if(S.raid){
+    (S.raid.newTitles = S.raid.newTitles||[]).push(id);
+  } else if(showNotice){
+    const a = ACHIEVEMENTS_LIST.find(x => x.id === id);
+    if(a && typeof showToast === 'function') showToast('🏆 Достижение: ' + a.name + '!');
+    try { saveState(); } catch(e){}
+  }
+  return true;
+}
+
+// Ретроактивный пересчёт достижений по уже накопленному состоянию игрока:
+// кто выполнил условия раньше (до патча или на другом устройстве), сразу получит ачивки.
+function syncAchievementsFromState(){
+  if(!S) return false;
+  let changed = false;
+  const grant = (id) => { if(unlockAchievement(id, false)) changed = true; };
+  try {
+    if(allDoneGatesCount() > 0) grant('first_gate');
+    const curIdx = RANK_ORDER.indexOf(S.rank);
+    const compIdx = computeOverallRankIndex();
+    if(curIdx > 0 || compIdx > 0){
+      if(compIdx > curIdx) S.rank = RANK_ORDER[compIdx];
+      grant('first_rankup');
+    }
+    const anyTrial = Object.values(TRACKS).some(t => {
+      const closed = doneGatesForTrack(t.key) || [];
+      return t.gates.some(g => g.stage === 'trial' && closed.includes(g.id));
+    });
+    if(anyTrial) grant('first_trial');
+    if(Object.keys(BESTIARY).every(k => S.bestiary && S.bestiary[k] && S.bestiary[k].killed)) grant('bestiary_complete');
+    if(['E','D','C','B','A'].some(rk => rankStageAllDone(rk, 'trial'))) grant('all_rank_trials');
+    if(rankStageAllDone('D', 'exam')) grant('d_rank_master');
+    const maxFl = Math.max(
+      (Items && Items.dungeonBest && Items.dungeonBest.maxFloor) || 0,
+      (typeof Dungeon !== 'undefined' && Dungeon.best && Dungeon.best.maxFloor) || 0,
+      (typeof Dungeon !== 'undefined' && Dungeon.run && Dungeon.run.floor) || 0
+    );
+    const extr = Math.max(
+      (Items && Items.dungeonBest && Items.dungeonBest.extractions) || 0,
+      (typeof Dungeon !== 'undefined' && Dungeon.best && Dungeon.best.extractions) || 0
+    );
+    if(extr > 0) grant('dg_first_extract');
+    if(maxFl >= 5) grant('dg_floor_5');
+    if(maxFl >= 10) grant('dg_floor_10');
+    if(Items && Items.smith){
+      if((Items.smith.forgedTotal || 0) > 0) grant('fg_first_craft');
+      if((Items.smith.masterTotal || 0) > 0) grant('fg_master');
+    }
+    if(Items && Items.equip && Items.equip.weapon && Items.equip.armor && Items.equip.relic) grant('fg_full_kit');
+    if(typeof AB !== 'undefined' && AB.st){
+      if((AB.st.unlocked || 0) >= 3) grant('ab_league_2');
+      if((AB.st.unlocked || 0) >= 6) grant('ab_league_3');
+    }
+    if(S.duelState && ((S.duelState.wins || 0) > 0 || (S.duelState.stats && S.duelState.stats.wins > 0))) grant('arena_first_win');
+    if(changed) saveState();
+  } catch(e){}
+  return changed;
 }
 // checkTitles(event, payload) — единая точка проверки, вызывается из трёх
 // существующих моментов игры:
@@ -8078,6 +8168,11 @@ function go(screen){
     clearInterval(Dungeon._mobTimer);
     Dungeon._mobTimer = null;
   }
+  // Таймер «Накала горна» в Кузне должен жить только на экране forgeCam.
+  if(screen !== 'forgeCam' && typeof _forgeHeatTimer !== 'undefined' && _forgeHeatTimer){
+    clearInterval(_forgeHeatTimer);
+    _forgeHeatTimer = null;
+  }
   // Камера/детектор нужны только на экранах боя и отдыха между мобами —
   // при уходе куда-либо ещё (отступление, победа, карта) сразу освобождаем стрим.
   if(screen!=='raid' && screen!=='rest' && screen!=='forgeCam' && screen!=='ritualCam' && screen!=='dungeonCam') stopCamera();
@@ -8925,7 +9020,7 @@ function syncDungeonActiveFromRun(){
   if(typeof Dungeon === 'undefined' || typeof Items === 'undefined') return;
   const r = Dungeon.run;
   Items.dungeonActive = (r && r.status === 'active')
-    ? { floor: r.floor || 1, mode: r.mode || 'normal', hp: r.hp || 0, maxHp: r.maxHp || 100 }
+    ? { floor: r.floor || 1, mode: r.mode || 'normal', hp: r.hp || 0, maxHp: r.maxHp || 100, expiresAt: r.expiresAt || null, timeLeftMs: r.timeLeftMs }
     : null;
 }
 const UI_SVG = {
@@ -9203,8 +9298,10 @@ function rHub(){
   const dgActive = !!dgLive;
   const dgReady = dgActive || dgGold > 0 || dgKeys >= 3;
   const dgBestFloor = (Items && Items.dungeonBest && Items.dungeonBest.maxFloor) || (Dungeon && Dungeon.best && Dungeon.best.maxFloor) || 0;
+  const dgLeftMs = dgActive ? dungeonRunLeftMs(dgLive) : null;
+  const dgLeftStr = (dgLeftMs != null) ? ` · ⏳ ${fmtTimeLeftRu(dgLeftMs)}` : '';
   const dgSub = dgActive
-    ? `${dgLive.mode === 'gold' ? '★ Золотой спуск' : 'Идёт спуск'} · Этаж ${dgLive.floor}`
+    ? `${dgLive.mode === 'gold' ? '★ Золотой спуск' : 'Идёт спуск'} · Этаж ${dgLive.floor}${dgLeftStr}`
     : (dgBestFloor > 0 ? `Рекорд: Этаж ${dgBestFloor}` : 'Руда для Кузни и боссы');
   const dgFoot = dgActive
     ? `<span class="dg-live-dot"></span>Продолжить · ${dgLive.hp}/${dgLive.maxHp} HP ›`
@@ -12556,7 +12653,7 @@ function recipesUsing(trophyId){
    останавливать его модальным окном было бы издевательством.
    Ставится рядом с kill-banner, поверх той же камеры, и умирает вместе с ней
    при следующей перерисовке экрана. */
-function showDropFlash(item, pity){
+function showDropFlash(item, pity, firstClear){
   const wrap = document.getElementById('camWrap');
   if(!wrap) return;
   const el = document.createElement('div');
@@ -12568,7 +12665,7 @@ function showDropFlash(item, pity){
   el.innerHTML =
     `<div class="drop-flash-ico">${itemIcon(item.id, 72)}</div>` +
     `<div class="drop-flash-name">${escapeHtml(item.name || '')}</div>` +
-    `<div class="drop-flash-sub">${item.kind==='trophy' ? 'трофей' : 'находка'} · ранг ${escapeHtml(item.rank||'E')}</div>` +
+    `<div class="drop-flash-sub">${firstClear ? '★ первый трофей босса · ' : ''}${item.kind==='trophy' ? 'трофей' : 'находка'} · ранг ${escapeHtml(item.rank||'E')}</div>` +
     (pity ? `<div class="drop-flash-pity">Врата задолжали тебе находку</div>` : '');
   wrap.appendChild(el);
   if(S.settings.vibration) hapticImpact('heavy');
@@ -13356,6 +13453,7 @@ function equipSlotDirect(slot, itemId){
     body: JSON.stringify({ slot, item: next }),
   }).then(r=>{
     if(!r.ok){ Items.equip[slot] = prev; render({ keepScroll:true }); showToast('Не удалось сохранить'); return; }
+    if(Items.equip && Items.equip.weapon && Items.equip.armor && Items.equip.relic) unlockAchievement('fg_full_kit', true);
     loadItems(true);
   }).catch(()=>{ Items.equip[slot] = prev; render({ keepScroll:true }); });
 }
@@ -13630,24 +13728,34 @@ function rForgeTabHTML(){
     const alchs = Items.catalog.alchemy || [];
     listHTML = alchs.map(a => {
       const res = itemDef(a.result);
-      const rows = Object.entries(a.need).map(([nid, qty]) => {
-        const have = itemCount(nid);
-        return { id:nid, qty, have, ok:have >= qty };
-      });
-      const ready = rows.every(x => x.ok);
-      const alchType = res && res.kind === 'key' ? 'Ключ' : 'Зелье';
+      let ready = false;
+      let chipsHTML = '';
+      if(a.anyTrophyRank){
+        const needQty = Number(a.needQty) || 3;
+        const pool = (Items.catalog.trophies || []).filter(t => t.rank === a.anyTrophyRank);
+        const totalHave = pool.reduce((s, t) => s + itemCount(t.id), 0);
+        ready = totalHave >= needQty;
+        chipsHTML = `<span class="fg-chip ${ready?'ok':'no'}"><span>Любые трофеи ранга ${escapeHtml(a.anyTrophyRank)} · ${totalHave}/${needQty} (тратятся лишние)</span></span>`;
+      } else {
+        const rows = Object.entries(a.need || {}).map(([nid, qty]) => {
+          const have = itemCount(nid);
+          return { id:nid, qty, have, ok:have >= qty };
+        });
+        ready = rows.every(x => x.ok);
+        chipsHTML = rows.map(r => `<span class="fg-chip ${r.ok?'ok':'no'}" onclick="openItem('${r.id}')">${itemIcon(r.id,14)}<span>${escapeHtml(itemName(r.id))} ${r.have}/${r.qty}</span></span>`).join('');
+      }
+      const alchType = a.anyTrophyRank ? 'Переработка' : (res && res.kind === 'key' ? 'Ключ' : 'Зелье');
+      const qtyLbl = (a.qty && a.qty > 1) ? ` ×${a.qty}` : '';
       return `<div class="fg-rcp${ready?' ready':''}">
         <div class="fg-rcp-h">
           <div class="ht-slot-ico">${itemIcon(a.result, 42)}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-weight:600;font-size:14px">${escapeHtml(itemName(a.result))}</div>
+            <div style="font-weight:600;font-size:14px">${escapeHtml(itemName(a.result))}${qtyLbl}</div>
             <div style="margin-top:3px"><span class="fg-type-badge">${alchType}</span><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(res ? res.desc : '')}</span></div>
           </div>
-          <button class="btn" style="padding:8px 12px;font-size:12px;width:auto;opacity:${ready?1:.45}" ${ready?`onclick="doAlchemy('${a.id}')"`:'disabled'}>Сварить</button>
+          <button class="btn" style="padding:8px 12px;font-size:12px;width:auto;opacity:${ready?1:.45}" ${ready?`onclick="doAlchemy('${a.id}')"`:'disabled'}>${a.anyTrophyRank?'Переплавить':'Сварить'}</button>
         </div>
-        <div class="fg-chips">${rows.map(r => {
-          return `<span class="fg-chip ${r.ok?'ok':'no'}" onclick="openItem('${r.id}')">${itemIcon(r.id,14)}<span>${escapeHtml(itemName(r.id))} ${r.have}/${r.qty}</span></span>`;
-        }).join('')}</div>
+        <div class="fg-chips">${chipsHTML}</div>
       </div>`;
     }).join('');
   } else {
@@ -13813,26 +13921,45 @@ function doAlchemy(rcpId){
     if(!d || !d.ok){ showToast('Не хватает материалов'); loadItems(true); return; }
     if(S.settings.vibration) hapticImpact('medium');
     showToast('Сварено: ' + d.item.name);
+    unlockAchievement('fg_alchemy', true);
     loadItems(true);
   }).catch(() => { _crafting = false; showToast('Нет связи'); });
 }
 
-/* ---- ЖИВАЯ КУЗНЯ: КАМЕРА НА НАКОВАЛЬНЕ ---- */
+/* ---- ЖИВАЯ КУЗНЯ: КАМЕРА НА НАКОВАЛЬНЕ + «НАКАЛ ГОРНА» (0% -> 100%, пауза >5с -> ×2) ---- */
+let _forgeHeatTimer = null;
+function clearForgeHeatTimer(){
+  if(_forgeHeatTimer){ clearInterval(_forgeHeatTimer); _forgeHeatTimer = null; }
+}
+function forgeMaxSecsForRank(rank){
+  if(rank === 'A' || rank === 'S') return 150;
+  if(rank === 'C' || rank === 'B') return 120;
+  return 90;
+}
 function startForgeCamera(rcpId, exChoice){
   if(!Items.catalog) return;
   const r = Items.catalog.recipes.find(x => x.id === rcpId);
   if(!r) return;
   const res = itemDef(r.result);
+  const rank = res ? res.rank : 'E';
+  const now = Date.now();
   S.forge = {
     recipeId: r.id,
     resultId: r.result,
     name: itemName(r.result),
-    rank: res ? res.rank : 'E',
+    rank,
     ex: exChoice || r.ex || 'pushup',
     tiers: r.tiers || [12, 22, 35],
     reps: 0,
     tierHit: -1,
     submitting: false,
+    heat: 0,
+    maxSecs: forgeMaxSecsForRank(rank),
+    startedAt: now,
+    lastRepAt: now,
+    lastTickAt: now,
+    overheating: false,
+    overheated: false,
   };
   resetRepCounter();
   Cam.lastKeypoints = null;
@@ -13840,13 +13967,57 @@ function startForgeCamera(rcpId, exChoice){
   Cam.vel = {};
   closeModal();
   go('forgeCam');
+  clearForgeHeatTimer();
+  _forgeHeatTimer = setInterval(forgeHeatTick, 250);
+}
+
+function forgeHeatTick(){
+  const f = S.forge;
+  if(!f || f.submitting || f.overheated || S.screen !== 'forgeCam') return;
+  const now = Date.now();
+  // Пока камера и MoveNet запускаются, накал не тикает
+  if(!Cam.running && !Cam.error){
+    f.lastTickAt = now;
+    if(f.reps === 0){ f.startedAt = now; f.lastRepAt = now; }
+    return;
+  }
+  const dt = Math.min(1.5, Math.max(0, (now - f.lastTickAt) / 1000));
+  f.lastTickAt = now;
+  const idleSec = (now - f.lastRepAt) / 1000;
+  f.overheating = idleSec > 5;
+  const rate = f.overheating ? 2 : 1;
+  f.heat = Math.min(100, f.heat + (dt * rate / f.maxSecs) * 100);
+  updateForgeCamDOM();
+  if(f.heat >= 100){
+    f.overheated = true;
+    clearForgeHeatTimer();
+    if(f.reps >= f.tiers[0]){
+      if(S.settings.vibration) hapticImpact('heavy');
+      showToast('🔨 Накал 100% — удар молота! Выковано!');
+      finishForgeCamera(true);
+    } else {
+      stopCamera();
+      if(f.reps > 0){ saveState(); try { sendScore(); } catch(e){} }
+      const nm = f.name;
+      S.forge = null;
+      S.invTab = 'forge';
+      go('inventory');
+      showModal(`<div class="item-card rank-E">
+        <div class="item-card-name" style="color:var(--danger)">🔥 Заготовка перегорела!</div>
+        <div class="item-card-desc">Накал горна достиг 100% до порога «Обычного» качества (${escapeHtml(nm)}).<br>Все материалы возвращены в сумку — попробуй ещё раз в темпе (пауза &gt; 5 сек ускоряет перегрев ×2)!</div>
+        <button class="btn" style="width:100%;margin-top:14px" onclick="closeModal()">Понял</button>
+      </div>`);
+    }
+  }
 }
 
 function onForgeCamRep(source){
   const f = S.forge;
-  if(!f || f.submitting) return;
+  if(!f || f.submitting || f.overheated || f.heat >= 100) return;
   const byCam = source !== 'manual';
   f.reps++;
+  f.lastRepAt = Date.now();
+  f.overheating = false;
   if(byCam) f.repsCam = (f.repsCam || 0) + 1;
   creditExerciseReps(f.ex, 1, byCam);
   if(S.settings.vibration) hapticImpact('medium');
@@ -13875,6 +14046,19 @@ function updateForgeCamDOM(){
     const q = f.reps >= f.tiers[2] ? 'МАСТЕРСКОЕ ★' : (f.reps >= f.tiers[1] ? 'ЗАКАЛЁННОЕ ◆' : (f.reps >= f.tiers[0] ? 'ОБЫЧНОЕ ✓' : `До ковки: ещё ${f.tiers[0] - f.reps}`));
     qual.textContent = q;
   }
+  const hPct = Math.min(100, Math.round(f.heat || 0));
+  const hFill = document.getElementById('fgHeatFill');
+  if(hFill){
+    hFill.style.width = hPct + '%';
+    hFill.style.background = (f.overheating || hPct >= 80)
+      ? 'linear-gradient(90deg,#ff6b35,#ff2e55)'
+      : 'linear-gradient(90deg,#f4c96b,#ff7a2f)';
+  }
+  const hTxt = document.getElementById('fgHeatTxt');
+  if(hTxt){
+    hTxt.textContent = f.overheating ? `🔥 НАКАЛ ${hPct}% · ×2 ПЕРЕГРЕВ!` : `🔥 Накал горна: ${hPct}%`;
+    hTxt.style.color = (f.overheating || hPct >= 80) ? '#ff5a6b' : 'var(--gold)';
+  }
   const btn = document.getElementById('fgDoneBtn');
   if(btn){
     const can = f.reps >= f.tiers[0];
@@ -13887,25 +14071,29 @@ function finishForgeCamera(){
   const f = S.forge;
   if(!f || f.submitting || f.reps < f.tiers[0]) return;
   f.submitting = true;
+  clearForgeHeatTimer();
   updateForgeCamDOM();
   // Повторы уже зачтены по одному через creditExerciseReps — сохраняем и шлём на сервер!
   saveState();
   try { sendScore(); } catch(e){}
+  const elapsedSec = Math.max(1, Math.round((Date.now() - (f.startedAt || Date.now())) / 1000));
 
   fetch(FORGE_FINISH_API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data': (TG && TG.initData) || '' },
-    body: JSON.stringify({ recipe: f.recipeId, reps: f.reps, exercise: f.ex }),
+    body: JSON.stringify({ recipe: f.recipeId, reps: f.reps, exercise: f.ex, elapsedSec }),
   }).then(r => r.json().catch(() => ({ ok:false }))).then(d => {
     stopCamera();
     S.forge = null;
     if(!d || !d.ok){
-      showToast('Не удалось завершить ковку');
+      showToast(d && d.reason === 'forge_timeout' ? 'Время ковки истекло — материалы сохранены' : 'Не удалось завершить ковку');
       go('inventory');
       loadItems(true);
       return;
     }
     if(S.settings.vibration) hapticImpact('heavy');
+    unlockAchievement('fg_first_craft', true);
+    if((d.quality || 0) >= 2) unlockAchievement('fg_master', true);
     S.invTab = 'hero';
     go('inventory');
     loadItems(true).then(() => {
@@ -13929,6 +14117,7 @@ function finishForgeCamera(){
 
 function exitForgeCam(){
   const f = S.forge;
+  clearForgeHeatTimer();
   stopCamera();
   if(f && f.reps > 0){
     saveState();
@@ -13946,6 +14135,7 @@ function rForgeCam(){
   const camInner = Cam.error
     ? camFallbackHTML('forgeCam')
     : `<video id="raidVideo" autoplay playsinline muted></video><canvas id="raidCanvas"></canvas><div class="cam-status" id="camStatus" style="bottom:calc(74px + var(--sa-bottom))">Начинай ${exLbl.verb} — ковка идёт!</div>`;
+  const hPct = Math.min(100, Math.round(f.heat || 0));
   h(`<div class="screen raid-fullbleed">
     <div class="cam-wrap" id="camWrap">${camInner}</div>
     <button class="raid-back" onclick="exitForgeCam()">✕</button>
@@ -13963,6 +14153,11 @@ function rForgeCam(){
         <span style="color:#5FD39A">Закал: ${f.tiers[1]}</span>
         <span style="color:var(--gold)">Мастер: ${f.tiers[2]}</span>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-top:7px">
+        <span id="fgHeatTxt" style="color:var(--gold);font-weight:600">🔥 Накал горна: ${hPct}%</span>
+        <span style="color:var(--muted)">пауза &gt;5с → ×2</span>
+      </div>
+      <div style="height:5px;background:rgba(255,255,255,.1);margin-top:3px;overflow:hidden"><div id="fgHeatFill" style="height:100%;width:${hPct}%;background:linear-gradient(90deg,#f4c96b,#ff7a2f);transition:width .2s linear"></div></div>
     </div>
     <div class="fg-cam-bot">
       <div style="display:flex;gap:8px">
@@ -14029,6 +14224,7 @@ function claimCheckin(){
       if(S.settings.vibration) hapticImpact('heavy');
       playHitSound(true);
       showToast(`✓ День ${d.day}: ${names || 'Награда получена!'}`);
+      if(Number(d.day) === 7) unlockAchievement('checkin_day_7', true);
       loadItems(true);
       render({ keepScroll:true });
     })
@@ -14246,6 +14442,25 @@ const Dungeon = {
   _mobTimer: null,
 };
 
+function dungeonRunLeftMs(run){
+  if(!run) return null;
+  if(run.expiresAt){
+    const expMs = Date.parse(run.expiresAt);
+    if(Number.isFinite(expMs)) return Math.max(0, expMs - Date.now());
+  }
+  if(typeof run.timeLeftMs === 'number') return Math.max(0, run.timeLeftMs);
+  return null;
+}
+function fmtTimeLeftRu(ms){
+  const m = Math.max(0, Math.floor((Number(ms) || 0) / 60000));
+  const d = Math.floor(m / 1440);
+  const h = Math.floor((m % 1440) / 60);
+  const min = m % 60;
+  if(d > 0) return `${d} дн. ${h} ч.`;
+  if(h > 0) return `${h} ч. ${min} м.`;
+  return `${Math.max(1, min)} мин.`;
+}
+
 function hubDungeonCardHTML(){
   const keys = (Dungeon.run ? 3 : Math.max(itemCount('dungeon_key'), Dungeon.keys || 0));
   const gKeys = Math.max(itemCount('rift_gold_key'), Dungeon.goldKeys || 0);
@@ -14296,6 +14511,15 @@ function loadDungeon(force){
       Dungeon.run = d.run || null;
       Dungeon._loaded = true;
       syncDungeonActiveFromRun();
+      try { syncAchievementsFromState(); } catch(e){}
+      if(d.expiredNotice){
+        const lost = Number(d.expiredNotice.lostCnt) || 0;
+        showModal(`<div class="item-card rank-E">
+          <div class="item-card-name" style="color:var(--danger)">Подземелье обрушилось!</div>
+          <div class="item-card-desc">Срок спуска (72 часа) истёк на Этаже ${Number(d.expiredNotice.floor)||1}.<br>${lost > 0 ? `Добыча в мешке (${lost} шт.) сгорела под завалами.` : 'Мешок был пуст — всё снаряжение при тебе.'}</div>
+          <button class="btn" style="width:100%;margin-top:14px" onclick="closeModal()">Понятно</button>
+        </div>`);
+      }
       if(d.starterGranted){
         showToast('🔑 Система выдала 3 стартовых ключа Подземелья!');
         loadItems(true);
@@ -14376,9 +14600,9 @@ function dungeonOpenChest(x, y){
     }
     Dungeon.run = d.run;
     const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${itemName(id)} ×${q}`).join(', ');
-    Dungeon.lastMsg = '📦 В сундуке: ' + lootTxt;
+    Dungeon.lastMsg = (d.jackpot ? '★ КЛАД ПОДЗЕМЕЛЬЯ! ' : '📦 В сундуке: ') + lootTxt;
     if(S.settings.vibration) hapticImpact('heavy');
-    showToast('Сундук открыт: ' + lootTxt);
+    showToast((d.jackpot ? '★ Клад! ' : 'Сундук открыт: ') + lootTxt);
     render({ keepScroll:true });
   }).catch(() => { Dungeon.busy = false; showToast('Нет связи'); render({ keepScroll:true }); });
 }
@@ -14425,8 +14649,11 @@ function dungeonUseConsumableNow(itemId){
       showToast(msg); render({ keepScroll:true }); return;
     }
     if(d.extracted){
+      const wasGold = !!(Dungeon.run && Dungeon.run.mode === 'gold');
       Dungeon.run = null;
       Dungeon.sel = null;
+      unlockAchievement('dg_escape_scroll', true);
+      if(wasGold) unlockAchievement('dg_gold_run', true);
       loadItems(true);
       loadDungeon(true);
       showDungeonExtractModal(d.bag, d.floor, 'Свиток побега');
@@ -14451,8 +14678,11 @@ function dungeonPortalAction(action){
       render({ keepScroll:true }); return;
     }
     if(action === 'extract'){
+      const wasGold = !!(Dungeon.run && Dungeon.run.mode === 'gold');
       Dungeon.run = null;
       Dungeon.sel = null;
+      unlockAchievement('dg_first_extract', true);
+      if(wasGold) unlockAchievement('dg_gold_run', true);
       loadItems(true);
       loadDungeon(true);
       showDungeonExtractModal(d.bag, d.floor, 'Портал выхода');
@@ -14460,6 +14690,8 @@ function dungeonPortalAction(action){
     }
     Dungeon.run = d.run;
     Dungeon.sel = null;
+    if(Number(d.floor) >= 5) unlockAchievement('dg_floor_5', true);
+    if(Number(d.floor) >= 10) unlockAchievement('dg_floor_10', true);
     Dungeon.lastMsg = `⬇ Спуск на Этаж ${d.floor}! Враги сильнее, руда ценнее.`;
     if(S.settings.vibration) hapticImpact('heavy');
     render();
@@ -14504,6 +14736,9 @@ function startDungeonCamera(mode, x, y){
   if(!cell) return;
   const st = run.stats || Dungeon.stats || { maxHp:100, armor:0, vamp:0, block:0 };
   const whet = !!(run.buffs && run.buffs.whetstone);
+  const deep = run.floor >= 5 ? (run.floor - 4) : 0;
+  const armorPen = (typeof cell.armorPen === 'number') ? cell.armorPen : ((cell.type === 'boss' && deep > 0) ? Math.min(45, deep * 3) : 0);
+  const hitMs = (typeof cell.hitMs === 'number' && cell.hitMs >= 1500) ? cell.hitMs : Math.max(2400, 3600 - deep * 200);
   S.dungCam = {
     mode, // 'fight' | 'mine'
     x, y,
@@ -14512,15 +14747,18 @@ function startDungeonCamera(mode, x, y){
     reps: 0,
     mobName: mode === 'mine' ? ('Рудная жила · ' + (cell.oreName || itemName(cell.oreId, 'Руда'))) : (cell.mobName || 'Страж'),
     mobId: cell.mobId || 'skeleton',
+    isMajorBoss: !!cell.isMajorBoss,
     oreId: cell.oreId || 'ore_iron',
     hp: run.hp,
     maxHp: run.maxHp,
     shield: (run.buffs && run.buffs.shield) || 0,
     atk: cell.atk || 10,
     armor: st.armor || 0,
-    vamp: Math.min(65, (st.vamp || 0) + (whet ? 15 : 0)),
-    block: Math.min(80, (st.block || 0) + (whet ? 15 : 0)),
-    lastEvent: mode === 'mine' ? 'Добывай руду честными повторами!' : 'Победи стража — HP сохранится после боя!',
+    armorPen,
+    hitMs,
+    vamp: Math.min(60, (st.vamp || 0) + (whet ? 10 : 0)),
+    block: Math.min(75, (st.block || 0) + (whet ? 10 : 0)),
+    lastEvent: mode === 'mine' ? 'Добывай руду честными повторами!' : (armorPen > 0 ? `Пробитие брони врага: -${armorPen}%` : 'Победи стража — HP сохранится после боя!'),
     finishing: false,
   };
   resetRepCounter();
@@ -14530,7 +14768,7 @@ function startDungeonCamera(mode, x, y){
   go('dungeonCam');
   if(mode === 'fight'){
     clearInterval(Dungeon._mobTimer);
-    Dungeon._mobTimer = setInterval(dungeonMobHitTick, 3600);
+    Dungeon._mobTimer = setInterval(dungeonMobHitTick, hitMs);
   }
 }
 
@@ -14539,9 +14777,10 @@ function dungeonMobHitTick(){
   if(!dc || dc.mode !== 'fight' || dc.finishing || S.screen !== 'dungeonCam') return;
   // Не бьём игрока, пока камера и MoveNet ещё запускаются (если не ручной fallback).
   if(!Cam.running && !Cam.error) return;
-  // Если игрок замер, враг бьёт раз в 3.6с; Броня, Блок и Щит реально защищают!
+  // Враг бьёт с интервалом hitMs (3.6с -> 2.4с на 10+); у боссов 5+ есть пробитие брони!
   const blocked = Math.random() * 100 < (dc.block || 0);
-  let dmg = Math.max(2, Math.round(dc.atk * (1 - (dc.armor || 0) / 100)));
+  const effArmor = Math.max(0, (dc.armor || 0) - (dc.armorPen || 0));
+  let dmg = Math.max(2, Math.round(dc.atk * (1 - effArmor / 100)));
   if(blocked) dmg = Math.max(1, Math.round(dmg * 0.45));
   if(dc.shield > 0){
     const abs = Math.min(dc.shield, dmg);
@@ -14564,7 +14803,7 @@ function onDungeonCamRep(source){
   creditExerciseReps(dc.ex, 1, byCam);
   if(S.settings.vibration) hapticImpact('medium');
   if(dc.mode === 'fight' && dc.vamp > 0 && dc.hp < dc.maxHp){
-    const heal = Math.max(1, Math.round(dc.maxHp * (dc.vamp / 100) * 0.14));
+    const heal = Math.max(1, Math.round(dc.maxHp * (dc.vamp / 100) * 0.045));
     dc.hp = Math.min(dc.maxHp, dc.hp + heal);
     dc.lastEvent = `🩸 Вампиризм: +${heal} HP`;
   }
@@ -14616,8 +14855,9 @@ function finishDungeonCam(outcome){
       if(ok && d.run){
         Dungeon.run = d.run;
         const nm = (d.mined && d.mined.name) || itemName(d.mined && d.mined.id, 'Руда');
-        Dungeon.lastMsg = `⛏ Добыто в мешок: ${nm} ×${d.mined.qty}`;
-        showToast(`⛏ ${nm} ×${d.mined.qty}`);
+        const bonusTxt = d.bonusMat ? ` + ${d.bonusMat.name || itemName(d.bonusMat.id, 'Материал')} ×${d.bonusMat.qty}` : '';
+        Dungeon.lastMsg = `⛏ Добыто в мешок: ${nm} ×${d.mined.qty}${bonusTxt}`;
+        showToast(`⛏ ${nm} ×${d.mined.qty}${bonusTxt}`);
       }
       go('dungeon');
     }).catch(() => { S.dungCam = null; showToast('Нет связи'); go('dungeon'); });
@@ -14641,6 +14881,13 @@ function finishDungeonCam(outcome){
     if(ok && d.run){
       Dungeon.run = d.run;
       if(outcome === 'win'){
+        // Убийства монстров в Подземелье честно идут в Бестиарий и ачивки!
+        if(dc.mobId){
+          try { checkTitles('kill', { mob: { kind: dc.mobId } }); saveState(); } catch(e){}
+        }
+        if(dc.isMajorBoss) unlockAchievement('dg_major_boss', true);
+        if(d.run.floor >= 5) unlockAchievement('dg_floor_5', true);
+        if(d.run.floor >= 10) unlockAchievement('dg_floor_10', true);
         const lootTxt = Object.entries(d.loot || {}).map(([id,q]) => `${itemName(id)} ×${q}`).join(', ');
         Dungeon.lastMsg = `⚔ Страж повержен! Проход открыт.` + (lootTxt ? ` Добыча: ${lootTxt}` : '');
         showToast('⚔ Проход открыт!');
@@ -14763,8 +15010,8 @@ function dungeonActionPanelHTML(run){
       <div class="dg-act-h">
         <div class="dg-act-ico">${mobVisual(sel.mobId, 44, sel.mobName)}</div>
         <div style="flex:1">
-          <div style="font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase">${escapeHtml(sel.mobName)}</div>
-          <div style="font-size:12px;color:var(--muted)">${exLbl.name} · <b style="color:var(--text)">${sel.reps}${isHoldExercise(sel.ex)?' сек':' повт.'}</b> · Урон врага ${sel.atk}</div>
+          <div style="font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase">${sel.mobRank?`<span style="color:var(--gold);margin-right:5px">[${escapeHtml(sel.mobRank)}]</span>`:''}${escapeHtml(sel.mobName)}${sel.isMajorBoss?' <span style="color:var(--gold);font-size:11px">★ КРУПНЫЙ БОСС</span>':''}</div>
+          <div style="font-size:12px;color:var(--muted)">${exLbl.name} · <b style="color:var(--text)">${sel.reps}${isHoldExercise(sel.ex)?' сек':' повт.'}</b> · Урон врага ${sel.atk}${sel.armorPen>0?` · <span style="color:var(--danger)">Пробитие ${sel.armorPen}%</span>`:''}</div>
         </div>
       </div>
       ${sel.reachable
@@ -14868,7 +15115,7 @@ function rDungeon(){
           <div class="dg-act-ico" style="width:56px;height:56px">${itemIcon('dungeon_key', 56)}</div>
           <div style="flex:1">
             <div style="font-family:Oswald,sans-serif;font-size:18px;text-transform:uppercase">Охота за рудой</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px">HP переносится между боями · Умрёшь — потеряешь лут спуска · Выйдешь в Портал — заберёшь всё</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">HP переносится между боями · На спуск даётся 72 часа · Не вышел — лут сгорит</div>
           </div>
         </div>
         <div class="ht-stats" style="margin-top:0;margin-bottom:10px">
@@ -14884,6 +15131,15 @@ function rDungeon(){
         </div>
         <button class="btn" style="width:100%" ${Dungeon.keys<3||Dungeon.busy?'disabled':''} onclick="startDungeonRun('normal')">${Dungeon.keys>=3?'Войти в Подземелье (3 ключа)':'Нужно 3 ключа (закрывай Врата)'}</button>
         ${Dungeon.goldKeys>0 ? `<button class="btn gold-btn" style="width:100%;margin-top:8px" ${Dungeon.busy?'disabled':''} onclick="startDungeonRun('gold')">★ Золотой спуск (1 зол. ключ · ×2 руда)</button>` : ''}
+        <details style="margin-top:10px;background:#0D0C14;border:1px solid var(--line);padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.5">
+          <summary style="cursor:pointer;color:var(--text);font-weight:600">Добыча по этажам (1–7+)</summary>
+          <div style="margin-top:6px">
+            • <b>Эт. 1–2:</b> мобы E–D · Железная руда, Теневая сталь · Пыль маны<br>
+            • <b>Эт. 3 (★ Крупный):</b> мобы и боссы C · Теневая сталь, Мифрил · Кровавый кристалл<br>
+            • <b>Эт. 4–5:</b> мобы B и ранний A · Мифрил, шанс Осколка · Уголь Бездны<br>
+            • <b>Эт. 6+ (★ Крупные 6, 9, 12…):</b> все 9 боссов ранга A (включая Дракона) · гарант Осколка Монарха с Крупного босса
+          </div>
+        </details>
       </div>
       ${topHTML}
     </div>`);
@@ -14905,6 +15161,12 @@ function rDungeon(){
     }
   }
 
+  const leftMs = dungeonRunLeftMs(run);
+  const leftUrgent = leftMs != null && leftMs < 6 * 3600 * 1000;
+  const leftBadge = leftMs != null
+    ? `<span style="font-size:11px;font-weight:600;color:${leftUrgent?'var(--danger)':'var(--muted)'}">⏳ ${fmtTimeLeftRu(leftMs)}</span>`
+    : '';
+
   h(`<div class="screen">
     <div class="topbar">
       <button class="back" onclick="tgBack()">‹</button>
@@ -14913,12 +15175,13 @@ function rDungeon(){
     <div class="dg-hud">
       <div class="dg-hud-top">
         <span class="dg-floor">${run.mode==='gold'?'★ Золотой · ':''}Этаж ${run.floor}</span>
+        ${leftBadge}
         <button class="dg-bag-btn" onclick="showDungeonBagModal()">Мешок: ${bagCnt} ›</button>
       </div>
       <div class="dg-hp-bar"><i style="width:${Math.max(0,Math.round(run.hp/run.maxHp*100))}%"></i><span>HP ${run.hp} / ${run.maxHp}</span></div>
       ${(run.buffs && (run.buffs.shield > 0 || run.buffs.whetstone)) ? `<div class="dg-buffs">
         ${run.buffs.shield > 0 ? `<span class="dg-buff">🛡 Щит +${run.buffs.shield}</span>` : ''}
-        ${run.buffs.whetstone ? `<span class="dg-buff">⚡ Заточка +15% вамп/блок</span>` : ''}
+        ${run.buffs.whetstone ? `<span class="dg-buff">⚡ Заточка +10% вамп/блок</span>` : ''}
       </div>` : ''}
     </div>
 
@@ -17262,6 +17525,9 @@ function finishDuel(){
          изменились» после каждого боя. */
       const res = { ...j }; delete res.state;
       S.duelResult = { ...S.duelResult, ...res, pending:false };
+      if(res.outcome === 'win' || res.result === 'win' || (S.duelState && ((S.duelState.wins || 0) > 0 || (S.duelState.stats && S.duelState.stats.wins > 0)))){
+        unlockAchievement('arena_first_win', true);
+      }
     }
     S.duel = null;
     render();
@@ -17853,10 +18119,30 @@ function rankProgressHTML(){
   }
   const left = Math.max(0, target - S.level);
   const pct = Math.min(100, Math.round((S.level/target)*100));
+  const allKeys = Object.keys(TRACKS); // все 4 дисциплины: Отжимания, Приседания, Пресс, Планка
+  const needTracks = 2; // минимум 2 из 4 дисциплин
+  const doneKeys = allKeys.filter(k => trackRankIndex(k) > idx);
+  const todoNames = allKeys.filter(k => trackRankIndex(k) <= idx).map(k => (HUB_TRACK_NAMES[k] || (TRACKS[k] && TRACKS[k].short) || k));
+  const needMore = Math.max(0, needTracks - doneKeys.length);
+  let examHint = '';
+  if(needMore === 1){
+    examHint = `Закрыто <b>${doneKeys.length}/${needTracks}</b> — закрой Красные врата (Экзамен) ещё минимум в <b>1 дисциплине</b> (${escapeHtml(todoNames.join(', '))}), чтобы подняться до ранга ${nextRank}.`;
+  } else if(needMore > 1){
+    examHint = `Для повышения ранга закрой Красные врата (Экзамен) минимум в <b>${needTracks} дисциплинах</b> из ${allKeys.length} (закрыто <b>${doneKeys.length}/${needTracks}</b>).`;
+  } else {
+    examHint = `Экзамены сданы (${doneKeys.length}/${needTracks}) — закрой любые врата для обновления ранга.`;
+  }
+  const pills = allKeys.map(k => {
+    const ok = trackRankIndex(k) > idx;
+    const nm = HUB_TRACK_NAMES[k] || (TRACKS[k] && TRACKS[k].short) || k;
+    return `<span style="font-size:11.5px;padding:3px 7px;border:1px solid ${ok?'rgba(95,211,154,.45)':'var(--line)'};color:${ok?'var(--ok)':'var(--muted)'};background:${ok?'rgba(95,211,154,.08)':'rgba(255,255,255,.02)'}">${ok?'✓':'○'} ${escapeHtml(nm)}</span>`;
+  }).join('');
   return `<div class="pf-panel" style="margin-top:16px">
     <div class="pf-tag">ПУТЬ К РАНГУ ${nextRank}</div>
-    <div class="sub" style="font-size:14px">Нужен уровень <b class="gold">${target}</b> (сейчас ${S.level})${left>0?` — ещё <b class="cy">${left}</b> ур.`:' — цель достигнута, закрой Exam-врата'}</div>
+    <div class="sub" style="font-size:14px">Нужен уровень <b class="gold">${target}</b> (сейчас ${S.level})${left>0?` — ещё <b class="cy">${left}</b> ур.`:' — <b style="color:var(--ok)">уровень достигнут</b>'}</div>
     <div class="xpbar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+    <div class="sub" style="font-size:12.5px;margin-top:9px;line-height:1.45">${examHint}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${pills}</div>
   </div>`;
 }
 
@@ -17991,23 +18277,35 @@ function rTitlesBestiaryTab(){
       ${kinds.map(beastCardHTML).join('')}`;
   }).join('');
 }
-// Карточка достижения — сознательно не показывает, как получить: ни описания,
-// ни прогресса. Пока не открыто — только "???" и замок, см. ACHIEVEMENTS_LIST.
+// Карточка достижения (Вариант А): у открытых всегда видно описание;
+// у закрытых обычных видны название и условие, а у редких (secret:true) — "???".
 function achievementCardHTML(a){
   const unlocked = S.achievements.includes(a.id);
   const badgeColor = unlocked ? BADGE_META.color : '';
+  const hide = !unlocked && !!a.secret;
+  const titleTxt = hide ? '???' : escapeHtml(a.name);
+  const subTxt = hide
+    ? 'Секретное достижение'
+    : (unlocked ? ('✓ ' + escapeHtml(a.desc || 'Достижение открыто')) : escapeHtml(a.desc || ''));
   return `<div class="title-card ${unlocked?'unlocked':'locked'}">
     <div class="tc-badge" style="${badgeColor?`border-color:${badgeColor};color:${badgeColor}`:''}">${badgeHTML(null, unlocked, '🏆')}</div>
     <div class="tc-body">
-      <div class="tc-name">${unlocked ? escapeHtml(a.name) : '???'}</div>
-      <div class="tc-sub">${unlocked ? 'Достижение открыто' : 'Скрытое достижение'}</div>
+      <div class="tc-name">${titleTxt}</div>
+      <div class="tc-sub">${subTxt}</div>
     </div>
   </div>`;
 }
 function rTitlesAchievementsTab(){
-  return ACHIEVEMENTS_LIST.map(achievementCardHTML).join('');
+  // Открытые сначала, затем закрытые обычные, внизу секретные
+  const sorted = ACHIEVEMENTS_LIST.slice().sort((a, b) => {
+    const ua = S.achievements.includes(a.id) ? 0 : (a.secret ? 2 : 1);
+    const ub = S.achievements.includes(b.id) ? 0 : (b.secret ? 2 : 1);
+    return ua - ub;
+  });
+  return sorted.map(achievementCardHTML).join('');
 }
 function rTitlesScreen(){
+  try { syncAchievementsFromState(); } catch(e){}
   h(`<div class="screen">
     <div class="topbar"><button class="back" onclick="go(S.prevScreen||'profile')">‹</button>
       <h2 style="margin:0;font-size:20px">Титулы и бестиарий</h2>
