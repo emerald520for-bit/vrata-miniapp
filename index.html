@@ -9,11 +9,14 @@
 <!-- fonts.gstatic.com — реальный хост файлов шрифтов, а не только CSS; без этого preconnect
      соединение к нему открывается на кадр позже, шрифты чуть медленнее -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!-- Telegram Mini App SDK — должен грузиться максимально рано. Вне Telegram
-     (обычный браузер) объект window.Telegram просто не появится, весь код
-     ниже это учитывает и работает как обычная веб-страница. -->
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Неблокирующая загрузка Google Fonts: если оператор/ТСПУ задержит Google,
+     приложение всё равно откроется мгновенно на системном шрифте, без серого экрана. -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<!-- Telegram Mini App SDK — локальная копия на нашем сервере, чтобы старт не
+     зависел от доступности telegram.org у российских провайдеров. -->
+<script src="vendor/telegram-web-app.js"></script>
+<script>if(!(window.Telegram&&window.Telegram.WebApp)){document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');}</script>
 <style>
 /* ---- безопасные отступы ----
    Одного env(safe-area-inset-*) внутри Telegram НЕДОСТАТОЧНО, и это была
@@ -3082,11 +3085,11 @@ const inTelegram = !!(TG && TG.initData);
 
 /* ============ Умный автовыбор рабочего хоста API ============
    Часть российских провайдеров режет домен workers.dev, часть — Cloudflare ECH
-   на api.gatesyou.ru. Стартуем с основного домена api.gatesyou.ru, а при
+   на api.gatesyou.com. Стартуем с основного домена api.gatesyou.com, а при
    сетевой ошибке или зависании >3.5 с автоматически переключаемся на
    workers.dev (и наоборот), запоминая рабочий хост на всю сессию.
    Таймаут гарантирует, что ни один экран не зависнет в «Загружаю…» вечно. */
-const API_HOST_PRIMARY  = 'https://api.gatesyou.ru';
+const API_HOST_PRIMARY  = 'https://api.gatesyou.com';
 const API_HOST_FALLBACK = 'https://vrata-bot.emerald520for.workers.dev';
 const API_FAILOVER_MS   = 3500;
 const API_TOTAL_MS      = 9000;
@@ -3146,7 +3149,7 @@ function apiUrlFor(url){
    Мини-апп сам ничего не присылает — он только сообщает боту-воркеру на
    Cloudflare, во сколько (по UTC) написать пользователю. Сам пуш шлёт бот,
    по Cron Trigger, см. vrata-bot-worker.js. */
-const REMINDER_API_URL = 'https://api.gatesyou.ru/api/reminder';
+const REMINDER_API_URL = 'https://api.gatesyou.com/api/reminder';
 
 function localTimeToUTC(hhmm){
   if(!hhmm) return null;
@@ -3176,13 +3179,13 @@ function syncReminder(){
 // Фиксирует на сервере факт открытия мини-аппа (для /stats) — отдельно от
 // напоминаний, чтобы учитывать всех уникальных пользователей, а не только
 // тех, кто писал /start боту.
-const TRACK_API_URL = 'https://api.gatesyou.ru/api/track';
+const TRACK_API_URL = 'https://api.gatesyou.com/api/track';
 /* Событие воронки. Отправляется «в никуда»: ответ не ждём и ошибки гасим —
    аналитика не должна ни тормозить приложение, ни ломать его при отсутствии
    сети. Список названий закрыт на сервере, неизвестные там отбрасываются.
    Зачем это вообще: до сих пор про путь пользователя было известно только
    «зашёл» и «оплатил», а всё между — вслепую. */
-const EVENT_API_URL = 'https://api.gatesyou.ru/api/event';
+const EVENT_API_URL = 'https://api.gatesyou.com/api/event';
 /* Третий параметр — where — это метка врат ('E/1', 'E/exam'). Он появился
    отдельным полем, а не приклеенным к detail, по конкретной причине: в /cam
    причины сбоя камеры считаются группировкой ровно по detail, и стоило
@@ -3216,7 +3219,7 @@ function trackOpen(){
    (см. saveState()/applyStateFromRaw() выше), чтобы врата рангов D+ не
    мигали замком туда-сюда и чтобы подписчик не упирался в замок, если
    на секунду пропала сеть — см. isSubActive(). */
-const ME_API_URL = 'https://api.gatesyou.ru/api/me';
+const ME_API_URL = 'https://api.gatesyou.com/api/me';
 /* Единственное место, где ответ /api/me превращается в S.sub.
    Раньше его разбирали в трёх местах независимо, и два из них теряли
    payments — число оплат, от которого зависят титулы «Верный контракту».
@@ -3378,7 +3381,7 @@ const AB_IMG = {
 
    Экраны: 'abyss' (вкладки Босс / Оружие / Прогресс и внутренние страницы
    Помощник / Шахта / Батарея) и 'abyssFight' (бой с камерой). */
-const ABYSS_API_URL = 'https://api.gatesyou.ru/api/abyss';
+const ABYSS_API_URL = 'https://api.gatesyou.com/api/abyss';
 const AB = { st:null, cfg:null, loading:false, error:false, loadedAt:0, busy:false, fight:null, tickT:null };
 
 const AB_GEM_SVG = '<svg class="ab-gem-i" viewBox="0 0 16 16"><path d="M8 1l6 5-6 9-6-9z"/></svg>';
@@ -4538,26 +4541,26 @@ function recheckSubscriptionInSettings(){
    иначе это утопит лимит запросов воркера и D1. Сервер сам решает, в какой
    день/неделю (по UTC) записать очки, и перезаписывает, а не суммирует —
    повторная отправка того же числа ничего не задваивает. */
-const SCORE_API_URL = 'https://api.gatesyou.ru/api/score';
-const LEADERBOARD_API_URL = 'https://api.gatesyou.ru/api/leaderboard';
-const DROP_API_URL = 'https://api.gatesyou.ru/api/drop';
-const RAID_END_API_URL = 'https://api.gatesyou.ru/api/raid-end';
-const NAME_API_URL = 'https://api.gatesyou.ru/api/name';
-const ITEMS_API_URL = 'https://api.gatesyou.ru/api/items';
-const EQUIP_API_URL = 'https://api.gatesyou.ru/api/equip';
-const CRAFT_API_URL = 'https://api.gatesyou.ru/api/craft';
-const FORGE_FINISH_API_URL = 'https://api.gatesyou.ru/api/forge/finish';
-const ALCHEMY_API_URL = 'https://api.gatesyou.ru/api/alchemy';
-const DUNGEON_API_URL = 'https://api.gatesyou.ru/api/dungeon';
-const CHECKIN_API_URL = 'https://api.gatesyou.ru/api/checkin';
-const CHECKIN_CLAIM_API_URL = 'https://api.gatesyou.ru/api/checkin/claim';
-const RIFT_CLAIM_API_URL = 'https://api.gatesyou.ru/api/rift/claim';
-const PROFILE_API_URL = 'https://api.gatesyou.ru/api/profile';
-const STATE_API_URL = 'https://api.gatesyou.ru/api/state';
-const RESET_API_URL = 'https://api.gatesyou.ru/api/reset';
-const GUILD_API_URL  = 'https://api.gatesyou.ru/api/guild';
-const GUILDS_API_URL = 'https://api.gatesyou.ru/api/guilds';
-const RIFT_API_URL   = 'https://api.gatesyou.ru/api/rift';
+const SCORE_API_URL = 'https://api.gatesyou.com/api/score';
+const LEADERBOARD_API_URL = 'https://api.gatesyou.com/api/leaderboard';
+const DROP_API_URL = 'https://api.gatesyou.com/api/drop';
+const RAID_END_API_URL = 'https://api.gatesyou.com/api/raid-end';
+const NAME_API_URL = 'https://api.gatesyou.com/api/name';
+const ITEMS_API_URL = 'https://api.gatesyou.com/api/items';
+const EQUIP_API_URL = 'https://api.gatesyou.com/api/equip';
+const CRAFT_API_URL = 'https://api.gatesyou.com/api/craft';
+const FORGE_FINISH_API_URL = 'https://api.gatesyou.com/api/forge/finish';
+const ALCHEMY_API_URL = 'https://api.gatesyou.com/api/alchemy';
+const DUNGEON_API_URL = 'https://api.gatesyou.com/api/dungeon';
+const CHECKIN_API_URL = 'https://api.gatesyou.com/api/checkin';
+const CHECKIN_CLAIM_API_URL = 'https://api.gatesyou.com/api/checkin/claim';
+const RIFT_CLAIM_API_URL = 'https://api.gatesyou.com/api/rift/claim';
+const PROFILE_API_URL = 'https://api.gatesyou.com/api/profile';
+const STATE_API_URL = 'https://api.gatesyou.com/api/state';
+const RESET_API_URL = 'https://api.gatesyou.com/api/reset';
+const GUILD_API_URL  = 'https://api.gatesyou.com/api/guild';
+const GUILDS_API_URL = 'https://api.gatesyou.com/api/guilds';
+const RIFT_API_URL   = 'https://api.gatesyou.com/api/rift';
 
 /* ---- РАЗЛОМ ВРАТ ----
 
@@ -4584,9 +4587,9 @@ function loadRift(force){
     })
     .catch(()=>{});
 }
-const FRIENDS_API_URL = 'https://api.gatesyou.ru/api/friends';
-const SHOP_API_URL = 'https://api.gatesyou.ru/api/shop';
-const CHEST_OPEN_API_URL = 'https://api.gatesyou.ru/api/chest/open';
+const FRIENDS_API_URL = 'https://api.gatesyou.com/api/friends';
+const SHOP_API_URL = 'https://api.gatesyou.com/api/shop';
+const CHEST_OPEN_API_URL = 'https://api.gatesyou.com/api/chest/open';
 
 /* ============ ПРЕДМЕТЫ ============
    Инвентарь, в отличие от врат и уровня, живёт НА СЕРВЕРЕ — иначе его не
@@ -7814,7 +7817,7 @@ function showToast(msg){
 // короткие ссылки того же формата открываются, длинная — стабильно нет.
 // Название услуги и сборка параметров теперь живут только в воркере
 // (см. buildProdamusPayUrl), чтобы не держать две расходящиеся копии.
-const PAY_REDIRECT_URL = 'https://api.gatesyou.ru/api/pay';
+const PAY_REDIRECT_URL = 'https://api.gatesyou.com/api/pay';
 const SUBSCRIPTION_PRICE_RUB = 149; // базовая цена 30 дней; в чек цена уходит из воркера
 const SUBSCRIPTION_PLANS_UI = [
   { id:'12m', cls:'p12', title:'Год · 365 дней',  price:990, oldPrice:'1 788 ₽', sub:'', badge:'−45%',          badgeCls:'ok',   cta:'990 ₽ за 365 дней', color:'var(--ok)' },
@@ -7844,7 +7847,7 @@ let paywallWrap = null;
 let paywallLastUrl = null;
 let paywallResolving = false;
 /* Получаем короткую российскую ссылку Prodamus (https://link.payform.ru/?orderId=...)
-   через наш API (внутри мини-аппа работает автопереключение workers.dev ↔ api.gatesyou.ru).
+   через наш API (внутри мини-аппа работает автопереключение workers.dev ↔ api.gatesyou.com).
    Так внешний браузер на телефоне открывает напрямую российский Prodamus без VPN. */
 async function resolveDirectPayUrl(planId){
   const fallback = paymentUrlForCurrentUser(planId);
@@ -10044,7 +10047,7 @@ const POSE_LIBS = {
    и кэширует на границе сети.
    Ключевое свойство — этот домен для игрока заведомо достижим, иначе у него
    не работали бы ни подписка, ни рейтинг. */
-const LIB_MIRROR_BASE = 'https://api.gatesyou.ru/lib/';
+const LIB_MIRROR_BASE = 'https://api.gatesyou.com/lib/';
 /* Веса MoveNet с нашего воркера — см. маршрут /model/movenet/ в
    vrata-bot-worker.js. Отдаём только model.json, шарды tfjs запросит сам,
    разрешив их пути относительно него. */
@@ -10345,7 +10348,7 @@ function loadScriptOnce(src, timeoutMs){
   return p;
 }
 /* Загрузка с запасным источником и коротким таймаутом на внешний CDN (4 с):
-   если jsdelivr подвис на мобильной сети, сразу переключаемся на api.gatesyou.ru. */
+   если jsdelivr подвис на мобильной сети, сразу переключаемся на api.gatesyou.com. */
 async function loadScriptWithFallback(primary, fallback, tag){
   try{
     await loadScriptOnce(primary, 4000);
@@ -10545,7 +10548,7 @@ function openCamHelpModal(){
       <div style="display:flex;flex-direction:column;gap:8px">
         <div class="cam-step">
           <div class="cam-step-n">1</div>
-          <div class="cam-step-t">Разреши доступ к камере для <b>gatesyou.ru</b> в настройках браузера (значок замка рядом с адресом) или в настройках Telegram.</div>
+          <div class="cam-step-t">Разреши доступ к камере для <b>gatesyou.com</b> в настройках браузера (значок замка рядом с адресом) или в настройках Telegram.</div>
         </div>
         <div class="cam-step">
           <div class="cam-step-n">2</div>
@@ -10710,7 +10713,7 @@ function showCameraIntro(onDone){
       <div class="cam-ios-mock">
         <div class="cam-ios-cap">Следующим появится окно телефона</div>
         <div class="cam-ios-alert">
-          <div class="cam-ios-txt"><b>«gatesyou.ru»</b> запрашивает доступ к камере</div>
+          <div class="cam-ios-txt"><b>«gatesyou.com»</b> запрашивает доступ к камере</div>
           <div class="cam-ios-btns">
             <div class="cam-ios-no">Запретить</div>
             <div class="cam-ios-yes">Разрешить</div>
@@ -16895,7 +16898,7 @@ function pluralRuClient(n, forms){
    В зачёт идут только повторы, распознанные камерой: за результат даётся
    рейтинг, а кнопка ручного счёта дала бы до сорока нажатий в минуту. */
 const DUEL_SECONDS = 60;
-const DUEL_API_URL = 'https://api.gatesyou.ru/api/duel';
+const DUEL_API_URL = 'https://api.gatesyou.com/api/duel';
 // Отсчёт перед стартом минуты — время встать в упор после калибровки.
 const DUEL_COUNTDOWN_S = 3;
 
@@ -18364,7 +18367,7 @@ function toggleSetting(key, btn){
   saveState();
   if(key==='notifications') syncReminder();
 }
-const CHANNEL_OPTOUT_URL = 'https://api.gatesyou.ru/api/channel-optout';
+const CHANNEL_OPTOUT_URL = 'https://api.gatesyou.com/api/channel-optout';
 function toggleChannelMention(btn){
   if(!TG || !TG.initData){ showToast('Доступно только внутри Telegram'); return; }
   const hide = !S.settings.channelHide;
