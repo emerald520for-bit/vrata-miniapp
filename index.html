@@ -3540,6 +3540,114 @@ body.theme-crimson .nav.nav5 .nav-fight{
   display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;margin:8px 0 4px;cursor:pointer;
   border:1px solid rgba(245,194,66,.38);background:rgba(245,194,66,.12);color:#FDE68A;font-size:12px;font-weight:700;
 }
+/* ---- Трансмог («Облик»), чистая модель, рейтинг 2 строки, контрастный .av-badge ---- */
+.ht-mode-sw{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px;padding:4px;
+  border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+}
+.ht-mode-btn{
+  border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);
+  font-family:'Golos Text',sans-serif;font-weight:700;font-size:12.5px;padding:8px 6px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.ht-mode-btn.on{
+  background:linear-gradient(135deg,rgba(124,58,237,.36),rgba(99,102,241,.28));
+  border-color:rgba(167,139,250,.55);color:#fff;box-shadow:0 0 12px rgba(124,58,237,.24);
+}
+.ht-mode-cnt{
+  min-width:16px;height:16px;padding:0 5px;border-radius:999px;font-size:10px;font-weight:700;
+  background:rgba(245,194,66,.22);color:#FDE68A;border:1px solid rgba(245,194,66,.4);
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;
+}
+.ht-mode-hint{
+  font-size:11px;color:var(--muted);text-align:center;margin:0 0 10px;line-height:1.3;
+}
+.ht-slot-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;width:100%}
+.ht-slots-grid .ht-slot-k{padding-right:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht-slot-badges{
+  position:static;display:inline-flex;align-items:center;gap:3px;flex:none;pointer-events:none;
+}
+.ht-slot-badges .ht-qdot,.ht-slot-badges .ht-skin-dot{position:static;top:auto;right:auto}
+.ht-skin-dot{
+  font-size:9.5px;line-height:1;padding:1.5px 4px;border-radius:6px;
+  background:rgba(124,58,237,.32);border:1px solid rgba(167,139,250,.55);color:#EDE9FE;
+}
+.hb-ava.has-look{background:transparent!important;padding:0!important;overflow:visible!important}
+.ht-slot-wide{grid-column:1 / -1}
+.ht-dr-clear{
+  border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03);
+  color:var(--muted);padding:9px 10px;border-radius:10px;cursor:pointer;
+  font-size:12px;font-weight:600;text-align:center;width:100%;
+}
+.ht-dr-clear:active{background:rgba(255,255,255,.08)}
+.ht-dr-note{
+  font-size:11px;color:#C4B5FD;text-align:center;padding:8px 10px;border-radius:10px;
+  background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.32);cursor:pointer;
+}
+.other-av-head{display:flex;justify-content:center;margin:0 auto 10px}
+/* Рейтинг: Obsidian Glass, читаемый фиолетовый .lb-row.me, 2 строки титулов */
+.lb-row{
+  border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.045);
+  padding:10px 12px;gap:10px;align-items:center;
+}
+.lb-row.me{
+  background:linear-gradient(90deg,rgba(124,58,237,.30),rgba(88,28,135,.22));
+  border:1.5px solid rgba(167,139,250,.72);
+  box-shadow:0 0 18px rgba(124,58,237,.22);
+  color:#FFFFFF;
+}
+.lb-row.me .lb-rnk,.lb-row.me .lb-score,.lb-row.me .lb-name{color:#FFFFFF}
+.lb-row.me .lb-title,.lb-row.me .lb-tline-own{color:var(--gold)}
+.lb-row.me .lb-title-duel{color:#DDD6FE}
+.lb-row.me .lb-gtag{color:#67E8F9}
+.lb-title-stack{display:flex;flex-direction:column;gap:1px;margin-top:2px;min-width:0}
+.lb-tline{
+  font-size:10.5px;font-weight:700;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lb-tline-top{color:#DDD6FE}
+.lb-tline-own{color:var(--gold)}
+/* Контрастный значок аватара без тёмных квадратных углов на цветном фоне */
+#phone{isolation:isolate}
+#phone::before{z-index:0}
+.screen{z-index:auto}
+.av-core{background:#0B0A14}
+.av-aura{border-radius:50%}
+.lb-av-rank{z-index:3}
+/* ---- Герб гильдии ---- */
+.gd-hero-head{display:flex;align-items:center;gap:12px;min-width:0}
+.gd-hero-head-body{flex:1;min-width:0}
+.gd-crest-lg{
+  width:48px;height:48px;border-radius:12px;flex:none;overflow:hidden;padding:0;
+  border:1.5px solid rgba(245,194,66,.45);background:rgba(10,12,24,.85);
+  display:flex;align-items:center;justify-content:center;
+}
+.gd-crest-lg img{width:100%;height:100%;object-fit:cover;display:block}
+.gd-crest-lg.empty{
+  border:1.5px dashed rgba(167,139,250,.45);background:rgba(124,58,237,.12);
+  color:#C4B5FD;font-size:20px;cursor:pointer;
+}
+.gd-crest-lg.tap{cursor:pointer;position:relative}
+.gd-crest-sm{
+  width:26px;height:26px;border-radius:7px;flex:none;object-fit:cover;
+  border:1px solid rgba(245,194,66,.45);background:#0a0d1a;display:block;
+}
+.gd-card-top .gd-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-crest-row{
+  display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;
+  border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--text);cursor:pointer;text-align:left;margin-top:8px;
+}
+.gd-crest-row.on{border-color:rgba(245,194,66,.65);background:rgba(245,194,66,.10)}
+.gd-crest-row img{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;background:#0a0d1a}
+.gd-crest-meta{flex:1;min-width:0}
+.gd-crest-nm{font-size:13px;font-weight:700;color:var(--text);line-height:1.25;white-space:normal}
+.gd-crest-act{
+  font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;flex:none;
+  background:rgba(124,58,237,.24);border:1px solid rgba(167,139,250,.45);color:#EDE9FE;
+}
+.gd-crest-row.on .gd-crest-act{background:rgba(245,194,66,.18);border-color:rgba(245,194,66,.55);color:#FDE68A}
 </style>
 </head>
 <body>
@@ -5246,7 +5354,7 @@ const CHEST_OPEN_API_URL = 'https://api.gatesyou.com/api/chest/open';
    разойтись с ней при первой же правке баланса. */
 const Items = {
   have: null,      // { item_id: count } — null пока не загружено
-  equip: { weapon:null, armor:null, relic:null, aura:null, frame:null, avatar:null, skel_style:null },
+  equip: { weapon:null, armor:null, relic:null, aura:null, frame:null, avatar:null, skel_style:null, skin_weapon:null, skin_armor:null, skin_aura:null, skin_frame:null },
   qualities: {},
   smith: { xp:0, level:1, nextXp:25, prevXp:0, forgedTotal:0, masterTotal:0 },
   dungeonBest: { maxFloor:0, extractions:0, kills:0 },
@@ -5257,6 +5365,7 @@ const Items = {
   error: false,
   seen: true,      // смотрел ли инвентарь после последней находки (красная точка — только после реального дропа/сундука)
   drawerSlot: null,
+  hunterMode: 'gear',
   bagFilter: 'all',
   forgeTab: 'gear',
   forgeCat: 'all',
@@ -9847,7 +9956,7 @@ function hubHunterMood(){
   };
 }
 function hubHunterMiniStageHTML(moodKey){
-  const eq = (typeof Items !== 'undefined' && Items.equip) || {};
+  const eq = effectiveEquip(typeof Items !== 'undefined' ? Items.equip : null);
   const skin = (eq.armor && typeof HUNTER_ARMOR_SKINS !== 'undefined' && HUNTER_ARMOR_SKINS[eq.armor]) || null;
   const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
   const wpnId = eq.weapon && ITEM_IMAGES && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
@@ -9928,12 +10037,13 @@ function rHub(){
   const a = S.ans;
   const T = TRACKS[S.currentTrack] || TRACKS.strength;
   const nx = nextGateOf(S.currentTrack);
-  const eq = (typeof Items !== 'undefined' && Items.equip) || {};
+  const eq = effectiveEquip(typeof Items !== 'undefined' ? Items.equip : null);
   const today = (S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0);
   const todayLabel = today > 0
     ? `${today} повт.`
     : ((S.plankSecToday||0) > 0 ? fmtHold(S.plankSecToday) : '0 повт.');
-  const ava = (eq.avatar || eq.frame || eq.aura)
+  const hasLook = !!(eq.avatar || eq.frame || eq.aura);
+  const ava = hasLook
     ? avatarBadge({ size:42, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:a.name })
     : `<span class="hb-ava-l">${escapeHtml(((a.name||'?').trim().charAt(0)||'?').toUpperCase())}</span>`;
   const showFs = canTgFullscreen();
@@ -9947,7 +10057,7 @@ function rHub(){
   const shieldChipHTML = shieldCnt > 0 ? `<span class="hb-shield-tag" title="Щит серии">🛡 ×${shieldCnt}</span>` : '';
   const hubHeader = `<div class="hb-head has-utils">
     <button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
-      <span class="hb-ava">${ava}</span>
+      <span class="hb-ava${hasLook?' has-look':''}">${ava}</span>
       <span class="hb-who">
         <span class="hb-pmeta">
           <span class="hb-nm">${escapeHtml(a.name) || 'Охотник'}</span>
@@ -10291,11 +10401,20 @@ function lbTitleLineHTML(row){
   const own  = titleNameById(row.title_id);
   const tag  = row.guildTag;
   if(!duel && !own && !tag) return '';
+  const sep = '<span style="opacity:.4"> · </span>';
+  const hasTop = !!(tag || duel);
+  const stackTwo = hasTop && !!own && (!!duel || (String(tag||'').length + String(own||'').length > 18));
+  if(stackTwo){
+    const topParts = [];
+    if(tag)  topParts.push(`<span class="lb-gtag">[${escapeHtml(tag)}]</span>`);
+    if(duel) topParts.push(`<span class="lb-title-duel">${escapeHtml(duel)}</span>`);
+    return `<div class="lb-title-stack"><div class="lb-tline lb-tline-top">${topParts.join(sep)}</div><div class="lb-tline lb-tline-own">${escapeHtml(own)}</div></div>`;
+  }
   const parts = [];
   if(tag)  parts.push(`<span class="lb-gtag">[${escapeHtml(tag)}]</span>`);
   if(duel) parts.push(`<span class="lb-title-duel">${escapeHtml(duel)}</span>`);
   if(own)  parts.push(escapeHtml(own));
-  return `<div class="lb-title">${parts.join('<span style="opacity:.4"> · </span>')}</div>`;
+  return `<div class="lb-title">${parts.join(sep)}</div>`;
 }
 
 function titleNameById(id){
@@ -10510,12 +10629,23 @@ function openRelicModal(id){
   let action;
   if(r.owned){
     if(r.kind === 'gear' && r.slot){
-      const worn = Items.equip && Items.equip[r.slot] === r.id;
+      const isCosm = isCosmeticItem(itemDef(r.id) || r) || ['weapon','armor','aura','frame'].includes(r.slot);
+      const tSlot = isCosm && ['weapon','armor','aura','frame'].includes(r.slot) ? ('skin_' + r.slot) : r.slot;
+      const worn = Items.equip && (Items.equip[tSlot] === r.id || Items.equip[r.slot] === r.id);
       action = worn
-        ? `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${r.slot}',null)">Снять</button>`
-        : `<button class="btn" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${r.slot}','${r.id}')">Надеть</button>`;
+        ? `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${tSlot}',null)">${tSlot.startsWith('skin_')?'Снять облик':'Снять'}</button>`
+        : `<button class="btn" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${tSlot}','${r.id}')">${tSlot.startsWith('skin_')?'Надеть облик':'Надеть'}</button>`;
     } else if(r.kind === 'title'){
       action = `<button class="btn gold-btn" style="width:100%;margin-top:14px" onclick="S.selectedTitle='${r.id}';saveState();closeModal();showToast('Титул выбран!')">Выбрать титул</button>`;
+    } else if(r.kind === 'crest'){
+      if(Guild.data && Guild.data.isOwner){
+        const isWorn = Guild.data.crestId === r.id;
+        action = isWorn
+          ? `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal();setGuildCrest(null)">Снять с гильдии</button>`
+          : `<button class="btn gold-btn" style="width:100%;margin-top:14px" onclick="closeModal();setGuildCrest('${r.id}')">Поставить герб гильдии</button>`;
+      } else {
+        action = `<div class="shop-lock" style="color:var(--ok)">В коллекции ✓ · Устанавливается главой на экране «Гильдия»</div>`;
+      }
     } else {
       action = `<div class="shop-lock" style="color:var(--ok)">Уже в твоей коллекции ✓</div>`;
     }
@@ -13660,7 +13790,10 @@ function updateRepCounterDOM(){
    выше пятого означал бы, что слот не увидит почти никто, хотя предметы для
    него исправно падают. Итог: прошёл ранг E — полностью экипирован. */
 const SLOT_LEVELS = { weapon:1, aura:3, frame:5 };
-const SLOT_NAMES  = { weapon:'Оружие', armor:'Броня', relic:'Талисман', aura:'Аура', frame:'Рамка', avatar:'Лицо', skel_style:'Скелет' };
+const SLOT_NAMES  = {
+  weapon:'Оружие', armor:'Броня', relic:'Талисман', aura:'Аура', frame:'Рамка', avatar:'Аватар', skel_style:'Скелет',
+  skin_weapon:'Облик оружия', skin_armor:'Облик брони', skin_aura:'Облик ауры', skin_frame:'Облик рамки',
+};
 function slotUnlocked(slot){ return S.level >= (SLOT_LEVELS[slot]||1); }
 
 function pluralLoot(n){
@@ -14581,6 +14714,24 @@ function setInvTab(t){
   Items.drawerSlot = null;
   render();
 }
+function isCosmeticItem(def){
+  return Boolean(def && def.cosmeticOnly);
+}
+function effectiveEquip(eq){
+  eq = eq || {};
+  return {
+    weapon: eq.skin_weapon || eq.weapon || null,
+    armor:  eq.skin_armor  || eq.armor  || null,
+    aura:   eq.skin_aura   || eq.aura   || null,
+    frame:  eq.skin_frame  || eq.frame  || null,
+    avatar: eq.avatar || null,
+  };
+}
+function setHunterMode(mode){
+  Items.hunterMode = (mode === 'skin') ? 'skin' : 'gear';
+  Items.drawerSlot = null;
+  render({ keepScroll:true });
+}
 function openSlotDrawer(slot){
   Items.drawerSlot = slot;
   render({ keepScroll:true });
@@ -14591,42 +14742,65 @@ function closeSlotDrawer(){
 }
 
 function equipSlotDirect(slot, itemId){
-  const prev = Items.equip[slot] || null;
+  let targetSlot = slot;
+  if(itemId && ['weapon','armor','aura','frame'].includes(slot)){
+    const def = itemDef(itemId);
+    if(isCosmeticItem(def)) targetSlot = 'skin_' + slot;
+  }
+  const prev = Items.equip[targetSlot] || null;
   const next = (prev === itemId) ? null : itemId;
-  Items.equip[slot] = next;
+  Items.equip[targetSlot] = next;
   Items.drawerSlot = null;
   render({ keepScroll:true });
   if(!TG || !TG.initData) return;
   fetch(EQUIP_API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
-    body: JSON.stringify({ slot, item: next }),
+    body: JSON.stringify({ slot: targetSlot, item: next }),
   }).then(r=>{
-    if(!r.ok){ Items.equip[slot] = prev; render({ keepScroll:true }); showToast('Не удалось сохранить'); return; }
+    if(!r.ok){ Items.equip[targetSlot] = prev; render({ keepScroll:true }); showToast('Не удалось сохранить'); return; }
     if(Items.equip && Items.equip.weapon && Items.equip.armor && Items.equip.relic) unlockAchievement('fg_full_kit', true);
     loadItems(true);
-  }).catch(()=>{ Items.equip[slot] = prev; render({ keepScroll:true }); });
+  }).catch(()=>{ Items.equip[targetSlot] = prev; render({ keepScroll:true }); });
 }
 
-function hunterSlotBtnHTML(slot){
-  const eqId = Items.equip && Items.equip[slot];
+function hunterSlotBtnHTML(slot, extraCls){
+  const eq = Items.equip || {};
+  const isSkinSlot = slot.startsWith('skin_');
+  const eqId = eq[slot];
   const def = eqId ? itemDef(eqId) : null;
-  const q = eqId ? itemQuality(eqId) : 0;
+  const avDef = (slot === 'avatar' && eqId) ? shopAvatar(eqId) : null;
+  const q = (!isSkinSlot && slot !== 'avatar' && eqId) ? itemQuality(eqId) : 0;
   let ico = `<span style="color:var(--muted);font-size:18px;font-weight:500">+</span>`;
   if(slot === 'skel_style'){
     const col = eqId === 'skel_igris' ? '#FF5A5F' : eqId === 'skel_frost' ? '#58D5FF' : eqId === 'skel_monarch' ? '#F4C96B' : '#4CC9FF';
     ico = `<span class="ht-skel-swatch" style="background:${col};box-shadow:0 0 10px ${col}"></span>`;
+  } else if(slot === 'avatar'){
+    const avImg = eqId && AVATAR_IMAGES[eqId];
+    if(avImg) ico = `<img src="${avImg}" alt="" style="border-radius:50%">`;
   } else if(def){
     ico = itemIcon(def.id, 32);
   }
-  const qDot = (def && q > 0) ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
+  const hasSkinOverride = !isSkinSlot && ['weapon','armor','aura','frame'].includes(slot) && !!eq['skin_' + slot];
+  const hasQ = !!(def && q > 0);
+  const qDot = hasQ ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
+  const skinDot = hasSkinOverride ? `<span class="ht-skin-dot" title="Поверх надет облик">✨</span>` : '';
+  const badgesHTML = (skinDot || qDot) ? `<span class="ht-slot-badges">${skinDot}${qDot}</span>` : '';
   const slotLbl = SLOT_NAMES[slot] || slot;
-  return `<button class="ht-slot${def?' has':''}${q>0?' q-'+q:''}" onclick="openSlotDrawer('${slot}')" aria-label="${escapeHtml(slotLbl)}">
-    ${qDot}
-    <div class="ht-slot-ico">${ico}</div>
+  let valLbl = 'Пусто';
+  if(slot === 'avatar'){
+    valLbl = avDef ? escapeHtml(avDef.name) : (eqId ? 'Выбран' : 'Для профиля, топа и Арены');
+  } else if(isSkinSlot){
+    valLbl = def ? escapeHtml(def.name) : 'Как боевое';
+  } else if(def){
+    valLbl = escapeHtml(def.name);
+  }
+  const cls = `ht-slot${(def || (slot==='avatar' && eqId))?' has':''}${q>0?' q-'+q:''}${hasSkinOverride?' has-skin':''}${hasQ?' has-q':''}${extraCls?' '+extraCls:''}`;
+  return `<button class="${cls}" onclick="openSlotDrawer('${slot}')" aria-label="${escapeHtml(slotLbl)}">
+    <div class="ht-slot-ico"${slot==='avatar'?' style="border-radius:50%"':''}>${ico}</div>
     <div class="ht-slot-meta">
-      <span class="ht-slot-k">${escapeHtml(slotLbl)}</span>
-      <span class="ht-slot-lbl">${def ? escapeHtml(def.name) : 'Пусто'}</span>
+      <div class="ht-slot-top"><span class="ht-slot-k">${escapeHtml(slotLbl)}</span>${badgesHTML}</div>
+      <span class="ht-slot-lbl">${valLbl}</span>
     </div>
   </button>`;
 }
@@ -14634,6 +14808,8 @@ function hunterSlotBtnHTML(slot){
 function slotDrawerHTML(){
   const slot = Items.drawerSlot;
   if(!slot || !Items.catalog) return '';
+  const isSkinSlot = slot.startsWith('skin_');
+  const baseSlot = isSkinSlot ? slot.slice(5) : slot;
   const curId = Items.equip && Items.equip[slot];
   let rows = '';
   let footerBtn = `<button class="btn ghost" style="width:100%" onclick="closeSlotDrawer();setInvTab('forge')">Выковать новое в Кузне ›</button>`;
@@ -14642,7 +14818,7 @@ function slotDrawerHTML(){
     const owned = Items.ownedAvatars || [];
     const defs = (Items.catalog.avatars || []).filter(a => owned.includes(a.id));
     if(!defs.length){
-      rows = `<div class="inv-empty" style="padding:18px 0">У тебя пока нет купленных аватаров.<br>Их можно открыть в Таверне за эссенции.</div>`;
+      rows = `<div class="inv-empty" style="padding:18px 0">У тебя пока нет купленных аватаров.<br>Их можно открыть в Лавке за эссенции.</div>`;
     } else {
       rows = defs.map(a => {
         const worn = curId === a.id;
@@ -14651,17 +14827,45 @@ function slotDrawerHTML(){
           <div class="ht-slot-ico" style="border-radius:50%">${img ? `<img src="${img}" alt="">` : ''}</div>
           <div class="ht-dr-meta">
             <div class="ht-dr-nm">${escapeHtml(a.name)}</div>
-            <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.desc||'Аватар Таверны')}</div>
+            <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.desc||'Аватар для профиля, топа и Арены')}</div>
           </div>
           <span class="ht-dr-act">${worn ? 'Снять' : 'Надеть'}</span>
         </button>`;
       }).join('');
     }
-    footerBtn = `<button class="btn gold-btn" style="width:100%" onclick="closeSlotDrawer();openShop()">Открыть Таверну (аватары) ›</button>`;
-  } else {
-    const owned = (Items.catalog.gear || []).filter(g => g.slot === slot && itemCount(g.id) > 0);
+    footerBtn = `<button class="btn gold-btn" style="width:100%" onclick="closeSlotDrawer();openShop('avatars')">Открыть Лавку (аватары) ›</button>`;
+  } else if(isSkinSlot){
+    const RANK_VAL = { S:6, A:5, B:4, C:3, D:2, E:1 };
+    const owned = (Items.catalog.gear || [])
+      .filter(g => g.slot === baseSlot && itemCount(g.id) > 0)
+      .sort((a, b) => (isCosmeticItem(b) - isCosmeticItem(a)) || ((RANK_VAL[b.rank]||0) - (RANK_VAL[a.rank]||0)));
+    if(curId){
+      rows += `<button class="ht-dr-clear" onclick="equipSlotDirect('${slot}',null)">✕ Снять облик (показывать боевое снаряжение)</button>`;
+    }
     if(!owned.length){
-      rows = `<div class="inv-empty" style="padding:18px 0">В слоте «${SLOT_NAMES[slot]||slot}» пока нет предметов.<br>Добывай в Подземелье, во Вратах или куй в Кузне.</div>`;
+      rows += `<div class="inv-empty" style="padding:18px 0">Для слота «${SLOT_NAMES[slot]||slot}» пока нет предметов.<br>Косметику можно найти в Лавке и Пропуске.</div>`;
+    } else {
+      rows += owned.map(g => {
+        const worn = curId === g.id;
+        const cosm = isCosmeticItem(g);
+        const stTxt = cosm ? 'Косметический облик · статы не меняет' : 'Облик поверх брони · статы не меняет';
+        return `<button class="ht-dr-item${worn?' worn':''}" onclick="equipSlotDirect('${slot}','${g.id}')">
+          <div class="ht-slot-ico">${itemIcon(g.id, 40)}</div>
+          <div class="ht-dr-meta">
+            <div class="ht-dr-nm">${escapeHtml(g.name)} <span style="font-size:10px;color:var(--gold)">[${g.rank}]</span></div>
+            <div class="ht-dr-st" style="color:${cosm?'#C4B5FD':'var(--muted)'}">${escapeHtml(stTxt)}</div>
+          </div>
+          <span class="ht-dr-act">${worn ? 'Снять' : 'Надеть'}</span>
+        </button>`;
+      }).join('');
+    }
+    footerBtn = `<button class="btn gold-btn" style="width:100%" onclick="closeSlotDrawer();openShop('packs')">Открыть Лавку (облики и наборы) ›</button>`;
+  } else {
+    const allForSlot = (Items.catalog.gear || []).filter(g => g.slot === slot && itemCount(g.id) > 0);
+    const hasCosmetics = allForSlot.some(g => isCosmeticItem(g));
+    const owned = allForSlot.filter(g => !isCosmeticItem(g));
+    if(!owned.length){
+      rows = `<div class="inv-empty" style="padding:18px 0">В боевом слоте «${SLOT_NAMES[slot]||slot}» пока нет предметов.<br>Добывай в Подземелье, во Вратах или куй в Кузне.</div>`;
     } else {
       rows = owned.map(g => {
         const worn = curId === g.id;
@@ -14679,6 +14883,9 @@ function slotDrawerHTML(){
           <span class="ht-dr-act">${worn ? 'Снять' : 'Надеть'}</span>
         </button>`;
       }).join('');
+    }
+    if(hasCosmetics && ['weapon','armor','aura','frame'].includes(slot)){
+      rows += `<div class="ht-dr-note" onclick="closeSlotDrawer();setHunterMode('skin')">✨ Косметические облики — во вкладке «Облик» ›</div>`;
     }
   }
 
@@ -14707,10 +14914,21 @@ function applyWeaponBackImg(elId, wpnId){
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
       const idata = ctx.getImageData(0, 0, W, H), d = idata.data;
-      const r0 = d[0], g0 = d[1], b0 = d[2];
+      const corners = [0, (W - 1) * 4, ((H - 1) * W) * 4, (H * W - 1) * 4];
+      let r0 = 0, g0 = 0, b0 = 0;
+      for(const co of corners){ r0 += d[co]; g0 += d[co+1]; b0 += d[co+2]; }
+      r0 /= 4; g0 /= 4; b0 /= 4;
       const vis = new Uint8Array(W * H);
-      const q = [0, W - 1, (H - 1) * W, H * W - 1];
-      for(const s of q) vis[s] = 1;
+      const q = [];
+      const pushEdge = (x, y) => {
+        const p = y * W + x;
+        if(vis[p]) return;
+        const o = p * 4, r = d[o], g = d[o+1], b = d[o+2], a = d[o+3];
+        const lum = 0.299*r + 0.587*g + 0.114*b;
+        if(a < 20 || lum < 62){ vis[p] = 1; q.push(p); }
+      };
+      for(let x = 0; x < W; x++){ pushEdge(x, 0); pushEdge(x, H - 1); }
+      for(let y = 1; y < H - 1; y++){ pushEdge(0, y); pushEdge(W - 1, y); }
       for(let qi = 0; qi < q.length; qi++){
         const p = q[qi], lx = p % W, ly = (p / W) | 0;
         const o = p * 4; d[o + 3] = 0;
@@ -14719,10 +14937,51 @@ function applyWeaponBackImg(elId, wpnId){
           if(nx<0||nx>=W||ny<0||ny>=H) continue;
           const np = ny * W + nx;
           if(vis[np]) continue;
-          const no = np * 4;
-          const lum = 0.299*d[no] + 0.587*d[no+1] + 0.114*d[no+2];
-          const dist = Math.abs(d[no]-r0) + Math.abs(d[no+1]-g0) + Math.abs(d[no+2]-b0);
-          if((lum < 26 && dist < 44) || d[no+3] < 20){ vis[np] = 1; q.push(np); }
+          const no = np * 4, r = d[no], g = d[no+1], b = d[no+2], a = d[no+3];
+          const lum = 0.299*r + 0.587*g + 0.114*b;
+          const dist = Math.abs(r-r0) + Math.abs(g-g0) + Math.abs(b-b0);
+          const maxC = Math.max(r, g, b), minC = Math.min(r, g, b), sat = maxC - minC;
+          if(a < 20 || (lum < 38 && dist < 88) || (lum < 56 && dist < 68 && sat < 36 && maxC < 74)){
+            vis[np] = 1; q.push(np);
+          }
+        }
+      }
+      // 2-pass soft alpha feather on dark fringe pixels bordering cleared background
+      for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+          const p = y * W + x;
+          if(vis[p]) continue;
+          const o = p * 4;
+          if(d[o+3] === 0) continue;
+          let touch = false;
+          if(x>0 && vis[p-1]) touch = true;
+          else if(x<W-1 && vis[p+1]) touch = true;
+          else if(y>0 && vis[p-W]) touch = true;
+          else if(y<H-1 && vis[p+W]) touch = true;
+          if(!touch) continue;
+          const r = d[o], g = d[o+1], b = d[o+2];
+          const lum = 0.299*r + 0.587*g + 0.114*b;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if(lum < 48 && sat < 34){ d[o+3] = 0; }
+          else if(lum < 95){ d[o+3] = Math.min(d[o+3], Math.round(255 * Math.max(0, Math.min(1, (lum - 24) / 70)))); }
+        }
+      }
+      for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+          const p = y * W + x, o = p * 4;
+          if(d[o+3] === 0 || d[o+3] < 90) continue;
+          let touch = false;
+          if(x>0 && d[(p-1)*4+3] < 90) touch = true;
+          else if(x<W-1 && d[(p+1)*4+3] < 90) touch = true;
+          else if(y>0 && d[(p-W)*4+3] < 90) touch = true;
+          else if(y<H-1 && d[(p+W)*4+3] < 90) touch = true;
+          if(!touch) continue;
+          const r = d[o], g = d[o+1], b = d[o+2];
+          const lum = 0.299*r + 0.587*g + 0.114*b;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if(lum < 68 && sat < 32){
+            d[o+3] = Math.round(d[o+3] * Math.max(0, (lum - 28) / 40));
+          }
         }
       }
       ctx.putImageData(idata, 0, 0);
@@ -14770,46 +15029,52 @@ function toggleHood(btn){
 }
 function rHunterTabHTML(){
   const eq = Items.equip || {};
+  const eff = effectiveEquip(eq);
   const st = Items.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0, oreBonus:0 };
-  const avId = eq.avatar;
-  const avImg = avId && AVATAR_IMAGES[avId] ? AVATAR_IMAGES[avId] : null;
-  const skin = (eq.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eq.armor]) || null;
+  const skin = (eff.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eff.armor]) || null;
   const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
-  const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
-  const hoodHidden = isHoodHidden();
-  const wpnId = eq.weapon && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
+  const wpnId = eff.weapon && ITEM_IMAGES[eff.weapon] ? eff.weapon : null;
   if(wpnId) setTimeout(() => applyWeaponBackImg('htWpnBack', wpnId), 0);
+  const mode = (Items.hunterMode === 'skin') ? 'skin' : 'gear';
+  const activeSkinsCount = ['skin_weapon','skin_armor','skin_aura','skin_frame'].filter(k => !!eq[k]).length;
   const keys = itemCount('dungeon_key');
   const flasks = itemCount('blood_flask');
   const scrolls = itemCount('escape_scroll');
   const whet = itemCount('whetstone');
   const smith = Items.smith || { level:1 };
 
+  const slotsHTML = mode === 'skin'
+    ? `<div class="ht-slots-grid">
+        ${hunterSlotBtnHTML('skin_weapon')}
+        ${hunterSlotBtnHTML('skin_armor')}
+        ${hunterSlotBtnHTML('skin_aura')}
+        ${hunterSlotBtnHTML('skin_frame')}
+        ${hunterSlotBtnHTML('avatar', 'ht-slot-wide')}
+      </div>`
+    : `<div class="ht-slots-grid">
+        ${hunterSlotBtnHTML('weapon')}
+        ${hunterSlotBtnHTML('armor')}
+        ${hunterSlotBtnHTML('relic')}
+        ${hunterSlotBtnHTML('aura')}
+        ${hunterSlotBtnHTML('frame')}
+        ${hunterSlotBtnHTML('skel_style')}
+      </div>`;
+
   return `
-    <div class="ht-stage ht-stage-hero" style="--ht-aura:${auraTintCSS(eq.aura)}">
+    <div class="ht-stage ht-stage-hero" style="--ht-aura:${auraTintCSS(eff.aura)}">
       <div class="ht-fig-wrap">
         <div class="ht-fig-box">
           ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="htWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
           <img class="ht-fig-img" src="${bodySrc}" alt="Охотник">
-          ${avImg ? (hoodHidden
-            ? `<div class="ht-hood-ava open"><img src="${avImg}" alt=""></div>`
-            : `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">`) : ''}
-          <button class="ht-hood-hit" onclick="openSlotDrawer('avatar')" aria-label="Сменить лицо / аватар"></button>
-          <div class="ht-fig-btns">
-            <button class="ht-hood-tag" onclick="openSlotDrawer('avatar')">${avImg ? 'Лицо ✎' : 'Выбрать лицо ✎'}</button>
-            ${avImg ? `<button class="ht-hood-tag hood-btn${hoodHidden?' off':''}" onclick="toggleHood()" aria-label="Переключить капюшон">${hoodHidden ? 'Капюшон: Выкл' : 'Капюшон: Вкл'}</button>` : ''}
-          </div>
         </div>
       </div>
     </div>
-    <div class="ht-slots-grid">
-      ${hunterSlotBtnHTML('weapon')}
-      ${hunterSlotBtnHTML('armor')}
-      ${hunterSlotBtnHTML('relic')}
-      ${hunterSlotBtnHTML('aura')}
-      ${hunterSlotBtnHTML('frame')}
-      ${hunterSlotBtnHTML('skel_style')}
+    <div class="ht-mode-sw" role="tablist">
+      <button class="ht-mode-btn${mode==='gear'?' on':''}" onclick="setHunterMode('gear')" role="tab" aria-selected="${mode==='gear'}">⚔️ Снаряжение</button>
+      <button class="ht-mode-btn${mode==='skin'?' on':''}" onclick="setHunterMode('skin')" role="tab" aria-selected="${mode==='skin'}">✨ Облик${activeSkinsCount?` <span class="ht-mode-cnt">${activeSkinsCount}</span>`:''}</button>
     </div>
+    <div class="ht-mode-hint">${mode==='skin' ? 'Меняет внешний вид поверх снаряжения — статы не падают' : 'Боевые слоты дают статы в Подземелье'}</div>
+    ${slotsHTML}
 
     <div class="ht-stats">
       <div class="ht-st hp"><b>${st.maxHp}</b><span>Макс HP</span></div>
@@ -16593,9 +16858,11 @@ function rGuildPreview(){
       }
     }
 
+    const previewCrest = guildCrestImgHTML(g.crestId, '');
     body = `<div class="gd-hero">
-        <div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div>
-        <div class="gd-sub">${g.members} из ${g.slots} · сегодня тренировалось ${trainedToday}</div>
+        ${previewCrest
+          ? `<div class="gd-hero-head"><div class="gd-crest-lg">${previewCrest}</div><div class="gd-hero-head-body"><div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div><div class="gd-sub">${g.members} из ${g.slots} · сегодня тренировалось ${trainedToday}</div></div></div>`
+          : `<div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div><div class="gd-sub">${g.members} из ${g.slots} · сегодня тренировалось ${trainedToday}</div>`}
         <div class="gd-goal">
           <div class="gd-goal-top">
             <span>Общая цель недели</span>
@@ -16672,6 +16939,7 @@ function guildBrowseHTML(){
       return `<div class="gd-card ${can?'':'gd-full'}">
         <div class="gd-card-top" style="cursor:pointer" onclick="openGuildPreview(${g.id})">
           ${guildListBannerHTML(g.banner)}
+          ${guildCrestImgHTML(g.crestId, 'gd-crest-sm')}
           <span class="gd-tag">${escapeHtml(g.tag)}</span>
           <span class="gd-nm" style="font-weight:700">${escapeHtml(g.name)}</span>
         </div>
@@ -16819,7 +17087,8 @@ function guildMineHTML(g){
           onclick="rotateGuildInvite()">Обновить</button>
       </div>
     </div>
-    <button class="btn ghost" style="margin-top:10px" ${Guild.busy?'disabled':''} onclick="openGuildRename()">Переименовать</button>
+    <button class="btn ghost" style="margin-top:10px" ${Guild.busy?'disabled':''} onclick="openGuildCrestModal()">${g.crestId ? 'Сменить герб гильдии' : 'Установить герб гильдии'}</button>
+    <button class="btn ghost" style="margin-top:8px" ${Guild.busy?'disabled':''} onclick="openGuildRename()">Переименовать</button>
     ${chatLinked ? `<button class="btn ghost" style="margin-top:8px" ${Guild.busy?'disabled':''}
       onclick="confirmGuildChatUnlink()">Отвязать чат</button>` : ''}
     <button class="btn ghost" style="margin-top:8px;color:var(--danger);border-color:rgba(255,59,92,.35)" ${Guild.busy?'disabled':''}
@@ -16834,10 +17103,24 @@ function guildMineHTML(g){
         : `Прошлую неделю не добрали — ${g.last.reps} из ${g.last.goal}. Эта ещё в игре.`}
     </div>` : '';
 
+  const myCrestImg = guildCrestImgHTML(g.crestId, '');
+  const crestBox = myCrestImg
+    ? (g.isOwner
+        ? `<button class="gd-crest-lg tap" onclick="openGuildCrestModal()" title="Сменить герб гильдии" aria-label="Сменить герб гильдии">${myCrestImg}</button>`
+        : `<div class="gd-crest-lg">${myCrestImg}</div>`)
+    : (g.isOwner
+        ? `<button class="gd-crest-lg empty" onclick="openGuildCrestModal()" title="Выбрать герб гильдии" aria-label="Выбрать герб гильдии">🛡</button>`
+        : '');
+
   return `${warBlockHTML(g)}
     <div class="gd-hero">
-      <div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div>
-      <div class="gd-sub">${g.members} из ${g.slots} · сегодня тренировалось ${trainedToday}</div>
+      <div class="gd-hero-head">
+        ${crestBox}
+        <div class="gd-hero-head-body">
+          <div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div>
+          <div class="gd-sub">${g.members} из ${g.slots} · сегодня тренировалось ${trainedToday}</div>
+        </div>
+      </div>
       <div class="gd-goal">
         <div class="gd-goal-top">
           <span>Общая цель недели</span>
@@ -17070,6 +17353,58 @@ function openGuildCreate(){
   Guild.form = { name:'', tag:'', error:'' };
   showGuildForm('create');
 }
+const GUILD_CREST_FALLBACK = [
+  { id:'crest_wolf',           rank:'C', name:'Герб Белого Волка' },
+  { id:'crest_blades',         rank:'C', name:'Герб Скрещённых Клинков' },
+  { id:'crest_dragon',         rank:'B', name:'Герб Багрового Дракона' },
+  { id:'crest_crown',          rank:'A', name:'Герб Золотой Короны' },
+  { id:'crest_pack_sovereign', rank:'S', name:'Герб Монарха Теней' },
+];
+function guildCrestImgHTML(crestId, cls){
+  if(!crestId || !ITEM_IMAGES[crestId]) return '';
+  return `<img${cls ? ` class="${cls}"` : ''} src="${ITEM_IMAGES[crestId]}" alt="Герб">`;
+}
+function openGuildCrestModal(){
+  if(!Items.have && !Items.loading) loadItems(true);
+  const allCrests = (Items.catalog && Array.isArray(Items.catalog.crests) && Items.catalog.crests.length)
+    ? Items.catalog.crests
+    : GUILD_CREST_FALLBACK;
+  const shopOwned = new Set(((Shop.data && Shop.data.relics) || []).filter(r => r.kind==='crest' && r.owned).map(r => r.id));
+  const owned = allCrests.filter(c => itemCount(c.id) > 0 || shopOwned.has(c.id));
+  const cur = (Guild.data && Guild.data.crestId) || null;
+  let rows = '';
+  if(cur){
+    rows += `<button class="ht-dr-clear" style="margin-top:10px" onclick="setGuildCrest(null)">✕ Снять текущий герб</button>`;
+  }
+  if(!owned.length){
+    rows += `<div class="inv-empty" style="padding:18px 4px">У тебя пока нет гербов гильдии.<br>Их можно купить в Лавке за эссенции или получить в наборе «Наследие Монарха».</div>`;
+  } else {
+    rows += owned.map(c => {
+      const on = cur === c.id;
+      const ic = ITEM_IMAGES[c.id] ? `<img src="${ITEM_IMAGES[c.id]}" alt="">` : '';
+      return `<button class="gd-crest-row${on?' on':''}" onclick="setGuildCrest('${c.id}')">
+        ${ic}
+        <div class="gd-crest-meta">
+          <div class="gd-crest-nm">${escapeHtml(c.name)} <span style="font-size:10px;color:var(--gold)">[${escapeHtml(c.rank||'C')}]</span></div>
+        </div>
+        <span class="gd-crest-act">${on ? 'Установлен' : 'Выбрать'}</span>
+      </button>`;
+    }).join('');
+  }
+  showModal(`<div class="gd-modal">
+    <div style="font-family:Oswald,sans-serif;font-size:18px;color:var(--text);text-transform:uppercase">Герб гильдии</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4">Отображается в шапке гильдии, в профиле гильдии и в общем списке.</div>
+    ${rows}
+    <button class="btn gold-btn" style="width:100%;margin-top:14px" onclick="closeModal();openShop('avatars')">Открыть Лавку (гербы) ›</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Закрыть</button>
+  </div>`);
+}
+function setGuildCrest(crestId){
+  closeModal();
+  guildAction('/crest', { crestId: crestId || null }, () => {
+    showToast(crestId ? 'Герб гильдии установлен!' : 'Герб снят');
+  });
+}
 function openGuildRename(){
   Guild.form = { name: (Guild.data && Guild.data.name) || '', tag:'', error:'' };
   showGuildForm('rename');
@@ -17140,9 +17475,20 @@ function openItem(id, opts){
     } else {
       extra += whereToFarmHTML(id);
     }
+  } else if(owned && def.kind === 'crest'){
+    if(Guild.data && Guild.data.isOwner){
+      const isWorn = Guild.data.crestId === id;
+      extra = isWorn
+        ? `<button class="btn ghost" style="width:100%;margin-top:16px" onclick="closeModal();setGuildCrest(null)">Снять с гильдии</button>`
+        : `<button class="btn gold-btn" style="width:100%;margin-top:16px" onclick="closeModal();setGuildCrest('${id}')">Поставить герб гильдии</button>`;
+    } else {
+      extra = `<button class="btn ghost" style="width:100%;margin-top:16px" onclick="closeModal();openGuild()">Открыть раздел «Гильдия» ›</button>`;
+    }
   } else if(owned){
-    const worn = Items.equip && Items.equip[def.slot] === id;
-    extra = `<button class="btn" style="width:100%;margin-top:16px" onclick="closeModal();equipSlotDirect('${def.slot}','${id}')">${worn?'Снять':'Надеть'}</button>`;
+    const isCosm = isCosmeticItem(def) && ['weapon','armor','aura','frame'].includes(def.slot);
+    const tSlot = isCosm ? ('skin_' + def.slot) : def.slot;
+    const worn = Items.equip && Items.equip[tSlot] === id;
+    extra = `<button class="btn" style="width:100%;margin-top:16px" onclick="closeModal();equipSlotDirect('${tSlot}','${id}')">${isCosm?(worn?'Снять облик':'Надеть облик'):(worn?'Снять':'Надеть')}</button>`;
   }
   const q = inspectOnly ? (Number(opts.quality) || 0) : itemQuality(id);
   let rawSt = def.stats || def.baseComputed;
@@ -17395,20 +17741,19 @@ function rOtherProfile(){
   } else {
     const title = d.titleId ? TITLES_LIST.find(t=>t.id===d.titleId) : null;
     const eq = d.equip || {};
+    const eff = effectiveEquip(eq);
     const st = d.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0, oreBonus:0 };
-    const avId = eq.avatar;
-    const avImg = avId && AVATAR_IMAGES[avId] ? AVATAR_IMAGES[avId] : null;
-    const skin = (eq.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eq.armor]) || null;
+    const skin = (eff.armor && HUNTER_ARMOR_SKINS && HUNTER_ARMOR_SKINS[eff.armor]) || null;
     const bodySrc = skin ? skin.body : HUNTER_SILHOUETTE_IMG;
-    const hoodSrc = skin ? skin.hood : HUNTER_HOOD_OVERLAY_IMG;
-    const hoodHidden = !!eq.hide_hood;
-    const wpnId = eq.weapon && ITEM_IMAGES[eq.weapon] ? eq.weapon : null;
+    const wpnId = eff.weapon && ITEM_IMAGES[eff.weapon] ? eff.weapon : null;
     if(wpnId) setTimeout(() => applyWeaponBackImg('otherWpnBack', wpnId), 0);
     const smithLvl = (d.smith && d.smith.level) || 1;
     const bestFloor = (d.dungeonBest && d.dungeonBest.maxFloor) || 0;
     const pct = d.total ? Math.round(d.collected / d.total * 100) : 0;
+    const hasPortrait = !!(eff.avatar || eff.frame || eff.aura);
     body = `
       <div style="text-align:center;margin:2px 0 12px">
+        ${hasPortrait ? `<div class="other-av-head">${avatarBadge({ size:68, avatar:eff.avatar, frame:eff.frame, aura:eff.aura, name:d.name })}</div>` : ''}
         <div style="font-size:20px;font-weight:700">${escapeHtml(d.name||'Безымянный')}</div>
         <div class="sub" style="font-size:12.5px;margin-top:3px">
           Ранг ${escapeHtml(d.rank||'E')}${d.level>1 ? ' · Уровень '+d.level : ''}${d.streak>1 ? ' · серия '+d.streak : ''}
@@ -17419,7 +17764,7 @@ function rOtherProfile(){
         </div>
       </div>
 
-      <div class="ht-stage" style="--ht-aura:${auraTintCSS(eq.aura)}">
+      <div class="ht-stage" style="--ht-aura:${auraTintCSS(eff.aura)}">
         <div class="ht-col">
           ${otherSlotCardHTML(d, 'weapon')}
           ${otherSlotCardHTML(d, 'armor')}
@@ -17429,9 +17774,6 @@ function rOtherProfile(){
           <div class="ht-fig-box">
             ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="otherWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
             <img class="ht-fig-img" src="${bodySrc}" alt="Охотник">
-            ${avImg ? (hoodHidden
-              ? `<div class="ht-hood-ava open"><img src="${avImg}" alt=""></div>`
-              : `<div class="ht-hood-ava"><img src="${avImg}" alt=""></div><img class="ht-hood-mask" src="${hoodSrc}" alt="">`) : ''}
           </div>
         </div>
         <div class="ht-col">
@@ -18499,9 +18841,9 @@ function rDuel(){
     <div class="ae-vs">
       <div class="L"></div><div class="R"></div><div class="dt"></div><div class="ln"></div>
       <div class="in">
-        <div class="ae-av" style="left:12px">${avatarBadge({ size:40,
-          avatar: Items.equip && Items.equip.avatar, frame: Items.equip && Items.equip.frame,
-          aura: Items.equip && Items.equip.aura, name: S.ans.name })}</div>
+        <div class="ae-av" style="left:12px">${(()=>{ const meEff = effectiveEquip(Items.equip); return avatarBadge({ size:40,
+          avatar: meEff.avatar, frame: meEff.frame,
+          aura: meEff.aura, name: S.ans.name }); })()}</div>
         <div class="nm" style="left:12px;top:64px">Ты</div>
         ${myLine ? `<div class="nm e" style="left:12px;top:81px">${escapeHtml(myLine)}</div>` : ''}
         <div class="sc" style="left:64px" id="duelMyReps">${d.reps}</div>
@@ -18726,7 +19068,7 @@ function rDuelResult(){
     : out === 'win' ? 'Победа' : out === 'loss' ? 'Поражение' : out === 'draw' ? 'Ничья' : 'Засчитано';
   const stampCol = out === 'win' ? 'var(--mana)' : (out === 'loss' || r.error) ? 'var(--danger)' : 'var(--text)';
   const lost = out === 'loss';
-  const me = Items.equip || {};
+  const me = effectiveEquip(Items.equip);
   const g = r.ghost || null;
   const oppName = r.oppName || (g && g.name) || (g ? 'Твой рекорд' : 'Соперник');
   const oppBot = !!(r.oppBot || (g && g.bot));
@@ -19497,7 +19839,7 @@ function rRename(){
 
 function rProfile(){
   const a = S.ans;
-  const eq = Items.equip || {};
+  const eq = effectiveEquip(Items.equip);
   const hasLook = !!(eq.avatar || eq.frame || eq.aura);
   const t = selectedTitleObj();
   h(`<div class="screen pf">
@@ -19632,6 +19974,7 @@ const TITLE_CAT_LABELS = {
   rank:'За зачистку ранга', trial:'За боссов испытаний', exam:'За боссов экзамена',
   combo:'Сводные титулы', bestiary_group:'За бестиарий', situational:'Ситуативные',
   streak:'За серию тренировок', contract:'За контракт', rift:'За разлом врат',
+  shop:'За Лавку', season:'За Сезоны', pack:'Из косметических наборов',
 };
 function titleCardHTML(t){
   const unlocked = isTitleUnlocked(t);
@@ -19840,10 +20183,6 @@ function rSettings(){
       <button class="toggle-row" onclick="toggleChannelMention(this)">
         <span>Упоминать меня в канале проекта</span>
         <span class="toggle-pill ${st.channelHide?'':'on'}">${st.channelHide?'ВЫКЛ':'ВКЛ'}</span>
-      </button>
-      <button class="toggle-row" onclick="toggleHood(this)">
-        <span>Капюшон на Охотнике</span>
-        <span class="toggle-pill ${isHoodHidden()?'':'on'}">${isHoodHidden()?'ВЫКЛ':'ВКЛ'}</span>
       </button>
       <button class="toggle-row" onclick="go('instructions')">
         <span>Инструкции</span>
