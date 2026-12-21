@@ -2897,6 +2897,649 @@ svg.abf-win-img{height:70%}
 .rift-rew-chips{display:flex;flex-wrap:wrap;gap:5px}
 .rift-rew-chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel-2);border:1px solid rgba(233,184,97,.35);padding:3px 7px 3px 4px;font-size:11px;color:var(--text)}
 .rift-rew-chip img{width:16px;height:16px;object-fit:contain}
+
+/* =====================================================================
+   OBSIDIAN LIQUID GLASS (Style A) + DYNAMIC CRIMSON MONARCH (Style C)
+   Утверждённая дизайн-система · декабрь 2026
+   Активируется поверх темы: A по умолчанию, C (body.theme-crimson) —
+   на Красных вратах/экзаменах, Арене теней и боссах Подземелья.
+   ===================================================================== */
+:root{
+  --void:#07080D;
+  --panel:rgba(255,255,255,.055);
+  --panel-2:rgba(124,58,237,.14);
+  --panel-solid:#10121E;
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(167,139,250,.28);
+  --mana:#7C3AED;
+  --mana-2:#5B21B6;
+  --sys:#A78BFA;
+  --gold:#F59E0B;
+  --ok:#10B981;
+  --danger:#E11D48;
+  --text:#F5F7FF;
+  --muted:rgba(226,232,240,.60);
+  --glass-blur:blur(18px) saturate(145%);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.11);
+  --btn-glow:0 10px 26px rgba(124,58,237,.34),inset 0 1px 0 rgba(255,255,255,.26);
+  --orb-1:rgba(124,58,237,.24);
+  --orb-2:rgba(56,189,248,.11);
+  --orb-3:rgba(16,185,129,.07);
+}
+body.theme-crimson{
+  --void:#080609;
+  --panel:rgba(255,255,255,.05);
+  --panel-2:rgba(225,29,72,.14);
+  --panel-solid:#180C12;
+  --line:rgba(244,63,94,.22);
+  --line-2:rgba(251,113,133,.34);
+  --mana:#E11D48;
+  --mana-2:#9F1239;
+  --sys:#FDA4AF;
+  --btn-glow:0 10px 28px rgba(225,29,72,.40),inset 0 1px 0 rgba(255,255,255,.24);
+  --orb-1:rgba(225,29,72,.28);
+  --orb-2:rgba(159,18,57,.22);
+  --orb-3:rgba(245,158,11,.08);
+}
+
+html,body{background:var(--void);color:var(--text);transition:background-color .28s ease}
+body{font-family:'Golos Text',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#phone{background:var(--void);overflow-x:hidden}
+#phone::before{
+  opacity:1;
+  background-color:rgba(7,8,13,.80);
+  background-image:
+    radial-gradient(64% 42% at 16% 6%,var(--orb-1),transparent 70%),
+    radial-gradient(56% 36% at 88% 18%,var(--orb-2),transparent 72%),
+    radial-gradient(52% 40% at 52% 96%,var(--orb-3),transparent 72%),
+    linear-gradient(180deg,rgba(7,8,13,.45) 0%,rgba(7,8,13,.84) 55%,rgba(7,8,13,.96) 100%);
+  background-size:100% 100%;
+  transition:background .35s ease;
+}
+body.theme-crimson #phone::before{
+  background-color:rgba(8,6,9,.82);
+  background-image:
+    radial-gradient(68% 44% at 50% 0%,var(--orb-1),transparent 70%),
+    radial-gradient(54% 38% at 12% 34%,var(--orb-2),transparent 72%),
+    radial-gradient(50% 36% at 90% 82%,var(--orb-3),transparent 72%),
+    linear-gradient(180deg,rgba(14,6,10,.46) 0%,rgba(8,6,9,.86) 55%,rgba(8,6,9,.97) 100%);
+}
+.mono,.hb-pstats,.ht-st b,.pw-forecast .pv,.pw-plan-p,.dg-stat,.loot .v,.ms-stat b,.ms-prog-lbl{font-variant-numeric:tabular-nums}
+h1,h2,.display{font-family:Oswald,'Golos Text',sans-serif;font-weight:600;letter-spacing:.025em}
+.sub{color:var(--muted)}
+
+/* ---- Кнопки: luminous rounded Liquid Glass ---- */
+.btn{
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(135deg,var(--mana) 0%,var(--mana-2) 100%);
+  color:#FFFFFF;
+  font-family:'Golos Text',system-ui,sans-serif;
+  font-weight:700;
+  text-transform:none;
+  letter-spacing:.01em;
+  font-size:15px;
+  padding:14px 18px;
+  box-shadow:var(--btn-glow);
+  transition:transform .14s ease,box-shadow .2s ease,opacity .2s ease,background .2s ease;
+}
+.btn:active{transform:scale(.978);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.gold-btn{
+  background:linear-gradient(135deg,#FBBF24 0%,#D97706 100%);
+  color:#171005;
+  border-color:rgba(255,244,210,.42);
+  box-shadow:0 10px 26px rgba(245,158,11,.32),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn.ghost{
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line);
+  color:var(--text);
+  box-shadow:var(--glass-hi);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  font-family:'Golos Text',system-ui,sans-serif;
+  font-weight:600;
+  font-size:14px;
+  letter-spacing:.005em;
+}
+.btn.ghost:active{transform:scale(.98);background:rgba(255,255,255,.11)}
+.btn.ghost.ok{border-color:rgba(16,185,129,.34);background:rgba(16,185,129,.11);color:#A7F3D0}
+.back,.icon-btn{
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.06);
+  color:var(--text);
+  box-shadow:var(--glass-hi);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  transition:transform .14s ease,background .18s ease;
+}
+.back:active,.icon-btn:active{transform:scale(.94);background:rgba(255,255,255,.12)}
+.progress{border-radius:999px;background:rgba(255,255,255,.08);height:6px;overflow:hidden}
+.progress i{border-radius:999px;background:linear-gradient(90deg,var(--mana),var(--sys));box-shadow:0 0 12px rgba(124,58,237,.45)}
+.chip{
+  border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.045);
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:600;font-size:13px;
+}
+.chip.sel{border-color:var(--line-2);color:var(--text);background:var(--panel-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.opt{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.045);box-shadow:var(--glass-hi)}
+.opt.sel{background:var(--panel-2);border-color:var(--sys);color:var(--text);box-shadow:0 0 0 1px rgba(167,139,250,.28),var(--glass-hi)}
+.opt.sel .side{color:rgba(226,232,240,.72)}
+input.field{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text)}
+input.field:focus{border-color:var(--sys);box-shadow:0 0 0 3px rgba(124,58,237,.22);outline:none}
+.plan-day{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.045)}
+.plan-day.sel{background:var(--panel-2);border-color:var(--sys);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.plan-day.sel .s{color:rgba(226,232,240,.72)}
+.wheel-highlight{border-radius:12px;border-color:var(--line-2);background:var(--panel-2)}
+
+/* ---- Окно Системы: чистое тёмное стекло 22px (без SVG-завитков) ---- */
+.syswin{
+  border-radius:22px;
+  color:var(--text);
+  border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(165deg,rgba(24,26,42,.92) 0%,rgba(12,13,22,.95) 100%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:0 20px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);
+  padding:18px;
+}
+body.theme-crimson .syswin{
+  border-color:rgba(244,63,94,.28);
+  background:linear-gradient(165deg,rgba(36,14,22,.93) 0%,rgba(14,8,12,.96) 100%);
+  box-shadow:0 20px 54px rgba(0,0,0,.62),0 0 36px rgba(225,29,72,.12),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.syswin::before,.syswin::after{display:none!important}
+.syswin .sub{color:var(--muted)}
+.syswin b,.syswin strong{color:var(--text)}
+.sys-tag{color:var(--sys);font-family:'Golos Text',system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.sys-tag .bang{border-radius:6px;border-color:currentColor;color:inherit;animation:none}
+
+/* ---- Нижняя панель: парящая стеклянная капсула (floating pill dock) ---- */
+.nav.nav5{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(10px + var(--sa-bottom));
+  width:calc(100% - 24px);
+  max-width:406px;
+  display:grid;
+  grid-template-columns:1fr 1fr 64px 1fr 1fr;
+  align-items:center;
+  gap:2px;
+  padding:6px 8px;
+  border-radius:26px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(15,17,28,.78);
+  -webkit-backdrop-filter:blur(26px) saturate(165%);
+  backdrop-filter:blur(26px) saturate(165%);
+  box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);
+  z-index:30;
+}
+body.theme-crimson .nav.nav5{
+  border-color:rgba(244,63,94,.24);
+  background:rgba(20,10,14,.82);
+}
+.nav.nav5 button{
+  border:none;background:none;border-radius:18px;box-shadow:none;
+  padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:rgba(226,232,240,.58);
+  font-family:'Golos Text',system-ui,sans-serif;font-size:10.5px;letter-spacing:.01em;text-transform:none;font-weight:600;min-width:0;
+  transition:color .18s ease,background .18s ease,transform .14s ease;
+}
+.nav.nav5 .nb:active{transform:scale(.93)}
+.nav.nav5 .nb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.nav.nav5 .nb.on{color:#FFFFFF;background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.nav.nav5 .nav-fight{
+  justify-self:center;position:relative;top:0;transform:none!important;
+  width:50px;height:50px;border-radius:50%;padding:0;margin:0;
+  background:linear-gradient(135deg,var(--mana) 0%,var(--mana-2) 100%);
+  color:#FFFFFF;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 22px rgba(124,58,237,.52),inset 0 1px 0 rgba(255,255,255,.35);
+  justify-content:center;
+}
+body.theme-crimson .nav.nav5 .nav-fight{
+  box-shadow:0 8px 24px rgba(225,29,72,.58),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.nav.nav5 .nav-fight svg{width:22px;height:22px;stroke:none;fill:#FFFFFF}
+.nav.nav5 .nav-fight:active{transform:scale(.91)!important}
+.nav.nav5 .nav-fight.on{background:linear-gradient(135deg,#FFFFFF 0%,#DDD6FE 100%);color:#0B0A10}
+.nav.nav5 .nav-fight.on svg{fill:#0B0A10}
+.nav-spacer{height:calc(92px + var(--sa-bottom))}
+
+/* ---- Хаб (Штаб Охотника) ---- */
+.hb{padding-bottom:10px}
+.hb-pbar{
+  border-radius:18px;border:1px solid var(--line);
+  background:var(--panel);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+}
+.hb-ava{border-radius:14px;clip-path:none!important;background:linear-gradient(135deg,var(--mana),var(--sys));padding:2px}
+.hb-ava .hb-ava-l{border-radius:12px;background:var(--panel-solid);width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.hb-prank{border-radius:999px;background:var(--panel-2);border:1px solid var(--line-2);color:var(--sys);padding:2px 8px;font-family:'Golos Text',sans-serif;font-weight:700;font-size:10.5px}
+.hb-pxp{border-radius:999px;background:rgba(255,255,255,.08)}
+.hb-pxp i{border-radius:999px;background:linear-gradient(90deg,var(--mana),var(--sys))}
+.hb-fs-btn{
+  border-radius:14px;border:1px solid var(--line);background:var(--panel);
+  box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  font-family:'Golos Text',sans-serif;font-weight:600;
+}
+.hb-term,.hb-first,.hb-first-note{
+  border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(165deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.03) 100%);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:0 16px 36px rgba(0,0,0,.32),var(--glass-hi);
+}
+.hb-term::before,.hb-term::after,.hb-first::before,.hb-first::after{display:none!important}
+.hb-mood-pill{border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-family:'Golos Text',sans-serif;font-weight:600;letter-spacing:.02em}
+.hb-mood-pill.charged{border-color:rgba(16,185,129,.34);background:rgba(16,185,129,.12);color:#A7F3D0}
+.hb-mood-pill.tired{border-color:rgba(244,63,94,.34);background:rgba(225,29,72,.14);color:#FECDD3}
+.hb-term-map{border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:4px 10px;font-family:'Golos Text',sans-serif;font-weight:600;color:var(--muted)}
+.hb-ex{
+  display:grid;grid-template-columns:1.10fr 1.24fr .76fr .82fr;
+  border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);
+  padding:3px;gap:2px;
+}
+.hb-ex-b{
+  border-radius:11px;border:none;background:transparent;color:var(--muted);
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:600;font-size:11.2px;text-transform:none;letter-spacing:-.01em;
+  padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:clip;
+  transition:all .18s ease;
+}
+.hb-ex-b.on{
+  background:rgba(255,255,255,.13);color:#FFFFFF;
+  box-shadow:0 2px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.hb-hero-stage{
+  border-radius:18px;border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle at 50% 62%,rgba(124,58,237,.22),rgba(255,255,255,.02) 72%);
+}
+.hb-gate-prog{border-radius:999px;background:rgba(255,255,255,.09);height:5px}
+.hb-gate-prog i{border-radius:999px;background:linear-gradient(90deg,var(--mana),var(--sys))}
+.hb-mt-c{border-radius:12px;border:1px solid var(--line);background:var(--panel);font-family:'Golos Text',sans-serif;font-weight:600}
+.hb-mt-c.on{border-color:var(--line-2);background:var(--panel-2);color:#fff}
+.hb-lbl{font-family:'Golos Text',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
+
+/* Спокойное изумрудное стекло для дейлика (убираем кричащий белый shadow) */
+.chk-bar{
+  border-radius:16px;border:1px solid var(--line);
+  background:var(--panel);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+}
+.chk-bar.claim{
+  background:linear-gradient(135deg,rgba(16,185,129,.26) 0%,rgba(5,150,105,.18) 100%);
+  border:1px solid rgba(52,211,153,.42);
+  color:#ECFDF5;
+  box-shadow:0 8px 24px rgba(16,185,129,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  animation:none;
+}
+.chk-bar.claim .chk-bar-t{color:#FFFFFF}
+.chk-bar.claim .chk-bar-s{color:rgba(209,250,229,.84)}
+.chk-bar.claim .chk-bar-r{
+  background:rgba(16,185,129,.90);color:#042419;border-radius:999px;padding:5px 11px;font-weight:700;font-size:11px;
+}
+.chk-drawer{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-top:6px}
+.chk-cell{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.chk-cell.done{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.12)}
+.chk-cell.cur{border-color:var(--line-2);background:var(--panel-2)}
+
+/* 2×2 режимы и док */
+.hb-mode{
+  border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+  transition:transform .14s ease,border-color .18s ease;
+}
+.hb-mode:active{transform:scale(.97)}
+.hb-mode.ready,.hb-mode.active-run{border-color:rgba(245,158,11,.36)}
+.hb-mode.active-run{border-color:rgba(16,185,129,.42)}
+.hb-mode-t{font-family:'Golos Text',sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:14.5px}
+.hb-dbtn{
+  border-radius:16px;border:1px solid var(--line);
+  background:var(--panel);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+  font-family:'Golos Text',sans-serif;font-weight:600;text-transform:none;letter-spacing:0;
+  transition:transform .14s ease;
+}
+.hb-dbtn:active{transform:scale(.95)}
+.hb-badge{border-radius:999px}
+
+/* ---- Вкладка «Охотник»: подиум по центру + 2×3 широкие карточки ---- */
+.ht-tabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+  padding:3px;border-radius:14px;background:rgba(0,0,0,.30);border:1px solid var(--line);
+}
+.ht-tab{
+  border-radius:11px;border:none;background:transparent;color:var(--muted);
+  font-family:'Golos Text',sans-serif;font-weight:600;font-size:12.5px;text-transform:none;letter-spacing:0;
+}
+.ht-tab.on{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.ht-stage.ht-stage-hero{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 12px 10px;border:none;border-radius:24px;
+  background:radial-gradient(62% 68% at 50% 56%,var(--ht-aura,rgba(124,58,237,.24)),transparent 76%);
+  margin:6px 0 10px;position:relative;overflow:visible;
+}
+.ht-stage-hero .ht-fig-wrap{width:100%;display:flex;justify-content:center}
+.ht-stage-hero .ht-fig-box{width:min(218px,64vw);height:262px;position:relative;margin:0 auto}
+.ht-stage-hero .ht-hood-tag{
+  border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(12,14,24,.74);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  font-family:'Golos Text',sans-serif;font-weight:600;font-size:11px;
+  padding:5px 10px;
+}
+.ht-slots-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;
+}
+.ht-slots-grid .ht-slot{
+  display:flex;flex-direction:row;align-items:center;gap:9px;
+  width:100%;min-height:58px;padding:8px 10px;text-align:left;
+  border-radius:16px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+  position:relative;overflow:hidden;
+  transition:transform .14s ease,border-color .18s ease;
+}
+.ht-slots-grid .ht-slot:active{transform:scale(.97)}
+.ht-slots-grid .ht-slot.has{border-color:rgba(167,139,250,.28);background:rgba(124,58,237,.10)}
+.ht-slots-grid .ht-slot-ico{width:38px;height:38px;border-radius:11px;flex:none;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.ht-slots-grid .ht-slot-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.ht-slots-grid .ht-slot-k{font-family:'Golos Text',system-ui,sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.1;padding-right:28px}
+.ht-slots-grid .ht-slot-lbl{
+  font-family:'Golos Text',system-ui,sans-serif!important;
+  font-size:11.8px!important;font-weight:600;color:var(--text);line-height:1.2;
+  text-transform:none!important;letter-spacing:-.01em!important;
+  max-width:none!important;white-space:normal!important;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left;
+}
+.ht-slots-grid .ht-qdot{top:6px;right:7px;border-radius:6px;font-size:8px;padding:1.5px 4.5px;font-family:'Golos Text',sans-serif;font-weight:700}
+.ht-stats{gap:6px}
+.ht-st{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.045);box-shadow:var(--glass-hi)}
+.ht-belt{
+  border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi);
+}
+.ht-belt-go{border-radius:12px;background:linear-gradient(135deg,var(--mana),var(--mana-2));color:#fff;font-family:'Golos Text',sans-serif;font-weight:700;border:1px solid rgba(255,255,255,.16)}
+.ht-bchip{border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.26)}
+
+/* ---- Подземелье, Кузня, Бездна, Арена, Профиль, Победа, Сундуки ---- */
+.dg-cell{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.045);overflow:hidden}
+.dg-cell.boss{border-color:rgba(244,63,94,.62);box-shadow:0 0 16px rgba(225,29,72,.32);background:rgba(225,29,72,.14)}
+.dg-cell.player{border-radius:12px;border:2px solid var(--gold);box-shadow:0 0 14px rgba(245,158,11,.45)}
+.dg-use-btn,.dg-act,.dg-entry-box,.fg-rcp,.fg-smith,.card,.loot .card,.ch-pnl,.rift-card,.ab-card,.gd-card{
+  border-radius:18px;border-color:var(--line);
+  background:rgba(255,255,255,.05);
+  box-shadow:var(--glass-hi);
+}
+.fg-chip,.fg-type-badge,.fg-rank-tag{border-radius:999px}
+.xpbar,.fg-smith-bar{border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.xpbar i,.fg-smith-bar i{border-radius:999px}
+.gp-hero,.gp-mob-art{border-radius:18px;overflow:hidden}
+.mdl-sheet,.inv-drawer{border-radius:24px 24px 0 0}
+.ae-modesw{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:18px;
+  border:1px solid var(--line);background:rgba(0,0,0,.32);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+.ae-modesw button{
+  border-radius:14px!important;border:1px solid transparent!important;background:transparent!important;color:var(--muted)!important;
+  box-shadow:none!important;transition:all .18s ease;
+}
+.ae-modesw button.on{
+  background:linear-gradient(135deg,var(--mana) 0%,var(--mana-2) 100%)!important;
+  color:#FFFFFF!important;border-color:rgba(255,255,255,.22)!important;
+  box-shadow:var(--btn-glow)!important;
+}
+.ae-modesw button.on span{color:rgba(255,255,255,.82)!important}
+
+/* ---- Пейволл: Obsidian Glass + Полноростовой Монарх ---- */
+.pw-win{
+  max-width:374px!important;width:100%!important;padding:0 0 16px!important;overflow:hidden;
+  border-radius:26px!important;border:1px solid rgba(255,255,255,.14)!important;
+  background:linear-gradient(180deg,rgba(19,17,32,.97) 0%,rgba(9,10,16,.99) 100%)!important;
+  box-shadow:0 28px 68px rgba(0,0,0,.72),0 0 44px rgba(124,58,237,.18),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+.pw-hero{
+  position:relative;height:192px;width:100%;overflow:hidden;
+  background:radial-gradient(65% 85% at 50% 42%,rgba(124,58,237,.34),rgba(7,8,13,.95) 80%);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.pw-hero img{
+  height:208px;width:auto;max-width:92%;object-fit:contain;object-position:top center;
+  transform:translateY(14px);filter:drop-shadow(0 12px 26px rgba(124,58,237,.42));
+}
+.pw-hero-fade{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(9,10,16,.15) 0%,rgba(9,10,16,0) 42%,rgba(14,13,24,.96) 94%);
+}
+.pw-hero-x{
+  position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);background:rgba(10,11,18,.62);color:var(--text);
+  font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.pw-body{padding:2px 18px 0}
+.pw-forecast{
+  border-radius:16px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);
+  margin:10px 0 12px;padding:10px 8px;
+}
+.pw-perks{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+.pw-perk{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);font-size:12.5px;line-height:1.3;text-align:left;
+}
+.pw-perk-ic{
+  width:24px;height:24px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;background:rgba(124,58,237,.22);color:#DDD6FE;border:1px solid rgba(167,139,250,.28);
+}
+.pw-perk-ic.ok{background:rgba(16,185,129,.18);color:#6EE7B7;border-color:rgba(52,211,153,.32)}
+.pw-perk-ic.gold{background:rgba(245,158,11,.18);color:#FCD34D;border-color:rgba(251,191,36,.32)}
+.pw-plan{
+  border-radius:16px!important;border:1px solid rgba(255,255,255,.11)!important;
+  background:rgba(255,255,255,.045)!important;box-shadow:var(--glass-hi);
+}
+.pw-plan.on{
+  border-color:rgba(245,158,11,.68)!important;
+  background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(124,58,237,.12))!important;
+  box-shadow:0 8px 22px rgba(245,158,11,.16),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.pw-safe{border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035)}
+.pw-head{padding:14px 16px 6px!important}
+.pw-head-btn{border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);padding:5px 10px}
+.pw-plans-pad{padding:0 16px}
+
+/* ---- Всплывающие карточки вех Системы (8 Milestone Bottom Sheets) ---- */
+.ms-backdrop{
+  position:fixed;inset:0;z-index:72;display:flex;align-items:flex-end;justify-content:center;
+  padding:14px 14px calc(16px + var(--sa-bottom));
+  background:rgba(3,4,10,.72);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  animation:msFade .22s ease both;
+}
+.ms-sheet{
+  width:100%;max-width:392px;border-radius:26px;padding:10px 18px 18px;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(168deg,rgba(26,24,42,.97) 0%,rgba(10,11,18,.99) 100%);
+  box-shadow:0 24px 64px rgba(0,0,0,.68),0 0 36px rgba(124,58,237,.22),inset 0 1px 0 rgba(255,255,255,.16);
+  text-align:center;position:relative;
+  animation:msSlideUp .28s cubic-bezier(.22,1,.36,1) both;
+}
+.ms-sheet.tone-gold{
+  border-color:rgba(245,158,11,.36);
+  background:linear-gradient(168deg,rgba(36,28,14,.97) 0%,rgba(12,11,16,.99) 100%);
+  box-shadow:0 24px 64px rgba(0,0,0,.72),0 0 38px rgba(245,158,11,.20),inset 0 1px 0 rgba(255,244,210,.20);
+}
+.ms-sheet.tone-ok{
+  border-color:rgba(16,185,129,.34);
+  background:linear-gradient(168deg,rgba(14,32,26,.97) 0%,rgba(9,12,15,.99) 100%);
+  box-shadow:0 24px 64px rgba(0,0,0,.72),0 0 36px rgba(16,185,129,.18),inset 0 1px 0 rgba(209,250,229,.18);
+}
+.ms-sheet.tone-crimson{
+  border-color:rgba(244,63,94,.42);
+  background:linear-gradient(168deg,rgba(38,14,22,.97) 0%,rgba(12,8,12,.99) 100%);
+  box-shadow:0 24px 64px rgba(0,0,0,.74),0 0 38px rgba(225,29,72,.24),inset 0 1px 0 rgba(255,228,230,.16);
+}
+.ms-grab{width:38px;height:4px;border-radius:999px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.ms-kicker{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--sys);background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.28);margin-bottom:10px;
+}
+.ms-sheet.tone-gold .ms-kicker{color:#FCD34D;background:rgba(245,158,11,.15);border-color:rgba(251,191,36,.32)}
+.ms-sheet.tone-ok .ms-kicker{color:#6EE7B7;background:rgba(16,185,129,.15);border-color:rgba(52,211,153,.32)}
+.ms-sheet.tone-crimson .ms-kicker{color:#FDA4AF;background:rgba(225,29,72,.16);border-color:rgba(251,113,133,.34)}
+.ms-crest{
+  width:68px;height:68px;margin:2px auto 12px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,rgba(167,139,250,.28),rgba(124,58,237,.08));
+  border:1px solid rgba(167,139,250,.36);font-family:Oswald,sans-serif;font-size:34px;font-weight:700;color:#fff;
+  box-shadow:0 10px 26px rgba(124,58,237,.28);
+}
+.ms-crest.hex{
+  clip-path:polygon(50% 2%,94% 26%,94% 74%,50% 98%,6% 74%,6% 26%);
+  border:none;border-radius:0;width:76px;height:82px;
+  background:linear-gradient(155deg,#FBBF24 0%,#B45309 100%);
+  color:#171005;box-shadow:none;
+  filter:drop-shadow(0 8px 20px rgba(245,158,11,.42));
+}
+.ms-sheet.tone-ok .ms-crest{background:radial-gradient(circle at 50% 40%,rgba(52,211,153,.28),rgba(16,185,129,.08));border-color:rgba(52,211,153,.36);box-shadow:0 10px 26px rgba(16,185,129,.25)}
+.ms-sheet.tone-crimson .ms-crest{background:radial-gradient(circle at 50% 40%,rgba(251,113,133,.30),rgba(225,29,72,.10));border-color:rgba(251,113,133,.40);box-shadow:0 10px 26px rgba(225,29,72,.28)}
+.ms-title{font-family:Oswald,sans-serif;font-size:22px;font-weight:600;line-height:1.15;letter-spacing:.02em;color:#fff;margin-bottom:6px;text-transform:uppercase}
+.ms-text{font-size:13.5px;line-height:1.48;color:rgba(226,232,240,.80);margin-bottom:13px}
+.ms-prog-wrap{margin:0 0 12px}
+.ms-prog-lbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.ms-prog{height:7px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.ms-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mana),var(--sys))}
+.ms-grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 14px;text-align:left}
+.ms-disc{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.04);font-size:12px;font-weight:600;color:var(--muted);
+}
+.ms-disc.done{border-color:rgba(52,211,153,.38);background:rgba(16,185,129,.12);color:#A7F3D0}
+.ms-disc.next{border-color:rgba(167,139,250,.40);background:rgba(124,58,237,.14);color:#EDE9FE}
+.ms-note{
+  border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);
+  padding:8px 11px;font-size:12px;line-height:1.4;color:rgba(226,232,240,.78);margin:0 0 14px;text-align:left;
+}
+.ms-actions{display:flex;flex-direction:column;gap:8px}
+@keyframes msFade{from{opacity:0}to{opacity:1}}
+@keyframes msSlideUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ---- Расширенная Лавка (Припасы / Аватары + Реликвии / Наборы) и Сезонный Пропуск ---- */
+.nb-dot.gold{background:#F5C242!important;box-shadow:0 0 8px rgba(245,194,66,.7)!important}
+.nb-dot.green{background:#10B981!important;box-shadow:0 0 8px rgba(16,185,129,.7)!important}
+.hb-ess-chip{
+  display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:999px;
+  border:1px solid rgba(245,194,66,.35);background:rgba(245,194,66,.12);
+  color:#FDE68A;font-size:10.5px;font-weight:700;cursor:pointer;vertical-align:middle;line-height:1.25;
+}
+.hb-ess-chip:active{transform:scale(.96)}
+.hb-shield-tag{
+  display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:2px 6px;border-radius:999px;
+  border:1px solid rgba(56,189,248,.34);background:rgba(56,189,248,.12);color:#BAE6FD;font-size:10px;font-weight:700;
+}
+.sh-wallet{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;
+  border:1px solid rgba(245,194,66,.28);background:linear-gradient(135deg,rgba(245,194,66,.12),rgba(124,58,237,.10));
+  margin-bottom:12px;
+}
+.sh-wbal{font-family:Oswald,sans-serif;font-size:26px;font-weight:600;color:#FDE68A;line-height:1}
+.sh-wbal span{font-family:inherit;font-size:13px;font-weight:500;color:rgba(253,230,138,.78)}
+.sh-wnorm{font-size:11.5px;color:rgba(226,232,240,.72);margin-top:3px}
+.sh-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);margin-bottom:14px}
+.sh-tab{
+  padding:8px 4px;border-radius:10px;border:none;background:transparent;color:var(--muted);
+  font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;
+}
+.sh-tab.on{background:rgba(124,58,237,.28);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.sh-sec-h{display:flex;align-items:center;justify-content:space-between;font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(226,232,240,.76);margin:14px 0 8px}
+.sh-sup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sh-sup{
+  display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;text-align:left;
+  border:1px solid rgba(255,255,255,.10);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(13,16,28,.86));
+  position:relative;overflow:hidden;
+}
+.sh-sup.dim{opacity:.62}
+.sh-sup-top{display:flex;align-items:center;gap:8px}
+.sh-sup-ico{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:0 0 46px;border:1px solid rgba(255,255,255,.12);background:#0d0e14;display:flex;align-items:center;justify-content:center}
+.sh-sup-ico img{width:100%;height:100%;object-fit:cover}
+.sh-sup-nm{font-size:12.5px;font-weight:700;color:#fff;line-height:1.18}
+.sh-sup-lim{font-size:10.5px;color:var(--muted);margin-top:2px}
+.sh-sup-ds{font-size:11px;line-height:1.35;color:rgba(226,232,240,.68);flex:1}
+.sh-buy-btn{
+  width:100%;padding:7px 8px;border-radius:10px;border:1px solid rgba(245,194,66,.42);
+  background:rgba(245,194,66,.16);color:#FDE68A;font-size:12px;font-weight:700;cursor:pointer;
+}
+.sh-buy-btn:disabled{opacity:.48;cursor:default;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--muted)}
+.sh-deal{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;margin-bottom:14px;width:100%;text-align:left;cursor:pointer;
+  border:1px solid rgba(245,194,66,.44);background:linear-gradient(135deg,rgba(245,194,66,.18),rgba(124,58,237,.18));
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+}
+.sh-deal-av{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:0 0 64px;border:1px solid rgba(245,194,66,.5)}
+.sh-deal-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:#F59E0B;color:#171005;font-size:10px;font-weight:800;letter-spacing:.04em;margin-bottom:4px}
+.sh-rel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sh-rel{
+  display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;text-align:left;cursor:pointer;
+  border:1px solid rgba(167,139,250,.22);background:linear-gradient(160deg,rgba(124,58,237,.12),rgba(11,13,22,.9));
+}
+.sh-rel-img{width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#0a0d1a;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08)}
+.sh-rel-img img{width:100%;height:100%;object-fit:contain}
+.sh-pack{
+  display:flex;flex-direction:column;gap:10px;padding:13px;border-radius:20px;margin-bottom:12px;
+  border:1px solid rgba(255,255,255,.12);background:linear-gradient(165deg,rgba(30,26,52,.9),rgba(10,12,20,.96));
+  position:relative;overflow:hidden;
+}
+.sh-pack.myth{border-color:rgba(245,194,66,.46);background:linear-gradient(165deg,rgba(46,32,14,.92),rgba(16,12,28,.96))}
+.sh-pack.evt{border-color:rgba(244,63,94,.46);background:linear-gradient(165deg,rgba(44,14,26,.92),rgba(12,10,18,.96))}
+.sh-pack-head{display:flex;gap:12px;align-items:center}
+.sh-pack-hero{width:76px;height:76px;border-radius:14px;overflow:hidden;flex:0 0 76px;background:#0a0d1a;border:1px solid rgba(255,255,255,.14)}
+.sh-pack-hero img{width:100%;height:100%;object-fit:cover}
+.sh-pack-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.05em;background:rgba(167,139,250,.22);color:#DDD6FE;margin-bottom:4px}
+.sh-pack.myth .sh-pack-badge{background:rgba(245,194,66,.22);color:#FDE68A}
+.sh-pack.evt .sh-pack-badge{background:rgba(244,63,94,.24);color:#FECDD3}
+.sh-pack-items{display:flex;flex-wrap:wrap;gap:5px}
+.sh-pack-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:10.5px;color:rgba(226,232,240,.88)}
+.sh-pack-chip img{width:16px;height:16px;border-radius:4px;object-fit:cover}
+.sh-pack-foot{display:flex;gap:8px;align-items:center}
+.sh-pack-foot .btn{width:auto!important;margin:0!important;min-width:0}
+.bp-hero{
+  position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(245,194,66,.38);
+  margin-bottom:12px;min-height:152px;display:flex;align-items:flex-end;background:#0a0d1a;
+}
+.bp-hero img.bp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}
+.bp-hero-grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,18,.94) 0%,rgba(8,10,18,.68) 55%,rgba(8,10,18,.22) 100%)}
+.bp-hero-body{position:relative;z-index:2;padding:14px;width:100%}
+.bp-prog{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 4px}
+.bp-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#A78BFA,#F5C242)}
+.bp-head-row{display:grid;grid-template-columns:40px 1fr 1.25fr;gap:7px;padding:0 2px 6px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bp-row{display:grid;grid-template-columns:40px 1fr 1.25fr;gap:7px;align-items:stretch;margin-bottom:7px}
+.bp-lv{
+  display:flex;align-items:center;justify-content:center;border-radius:12px;font-family:Oswald,sans-serif;font-size:15px;font-weight:700;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:var(--muted);
+}
+.bp-lv.done{border-color:rgba(16,185,129,.42);background:rgba(16,185,129,.16);color:#A7F3D0}
+.bp-cell{
+  display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;text-align:left;cursor:pointer;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:rgba(226,232,240,.86);font-size:10.5px;line-height:1.2;
+}
+.bp-cell.prem{border-color:rgba(245,194,66,.22);background:linear-gradient(135deg,rgba(245,194,66,.08),rgba(124,58,237,.09))}
+.bp-cell.ready{border-color:rgba(16,185,129,.62);background:rgba(16,185,129,.16);box-shadow:0 0 12px rgba(16,185,129,.22)}
+.bp-cell.claimed{opacity:.52}
+.bp-cell.locked{opacity:.68}
+.bp-cell img{width:28px;height:28px;border-radius:7px;object-fit:cover;flex:0 0 28px;background:#0a0d1a}
+.vic-ess-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;margin:8px 0 4px;cursor:pointer;
+  border:1px solid rgba(245,194,66,.38);background:rgba(245,194,66,.12);color:#FDE68A;font-size:12px;font-weight:700;
+}
 </style>
 </head>
 <body>
@@ -2921,6 +3564,8 @@ const S = {
   step: 0,
   // Вкладка инвентаря и добыча последнего захода — для экранов победы/смерти.
   invTab: 'trophy', wonLoot: [], lostLoot: [],
+  // Показанные вехи Системы (1× на аккаунт, макс. 1 за сессию).
+  milestonesSeen: {},
   // Номер ревизии сохранения — растёт на каждую запись, см. saveState().
   rev: 0,
   // Чужой профиль: чей открыт и что про него известно. Живёт только в сессии.
@@ -4589,6 +5234,7 @@ function loadRift(force){
 }
 const FRIENDS_API_URL = 'https://api.gatesyou.com/api/friends';
 const SHOP_API_URL = 'https://api.gatesyou.com/api/shop';
+const PASS_API_URL = 'https://api.gatesyou.com/api/pass';
 const CHEST_OPEN_API_URL = 'https://api.gatesyou.com/api/chest/open';
 
 /* ============ ПРЕДМЕТЫ ============
@@ -4646,7 +5292,7 @@ function itemDef(id){
    сервера). Нужен на случай холодного старта или сбоя /api/items, чтобы ни на
    одном экране (жилы Подземелья, лут, мешок, сундуки, Кузня, Разлом) никогда
    не всплывал сырой технический ID вроде ORE_MONARCH. */
-const ITEM_FALLBACK_NAMES = Object.freeze({"slime_core":"Ядро слизня","rat_tail":"Крысиный хвост","goblin_ear":"Гоблинское ухо","bone_shard":"Костяной осколок","ogre_fang":"Клык огра","orc_tusk":"Клык орка","wolf_fang":"Волчий клык","marked_knuckles":"Меченый кастет","boar_tusk":"Вепрев бивень","hyena_claw":"Коготь гиены","withered_finger":"Гнилой палец","imp_horn":"Бесий рог","abyss_shard":"Осколок бездны","troll_hide":"Тролличья шкура","witch_amulet":"Ведьмин амулет","ash_dust":"Пепельная пыль","spider_gland":"Паучья железа","harpy_feather":"Перо гарпии","mantis_scythe":"Серп богомола","frozen_wisp":"Застывший огонёк","stone_wing":"Каменное крыло","scream_echo":"Эхо крика","cult_seal":"Печать культа","basilisk_eye":"Глаз василиска","naga_scale":"Чешуя наги","phylactery":"Филактерия","minotaur_horn":"Рог минотавра","golem_core":"Сердечник голема","centaur_tip":"Наконечник кентавра","wyrm_scale":"Чешуя вирма","dark_mass":"Сгусток тьмы","juggernaut_plate":"Пластина джаггернаута","demon_horn":"Демонический рог","broken_vow":"Разбитая клятва","archdemon_seal":"Печать архидемона","wyvern_sting":"Жало виверны","hydra_tooth":"Зуб гидры","griffin_feather":"Перо грифона","manticore_spike":"Шип мантикоры","phoenix_ash":"Пепел феникса","storm_scale":"Грозовая чешуя","chimera_mane":"Грива химеры","titan_shard":"Осколок титана","dragon_scale":"Драконья чешуя","rusty_blade":"Ржавый клинок","goblin_cleaver":"Гоблинский тесак","shepherd_club":"Пастушья дубина","dim_haze":"Тусклая дымка","bog_glow":"Болотный отблеск","plain_rim":"Простая оправа","goblin_forge":"Гоблинская ковка","orc_axe":"Орочий топор","fugitive_blade":"Клинок беглеца","ash_dagger":"Пепельный кинжал","ash_vortex":"Пепельный вихрь","wolf_shadow":"Волчья тень","steel_band":"Стальной обод","bone_frame":"Костяная рамка","serpent_staff":"Змеиный посох","basilisk_claw":"Коготь василиска","cult_blade":"Клинок культа","acid_halo":"Кислотный ореол","banshee_cry":"Крик банши","serpent_weave":"Змеиная вязь","obsidian_edge":"Обсидиановый край","juggernaut_hammer":"Молот джаггернаута","revenant_blade":"Клинок ревенанта","demon_flame":"Демоническое пламя","stone_dust":"Каменная пыль","demon_sigil":"Демоническая печать","granite_edge":"Гранитный кант","dragon_blade":"Драконий клинок","titan_spear":"Копьё титана","storm_arc":"Штормовой разряд","phoenix_flame":"Пламя феникса","dragon_rim":"Драконья оправа","storm_crown":"Штормовой венец","monarch_blade":"Клинок Монарха","monarch_aura":"Аура Монарха","monarch_crown":"Венец Монарха","bone_blade":"Костяной клинок","slime_halo":"Слизневый ореол","rat_rim":"Крысиная оправа","scavenger_blade":"Клинок падальщика","camp_crown":"Венец лагеря","wolf_blade":"Волчий клинок","ash_veil":"Пепельная вуаль","abyss_blade":"Клинок бездны","troll_rim":"Тролличья оправа","basilisk_blade":"Василисков клинок","cult_halo":"Ореол культа","bog_crown":"Венец Топи","oathbreaker_blade":"Клинок клятвопреступника","titan_crown":"Титанов венец","mob_rim":"Оправа отребья","swarm_veil":"Вуаль роя","core_blade":"Клинок сердечника","juggernaut_halo":"Ореол джаггернаута","armor_brigandine":"Бригантина разведчика","armor_ranger_mail":"Кольчуга следопыта","armor_cuirass":"Кованая кираса","armor_miner_cloak":"Плащ жилокопа","armor_shadow_cloak":"Мантия Теневого Охотника","armor_guardian_plate":"Латы стража","armor_dragon_scale":"Панцирь дракона","armor_blood_vestment":"Облачение крови","armor_monarch_plate":"Доспех Монарха","armor_shadow_sovereign":"Облачение Владыки Теней","relic_fang":"Амулет клыка","relic_vein_charm":"Талисман жилы","relic_iron_ring":"Кольцо железной воли","relic_hunter_pendant":"Кулон охотника","relic_blood_heart":"Сердце крови","relic_delver_compass":"Компас рудокопа","relic_abyss_eye":"Око Бездны","relic_monarch_ring":"Печать Монарха","relic_immortal_crown":"Корона Бессмертного","wpn_depths_pickaxe":"Кирка глубин","wpn_crimson_daggers":"Багровые клинки","wpn_bastion_axe":"Щит-топор бастиона","wpn_bloodmoon_scythe":"Коса Кровавой Луны","wpn_titan_hammer":"Громовой молот Титана","skel_igris":"Скелет: Пламя Игриса","skel_frost":"Скелет: Ледяной Монарх","skel_monarch":"Скелет: Золото S-ранга","ore_iron":"Железная руда","mana_dust":"Пыль маны","ore_shadow":"Теневая сталь","ore_mithril":"Багровый мифрил","blood_crystal":"Кровавый кристалл","abyss_ember":"Уголь Бездны","ore_monarch":"Осколок Монарха","dungeon_key":"Ключ Подземелья","rift_gold_key":"Золотой ключ Разлома","blood_flask":"Фляга крови","escape_scroll":"Свиток побега","whetstone":"Точильный камень","chest_E":"Сундук ранга E","chest_D":"Сундук ранга D","chest_C":"Сундук ранга C","chest_B":"Сундук ранга B","chest_A":"Сундук ранга A","chest_S":"Сундук ранга S"});
+const ITEM_FALLBACK_NAMES = Object.freeze({"slime_core":"Ядро слизня","rat_tail":"Крысиный хвост","goblin_ear":"Гоблинское ухо","bone_shard":"Костяной осколок","ogre_fang":"Клык огра","orc_tusk":"Клык орка","wolf_fang":"Волчий клык","marked_knuckles":"Меченый кастет","boar_tusk":"Вепрев бивень","hyena_claw":"Коготь гиены","withered_finger":"Гнилой палец","imp_horn":"Бесий рог","abyss_shard":"Осколок бездны","troll_hide":"Тролличья шкура","witch_amulet":"Ведьмин амулет","ash_dust":"Пепельная пыль","spider_gland":"Паучья железа","harpy_feather":"Перо гарпии","mantis_scythe":"Серп богомола","frozen_wisp":"Застывший огонёк","stone_wing":"Каменное крыло","scream_echo":"Эхо крика","cult_seal":"Печать культа","basilisk_eye":"Глаз василиска","naga_scale":"Чешуя наги","phylactery":"Филактерия","minotaur_horn":"Рог минотавра","golem_core":"Сердечник голема","centaur_tip":"Наконечник кентавра","wyrm_scale":"Чешуя вирма","dark_mass":"Сгусток тьмы","juggernaut_plate":"Пластина джаггернаута","demon_horn":"Демонический рог","broken_vow":"Разбитая клятва","archdemon_seal":"Печать архидемона","wyvern_sting":"Жало виверны","hydra_tooth":"Зуб гидры","griffin_feather":"Перо грифона","manticore_spike":"Шип мантикоры","phoenix_ash":"Пепел феникса","storm_scale":"Грозовая чешуя","chimera_mane":"Грива химеры","titan_shard":"Осколок титана","dragon_scale":"Драконья чешуя","rusty_blade":"Ржавый клинок","goblin_cleaver":"Гоблинский тесак","shepherd_club":"Пастушья дубина","dim_haze":"Тусклая дымка","bog_glow":"Болотный отблеск","plain_rim":"Простая оправа","goblin_forge":"Гоблинская ковка","orc_axe":"Орочий топор","fugitive_blade":"Клинок беглеца","ash_dagger":"Пепельный кинжал","ash_vortex":"Пепельный вихрь","wolf_shadow":"Волчья тень","steel_band":"Стальной обод","bone_frame":"Костяная рамка","serpent_staff":"Змеиный посох","basilisk_claw":"Коготь василиска","cult_blade":"Клинок культа","acid_halo":"Кислотный ореол","banshee_cry":"Крик банши","serpent_weave":"Змеиная вязь","obsidian_edge":"Обсидиановый край","juggernaut_hammer":"Молот джаггернаута","revenant_blade":"Клинок ревенанта","demon_flame":"Демоническое пламя","stone_dust":"Каменная пыль","demon_sigil":"Демоническая печать","granite_edge":"Гранитный кант","dragon_blade":"Драконий клинок","titan_spear":"Копьё титана","storm_arc":"Штормовой разряд","phoenix_flame":"Пламя феникса","dragon_rim":"Драконья оправа","storm_crown":"Штормовой венец","monarch_blade":"Клинок Монарха","monarch_aura":"Аура Монарха","monarch_crown":"Венец Монарха","bone_blade":"Костяной клинок","slime_halo":"Слизневый ореол","rat_rim":"Крысиная оправа","scavenger_blade":"Клинок падальщика","camp_crown":"Венец лагеря","wolf_blade":"Волчий клинок","ash_veil":"Пепельная вуаль","abyss_blade":"Клинок бездны","troll_rim":"Тролличья оправа","basilisk_blade":"Василисков клинок","cult_halo":"Ореол культа","bog_crown":"Венец Топи","oathbreaker_blade":"Клинок клятвопреступника","titan_crown":"Титанов венец","mob_rim":"Оправа отребья","swarm_veil":"Вуаль роя","core_blade":"Клинок сердечника","juggernaut_halo":"Ореол джаггернаута","armor_brigandine":"Бригантина разведчика","armor_ranger_mail":"Кольчуга следопыта","armor_cuirass":"Кованая кираса","armor_miner_cloak":"Плащ жилокопа","armor_shadow_cloak":"Мантия Теневого Охотника","armor_guardian_plate":"Латы стража","armor_dragon_scale":"Панцирь дракона","armor_blood_vestment":"Облачение крови","armor_monarch_plate":"Доспех Монарха","armor_shadow_sovereign":"Облачение Владыки Теней","relic_fang":"Амулет клыка","relic_vein_charm":"Талисман жилы","relic_iron_ring":"Кольцо железной воли","relic_hunter_pendant":"Кулон охотника","relic_blood_heart":"Сердце крови","relic_delver_compass":"Компас рудокопа","relic_abyss_eye":"Око Бездны","relic_monarch_ring":"Печать Монарха","relic_immortal_crown":"Корона Бессмертного","wpn_depths_pickaxe":"Кирка глубин","wpn_crimson_daggers":"Багровые клинки","wpn_bastion_axe":"Щит-топор бастиона","wpn_bloodmoon_scythe":"Коса Кровавой Луны","wpn_titan_hammer":"Громовой молот Титана","skel_igris":"Скелет: Пламя Игриса","skel_frost":"Скелет: Ледяной Монарх","skel_monarch":"Скелет: Золото S-ранга","ore_iron":"Железная руда","mana_dust":"Пыль маны","ore_shadow":"Теневая сталь","ore_mithril":"Багровый мифрил","blood_crystal":"Кровавый кристалл","abyss_ember":"Уголь Бездны","ore_monarch":"Осколок Монарха","dungeon_key":"Ключ Подземелья","rift_gold_key":"Золотой ключ Разлома","blood_flask":"Фляга крови","escape_scroll":"Свиток побега","whetstone":"Точильный камень","chest_E":"Сундук ранга E","chest_D":"Сундук ранга D","chest_C":"Сундук ранга C","chest_B":"Сундук ранга B","chest_A":"Сундук ранга A","chest_S":"Сундук ранга S","streak_shield":"Щит серии","arena_ticket":"Билет Арены","master_seal":"Печать Мастера","abyss_pouch":"Мешочек кристаллов Бездны","chest_smith":"Сундук Кузнеца","frame_shop_shadow":"Рамка Тени","frame_shop_ash":"Рамка Пепла","frame_shop_eclipse":"Рамка Затмения","aura_shop_vortex":"Аура Вихря Теней","aura_shop_emerald":"Изумрудное Пламя","aura_shop_golddust":"Золотая Пыль","armor_shop_nomad":"Мантия Кочевника","armor_shop_ashguard":"Доспех Пепельной Стражи","frame_season1":"Рамка Пепельного Разлома","aura_season1":"Аура Пепельного Вихря","armor_season1":"Мантия Пепельного Монарха","frame_pack_awakened":"Рамка Пробуждённого","armor_pack_shadowblade":"Облик Теневого Клинка","aura_pack_shadowblade":"Аура Теневого Клинка","frame_pack_shadowblade":"Рамка Теневого Клинка","armor_pack_sovereign":"Доспех Наследия Монарха","wpn_pack_sovereign":"Клинок Наследия Монарха","aura_pack_sovereign":"Аура Наследия Монарха","frame_pack_sovereign":"Королевская Рамка Монарха","armor_pack_rift":"Доспех Разлома","frame_pack_rift":"Рамка Разлома","crest_wolf":"Герб Белого Волка","crest_blades":"Герб Скрещённых Клинков","crest_dragon":"Герб Багрового Дракона","crest_crown":"Герб Золотой Короны","crest_pack_sovereign":"Герб Монарха Теней"});
 function itemName(id, fallback){
   const def = itemDef(id);
   if(def && def.name) return def.name;
@@ -5535,6 +6181,7 @@ function applyTgSafeArea(){
    нет браузерного "назад", и системная кнопка должна вести туда же, иначе
    получится два разных способа выйти с разным результатом. */
 function tgBack(){
+  if(typeof _milestoneEl !== 'undefined' && _milestoneEl){ closeMilestoneSheet(); return; }
   if(Chest.open){ if(Chest.open.phase === 'loot') closeChest(); return; }
   if(paywallWrap){ closePaywallModal(); return; }
   switch(S.screen){
@@ -5567,7 +6214,10 @@ function tgBack(){
     case 'rename': go(S.prevScreen && S.prevScreen!=='rename' ? S.prevScreen : 'profile'); return;
     case 'shop':
       if(_modalEl){ closeModal(); return; }
-      go(S.shopBack && S.shopBack!=='shop' ? S.shopBack : 'profile'); return;
+      go(S.shopBack && S.shopBack!=='shop' ? S.shopBack : 'hub'); return;
+    case 'pass':
+      if(_modalEl){ closeModal(); return; }
+      go(S.passBack && S.passBack!=='pass' ? S.passBack : 'hub'); return;
     case 'instructions': go('settings'); return;
     case 'gatePreview': go('map'); return;
     case 'duel': abortDuel(); return;
@@ -5590,7 +6240,7 @@ function tgBack(){
 }
 function updateTgBackButton(){
   if(!TG || !TG.BackButton) return;
-  const show = ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','forgeCam','ritualCam','dungeon','dungeonCam','otherProfile','guild','guildPreview','friends','shop','profile','map','abyss','abyssFight'].includes(S.screen);
+  const show = (typeof _milestoneEl !== 'undefined' && !!_milestoneEl) || ['quiz','journey','trialFight','raid','settings','titles','instructions','gatePreview','duel','duelHome','duelResult','rename','inventory','forgeCam','ritualCam','dungeon','dungeonCam','otherProfile','guild','guildPreview','friends','shop','pass','profile','map','abyss','abyssFight'].includes(S.screen);
   try{ show ? TG.BackButton.show() : TG.BackButton.hide(); }catch(e){}
 }
 /* Блокировка свайпа-вниз нужна ТОЛЬКО во время подхода — иначе на экранах с
@@ -5767,6 +6417,7 @@ function tgInit(){
 // находиться (loadState()/syncFromCloud() не видят их), никто их не трогает
 // и не удаляет — новый чистый старт для всех, без порчи данных.
 const SAVE_KEY = 'vrata_save_v2';
+let cloudState = 'pending';
 /* Отправка снимка на сервер.
    Со склейкой: saveState() дёргается на каждый переход экрана, и слать запрос
    каждый раз значило бы сотни обращений за сеанс. Копим и отправляем не чаще
@@ -5850,6 +6501,8 @@ function saveState(){
     achievements:S.achievements, everDied:S.everDied, sub:S.sub, needWasm:S.needWasm,
     trialFightDone:!!S.trialFightDone, firstWinOfferSeen:!!S.firstWinOfferSeen,
     raidSaves:S.raidSaves, guildSeenWeek:S.guildSeenWeek, hints:S.hints, payIntent:S.payIntent,
+    milestonesSeen:(S.milestonesSeen && typeof S.milestonesSeen==='object' && !Array.isArray(S.milestonesSeen)) ? S.milestonesSeen : {},
+    shopSeenDate:S.shopSeenDate || null,
     // Ревизия снимка. Лежит ВНУТРИ сохранения, а не рядом, чтобы переживать
     // и localStorage, и облако Telegram, и серверную копию: куда бы снимок
     // ни попал, номер едет вместе с ним. См. serverState/appliedRev.
@@ -5951,6 +6604,8 @@ function applyStateFromRaw(raw){
     S.everDied = !!data.everDied;
     S.trialFightDone = !!data.trialFightDone;
     S.firstWinOfferSeen = !!data.firstWinOfferSeen;
+    S.milestonesSeen = (data.milestonesSeen && typeof data.milestonesSeen==='object' && !Array.isArray(data.milestonesSeen)) ? data.milestonesSeen : {};
+    S.shopSeenDate = typeof data.shopSeenDate === 'string' ? data.shopSeenDate : null;
     if(data.sub && typeof data.sub==='object'){
       // payments и trialUntil обязательны при восстановлении до ответа /api/me,
       // но если сервер уже подтвердил подписку в этой сессии (SubCheck.ok) или
@@ -6770,6 +7425,15 @@ const RIFT_TITLES_LIST = [
   { id:'rift1_edge', name:'Держащий край',  cat:'rift', desc:'Разлом · октябрь: крупный личный вклад' },
   { id:'rift1_seal', name:'Запечатавший разлом', cat:'rift', desc:'Разлом · октябрь: наибольший вклад, и разлом закрыт полностью — всем сервером' },
 ];
+const SHOP_EXTRA_TITLES = [
+  { id:'title_shop_ironwill',  cat:'shop',   name:'Железная Воля',       desc:'Лавка: серия 14 дней и 120 эссенций' },
+  { id:'title_shop_unbroken',  cat:'shop',   name:'Несломленный',        desc:'Лавка: серия 30 дней и 200 эссенций' },
+  { id:'title_shop_centurion', cat:'shop',   name:'100 дней в строю',    desc:'Лавка: 100 тренировочных дней и 300 эссенций' },
+  { id:'title_season1_free',   cat:'season', name:'Свидетель Пепла',     desc:'Сезон I «Пепел Разлома» · Ур. 20 (Бесплатный)' },
+  { id:'title_season1_prem',   cat:'season', name:'Покоритель Разлома',  desc:'Сезон I «Пепел Разлома» · Ур. 20 (Премиум)' },
+  { id:'title_pack_awakened',  cat:'pack',   name:'Первопроходец',       desc:'Косметический набор «Набор Пробуждённого»' },
+  { id:'title_pack_sovereign', cat:'pack',   name:'Владыка Теней',       desc:'Косметический набор «Наследие Монарха»' },
+];
 const TITLES_LIST = [
   ...Object.entries(RANK_CLEAR_TITLES).map(([rank,t])=>({ ...t, rank, cat:'rank', desc:`Закрыты все обычные врата ранга ${rank}` })),
   ...Object.entries(TRIAL_BOSS_TITLES).map(([rank,t])=>({ ...t, rank, cat:'trial', desc:`Повержен босс Испытания ранга ${rank}` })),
@@ -6788,6 +7452,7 @@ const TITLES_LIST = [
     desc:`${t.days} ${pluralDaysRu(t.days)} тренировок подряд. Один пропущенный день серию не рвёт, но злоупотребить этим не выйдет` })),
   ...RIFT_TITLES_LIST,
   ...CONTRACT_TITLES,
+  ...SHOP_EXTRA_TITLES,
 ];
 // Русские окончания: 7 дней, 30 дней, 365 дней. Отдельной функцией, потому что
 // пороги могут поменяться, а «дней» при 2 или 4 превратится в «дня».
@@ -7419,6 +8084,12 @@ const HUNTER_ARMOR_SKINS = {
   "armor_blood_vestment":   {"body":"card-assets/img-4/skin_armor_blood_vestment_body.webp","hood":"card-assets/img-4/skin_armor_blood_vestment_hood.webp"},
   "armor_monarch_plate":    {"body":"card-assets/img-4/78b2ec99761e.webp","hood":"card-assets/img-4/292e02078667.webp"},
   "armor_shadow_sovereign": {"body":"card-assets/img-4/skin_armor_shadow_sovereign_body.webp","hood":"card-assets/img-4/skin_armor_shadow_sovereign_hood.webp"},
+  "armor_shop_nomad":       {"body":"card-assets/img-4/skin_armor_shop_nomad_body.webp","hood":"card-assets/img-4/skin_armor_shop_nomad_hood.webp"},
+  "armor_shop_ashguard":    {"body":"card-assets/img-4/skin_armor_shop_ashguard_body.webp","hood":"card-assets/img-4/skin_armor_shop_ashguard_hood.webp"},
+  "armor_season1":          {"body":"card-assets/img-4/skin_armor_season1_body.webp","hood":"card-assets/img-4/skin_armor_season1_hood.webp"},
+  "armor_pack_shadowblade": {"body":"card-assets/img-4/skin_armor_pack_shadowblade_body.webp","hood":"card-assets/img-4/skin_armor_pack_shadowblade_hood.webp"},
+  "armor_pack_sovereign":   {"body":"card-assets/img-4/skin_armor_pack_sovereign_body.webp","hood":"card-assets/img-4/skin_armor_pack_sovereign_hood.webp"},
+  "armor_pack_rift":        {"body":"card-assets/img-4/skin_armor_pack_rift_body.webp","hood":"card-assets/img-4/skin_armor_pack_rift_hood.webp"},
 };
 Object.assign(ITEM_IMAGES, {
   blood_flask: "card-assets/img-4/f5da87310cc5.jpg",
@@ -7461,6 +8132,38 @@ Object.assign(ITEM_IMAGES, {
   wpn_bastion_axe: "card-assets/img-4/wpn_bastion_axe.webp",
   wpn_bloodmoon_scythe: "card-assets/img-4/wpn_bloodmoon_scythe.webp",
   wpn_titan_hammer: "card-assets/img-4/wpn_titan_hammer.webp",
+  streak_shield: "card-assets/img-4/streak_shield.webp",
+  arena_ticket: "card-assets/img-4/arena_ticket.webp",
+  master_seal: "card-assets/img-4/master_seal.webp",
+  abyss_pouch: "card-assets/img-4/abyss_pouch.webp",
+  chest_smith: "card-assets/img-4/chest_smith.webp",
+  frame_shop_shadow: "card-assets/img-4/frame_shop_shadow.webp",
+  frame_shop_ash: "card-assets/img-4/frame_shop_ash.webp",
+  frame_shop_eclipse: "card-assets/img-4/frame_shop_eclipse.webp",
+  aura_shop_vortex: "card-assets/img-4/aura_shop_vortex.webp",
+  aura_shop_emerald: "card-assets/img-4/aura_shop_emerald.webp",
+  aura_shop_golddust: "card-assets/img-4/aura_shop_golddust.webp",
+  armor_shop_nomad: "card-assets/img-4/armor_shop_nomad.webp",
+  armor_shop_ashguard: "card-assets/img-4/armor_shop_ashguard.webp",
+  crest_wolf: "card-assets/img-4/crest_wolf.webp",
+  crest_blades: "card-assets/img-4/crest_blades.webp",
+  crest_dragon: "card-assets/img-4/crest_dragon.webp",
+  crest_crown: "card-assets/img-4/crest_crown.webp",
+  season1_banner: "card-assets/img-4/season1_banner.webp",
+  frame_season1: "card-assets/img-4/frame_season1.webp",
+  aura_season1: "card-assets/img-4/aura_season1.webp",
+  armor_season1: "card-assets/img-4/armor_season1.webp",
+  frame_pack_awakened: "card-assets/img-4/frame_pack_awakened.webp",
+  armor_pack_shadowblade: "card-assets/img-4/armor_pack_shadowblade.webp",
+  aura_pack_shadowblade: "card-assets/img-4/aura_pack_shadowblade.webp",
+  frame_pack_shadowblade: "card-assets/img-4/frame_pack_shadowblade.webp",
+  armor_pack_sovereign: "card-assets/img-4/armor_pack_sovereign.webp",
+  wpn_pack_sovereign: "card-assets/img-4/wpn_pack_sovereign.webp",
+  aura_pack_sovereign: "card-assets/img-4/aura_pack_sovereign.webp",
+  frame_pack_sovereign: "card-assets/img-4/frame_pack_sovereign.webp",
+  crest_pack_sovereign: "card-assets/img-4/crest_pack_sovereign.webp",
+  armor_pack_rift: "card-assets/img-4/armor_pack_rift.webp",
+  frame_pack_rift: "card-assets/img-4/frame_pack_rift.webp",
 });
 function itemIcon(id, size=44){
   if(/^chest_[EDCBAS]$/.test(String(id || ''))) return chestIcon(size);
@@ -7541,6 +8244,18 @@ const AVATAR_IMAGES = {
   av_monarch: 'card-assets/img-4/bf919694bdcf.webp',
   av_chronicler: 'card-assets/img-4/1a7aec40116e.webp',
   av_unbroken: 'card-assets/img-4/dc8c643f0a56.webp',
+  av_ronin: 'card-assets/img-4/av_ronin.webp',
+  av_berserk: 'card-assets/img-4/av_berserk.webp',
+  av_valkyrie: 'card-assets/img-4/av_valkyrie.webp',
+  av_kitsune: 'card-assets/img-4/av_kitsune.webp',
+  av_reaper: 'card-assets/img-4/av_reaper.webp',
+  av_sovereign_f: 'card-assets/img-4/av_sovereign_f.webp',
+  av_void_king: 'card-assets/img-4/av_void_king.webp',
+  av_eclipse: 'card-assets/img-4/av_eclipse.webp',
+  av_season1: 'card-assets/img-4/av_season1.webp',
+  av_pack_awakened: 'card-assets/img-4/av_pack_awakened.webp',
+  av_pack_shadowblade: 'card-assets/img-4/av_pack_shadowblade.webp',
+  av_pack_rift: 'card-assets/img-4/av_pack_rift.webp',
 };
 function avatarVisual(id, size=44, name){
   const img = AVATAR_IMAGES[id];
@@ -7677,6 +8392,7 @@ function showModal(html){
   wrap.addEventListener('click', e=>{ if(e.target===wrap) closeModal(); });
 }
 function closeModal(){
+  if(typeof stopShopPayPoll === 'function') stopShopPayPoll();
   if(!_modalEl) return;
   _modalEl.remove();
   _modalEl = null;
@@ -7897,66 +8613,71 @@ function paywallForecastData(){
     targetRank: nextRankMap[S.rank] || 'Ранг C',
   };
 }
-/* Шаг 1 Пейволла 2.0: персональный прогноз + таблица «Старт vs Контракт». */
+/* Шаг 1 Пейволла 2.0: Obsidian Glass + полноростовой Монарх + прогноз 30 дней. */
 function paywallOfferHTML(){
   const fc = paywallForecastData();
   const lockNote = gatesLockedNow()
-    ? `<div style="font-size:12px;line-height:1.4;color:var(--gold);margin-bottom:8px;text-align:center">Испытательные 3 дня завершены — твой прогресс сохранён.</div>`
+    ? `<div style="font-size:12px;line-height:1.4;color:var(--gold);margin-bottom:9px;text-align:center">Испытательные 3 дня завершены — твой прогресс сохранён.</div>`
     : '';
   return `<div class="syswin pw-win">
-    <div class="sys-tag" style="justify-content:center;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> ПРОГНОЗ СИСТЕМЫ · 30 ДНЕЙ</div>
-    <div class="display" style="font-size:19px;text-align:center;line-height:1.15;margin-top:2px">КЕМ ТЫ СТАНЕШЬ С КОНТРАКТОМ</div>
-    <div class="pw-forecast">
-      <div><div class="pv" style="color:var(--ok)">~${fc.reps30.toLocaleString('ru-RU')}</div><div class="pk">повторений</div></div>
-      <div><div class="pv" style="color:var(--gold)">${fc.targetRank}</div><div class="pk">прогноз</div></div>
-      <div><div class="pv" style="color:var(--sys)">4 пути</div><div class="pk">всё тело</div></div>
+    <div class="pw-hero">
+      <button type="button" class="pw-hero-x" id="paywallCloseBtn" aria-label="Закрыть">✕</button>
+      <img src="card-assets/img-4/78b2ec99761e.webp" alt="Контракт Монарха">
+      <div class="pw-hero-fade"></div>
     </div>
-    ${lockNote}
-    <div class="pw-tbl">
-      <div class="pw-tbl-r hd"><span>Возможности</span><span class="c">Старт</span><span class="c" style="color:var(--gold)">Контракт</span></div>
-      <div class="pw-tbl-r"><span>Врата рангов E → S (74 шт.)</span><span class="c" style="color:var(--muted)">3 дня E</span><span class="c" style="color:var(--ok);font-weight:700">✓ Все</span></div>
-      <div class="pw-tbl-r"><span>Глубокое Подземелье и боссы</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
-      <div class="pw-tbl-r"><span>Живая Кузня и броня S-ранга</span><span class="c" style="color:var(--muted)">База</span><span class="c" style="color:var(--ok);font-weight:700">✓ Полная</span></div>
-      <div class="pw-tbl-r"><span>Бездна (12 боссов) и Разлом</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
-      <div class="pw-tbl-r"><span>Титул «Контрактор» в топе</span><span class="c" style="color:var(--muted)">—</span><span class="c" style="color:var(--ok);font-weight:700">✓ Да</span></div>
+    <div class="pw-body">
+      <div class="sys-tag" style="justify-content:center;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> ПРОГНОЗ СИСТЕМЫ · 30 ДНЕЙ</div>
+      <div class="display" style="font-size:21px;text-align:center;line-height:1.15;margin-top:3px">КЕМ ТЫ СТАНЕШЬ С КОНТРАКТОМ</div>
+      <div class="pw-forecast">
+        <div><div class="pv" style="color:var(--ok)">~${fc.reps30.toLocaleString('ru-RU')}</div><div class="pk">повторений</div></div>
+        <div><div class="pv" style="color:var(--gold)">${fc.targetRank}</div><div class="pk">прогноз</div></div>
+        <div><div class="pv" style="color:var(--sys)">4 пути</div><div class="pk">всё тело</div></div>
+      </div>
+      ${lockNote}
+      <div class="pw-perks">
+        <div class="pw-perk"><span class="pw-perk-ic ok">✓</span><span><b>Все 74 врат E → S</b> и 4 дисциплины без лимита</span></div>
+        <div class="pw-perk"><span class="pw-perk-ic gold">★</span><span><b>Глубокое Подземелье, Бездна (12 боссов)</b> и Кузня</span></div>
+        <div class="pw-perk"><span class="pw-perk-ic">◈</span><span><b>Без автосписаний:</b> титул «Контрактор» и весь прогресс навсегда твой</span></div>
+      </div>
+      ${subCheckWarningHTML()}
+      <button class="btn gold-btn" id="paywallNextBtn" style="margin:0;width:100%">Выбрать срок Контракта ›</button>
     </div>
-    ${subCheckWarningHTML()}
-    <button class="btn gold-btn" id="paywallNextBtn" style="margin:0;width:100%">Выбрать срок Контракта ›</button>
-    <button class="btn ghost" id="paywallCloseBtn" style="margin:8px 0 0;width:100%">Позже</button>
   </div>`;
 }
-/* Шаг 2 Пейволла 2.0: 3 компактные строки тарифов (990 / 349 ★ / 149 ₽) + снятие страха. */
+/* Шаг 2 Пейволла 2.0: 3 матовых стеклянных тарифа (990 / 349 ★ / 149 ₽) + снятие страха. */
 function paywallPlansHTML(){
   const cur = getPaywallPlanObj();
   return `<div class="syswin pw-win">
     <div class="pw-head">
       <button type="button" class="pw-head-btn" id="paywallBackBtn">‹ Назад</button>
-      <div class="sys-tag" style="margin:0;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> КОНТРАКТ ОХОТНИКА</div>
+      <div class="sys-tag" style="margin:0;color:var(--gold)"><span class="bang" style="border-color:var(--gold);color:var(--gold)">!</span> КОНТРАКТ</div>
       <button type="button" class="pw-head-btn" id="paywallCloseBtn" aria-label="Закрыть">✕</button>
     </div>
-    <div class="pw-safe">
-      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--ok)"></span><span><b>Сегодня:</b> открываются все Врата, Подземелье и Кузня</span></div>
-      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--sys)"></span><span><b>Без автосписаний:</b> карта не привязывается</span></div>
-      <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--gold)"></span><span><b>Навсегда твоё:</b> ранг, вещи и статистика не сгорают</span></div>
+    <div class="pw-plans-pad">
+      <div class="pw-safe">
+        <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--ok)"></span><span><b>Сразу:</b> все Врата, Подземелье и Кузня</span></div>
+        <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--sys)"></span><span><b>Без автосписаний:</b> карта не привязывается</span></div>
+        <div class="pw-safe-row"><span class="pw-safe-dot" style="background:var(--gold)"></span><span><b>Навсегда твоё:</b> ранг, вещи и статистика</span></div>
+      </div>
+      <div class="pw-plans">
+        ${SUBSCRIPTION_PLANS_UI.map(p => `
+          <button type="button" class="pw-plan ${p.cls}${p.id === cur.id ? ' on' : ''}" data-plan="${p.id}">
+            ${p.badge ? `<span class="pw-plan-b ${p.badgeCls}">${p.badge}</span>` : ''}
+            <div>
+              <div class="pw-plan-t">${p.title}</div>
+              ${p.sub ? `<div class="pw-plan-s">${p.sub}</div>` : ''}
+            </div>
+            <div>
+              <div class="pw-plan-p" style="color:${p.color}">${p.price} ₽</div>
+              ${p.oldPrice ? `<div class="pw-plan-old">${p.oldPrice}</div>` : ''}
+            </div>
+          </button>`).join('')}
+      </div>
+      ${subCheckWarningHTML()}
+      <button class="btn gold-btn" id="paywallPayBtn" style="margin:0;width:100%">Оформить · ${cur.cta} ›</button>
+      <div class="sub" style="font-size:11px;margin-top:9px;text-align:center">Без автопродления · СБП или карта (Prodamus)</div>
+      <div class="sub" style="font-size:11px;margin-top:4px;text-align:center"><a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферта</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политика конфиденциальности</a></div>
     </div>
-    <div class="pw-plans">
-      ${SUBSCRIPTION_PLANS_UI.map(p => `
-        <button type="button" class="pw-plan ${p.cls}${p.id === cur.id ? ' on' : ''}" data-plan="${p.id}">
-          ${p.badge ? `<span class="pw-plan-b ${p.badgeCls}">${p.badge}</span>` : ''}
-          <div>
-            <div class="pw-plan-t">${p.title}</div>
-            ${p.sub ? `<div class="pw-plan-s">${p.sub}</div>` : ''}
-          </div>
-          <div>
-            <div class="pw-plan-p" style="color:${p.color}">${p.price} ₽</div>
-            ${p.oldPrice ? `<div class="pw-plan-old">${p.oldPrice}</div>` : ''}
-          </div>
-        </button>`).join('')}
-    </div>
-    ${subCheckWarningHTML()}
-    <button class="btn gold-btn" id="paywallPayBtn" style="margin:0;width:100%">Оформить · ${cur.cta} ›</button>
-    <div class="sub" style="font-size:11px;margin-top:8px;text-align:center">Без автопродления · СБП или карта (Prodamus)</div>
-    <div class="sub" style="font-size:11px;margin-top:4px;text-align:center"><a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферта</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политика конфиденциальности</a></div>
   </div>`;
 }
 function paywallCheckingHTML(){
@@ -8140,7 +8861,7 @@ function showPaywallModal(from, opts){
   trackEvent('paywall_view', paywallFrom);
   modalOpenCount++;
   paywallWrap = document.createElement('div');
-  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.78);padding:16px';
+  paywallWrap.className = 'mdl'; paywallWrap.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(4,5,12,.80);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:16px';
   const startStep = (opts && opts.startStep === 'plans') ? 'plans' : 'offer';
   paywallWrap.innerHTML = startStep === 'plans' ? paywallPlansHTML() : paywallOfferHTML();
   paywallWrap.addEventListener('click', e=>{ if(e.target===paywallWrap) closePaywallModal(); });
@@ -8273,10 +8994,31 @@ function hAnimated(html, direction){
    титулов происходит внизу страницы, и сброс скролла отбрасывал его к началу,
    выглядя как потеря места. По умолчанию поведение прежнее — смена экрана
    должна начинаться сверху. */
+/* Динамическая тема C (Crimson Monarch) включается на боссах, Красных вратах/экзаменах
+   и Арене теней; на остальных экранах работает спокойный Obsidian Liquid Glass (A). */
+function shouldUseCrimsonTheme(){
+  const sc = S.screen;
+  if(sc === 'duelHome' || sc === 'duel' || sc === 'duelResult') return true;
+  if(sc === 'gatePreview' && S.preview){
+    const pg = S.preview.gate || S.preview;
+    if(pg && (pg.red || pg.stage === 'exam' || pg.stage === 'trial')) return true;
+  }
+  if((sc === 'raid' || sc === 'rest') && S.raid && S.raid.gate){
+    const rg = S.raid.gate;
+    if(rg.red || rg.stage === 'exam' || rg.stage === 'trial') return true;
+  }
+  if(sc === 'dungeonCam' && typeof Dungeon !== 'undefined' && Dungeon.battle && Dungeon.battle.isBoss) return true;
+  return false;
+}
+function applyDynamicTheme(){
+  if(typeof document === 'undefined' || !document.body || !document.body.classList || typeof document.body.classList.toggle !== 'function') return;
+  document.body.classList.toggle('theme-crimson', shouldUseCrimsonTheme());
+}
 function render(opts){
   const keepScroll = !!(opts && opts.keepScroll);
   const scrollY = keepScroll ? (window.scrollY || window.pageYOffset || 0) : 0;
   const phoneEl = document.getElementById('phone');
+  applyDynamicTheme();
   // Слайд-переход между шагами квиза сохраняет текущую позицию скролла (double-buffer
   // на месте) — принудительный scrollTo(0,0) в этом случае только даёт лишний рывок.
   const isSlideTransition = S.screen==='quiz' && !!S._navDir;
@@ -8290,7 +9032,7 @@ function render(opts){
     inventory: rInventory, forgeCam: rForgeCam, ritualCam: rRitualCam, dungeon: rDungeon, dungeonCam: rDungeonCam,
     otherProfile: rOtherProfile, guild: rGuild, guildPreview: rGuildPreview,
     rename: rRename,
-    friends: rFriends, shop: rShop,
+    friends: rFriends, shop: rShop, pass: rPass,
     abyss: rAbyss, abyssFight: rAbyssFight,
   })[S.screen]();
   } finally { _noFadeRender = false; }
@@ -9199,6 +9941,10 @@ function rHub(){
   const fsIco = fsOn
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  const essChipBal = (typeof Shop !== 'undefined' && Shop.data && Shop.data.wallet) ? (Number(Shop.data.wallet.balance) || 0) : null;
+  const shieldCnt = (typeof itemCount === 'function') ? itemCount('streak_shield') : 0;
+  const essChipHTML = `<span class="hb-ess-chip" onclick="event.stopPropagation();openShop()" role="button" aria-label="Открыть Лавку">◈ ${essChipBal != null ? essChipBal : 'Лавка'} эсс. ›</span>`;
+  const shieldChipHTML = shieldCnt > 0 ? `<span class="hb-shield-tag" title="Щит серии">🛡 ×${shieldCnt}</span>` : '';
   const hubHeader = `<div class="hb-head has-utils">
     <button class="hb-pbar" onclick="openProfile()" aria-label="Открыть профиль">
       <span class="hb-ava">${ava}</span>
@@ -9207,7 +9953,7 @@ function rHub(){
           <span class="hb-nm">${escapeHtml(a.name) || 'Охотник'}</span>
           <span class="hb-prank">${S.rank} · УР. ${S.level}</span>
         </span>
-        <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b> · Сег.: <b>${todayLabel}</b></span>
+        <span class="hb-pstats">Серия: <b>${S.streak} ${pluralRuClient(S.streak,['день','дня','дней'])}</b>${shieldChipHTML} · Сег.: <b>${todayLabel}</b>${essChipHTML}</span>
         <span class="hb-pxp"><i style="width:${Math.max(0,Math.min(100,S.xp))}%"></i></span>
       </span>
       <span class="hb-pgo">›</span>
@@ -9283,7 +10029,7 @@ function rHub(){
       : rs ? `Продолжить (${rs.idx}/${rs.n}) ›`
       : 'Войти во врата ›';
     const ctaCls = st === 'pay' ? 'btn gold-btn' : 'btn';
-    const ritShort = isPlank ? '⚡ 15 сек' : '⚡ 5 повт.';
+    const ritShort = isPlank ? `${svgIco('bolt',12)} 15 сек` : `${svgIco('bolt',12)} 5 повт.`;
     termBody = `
       <div class="hb-hero-row">
         ${hubHunterMiniStageHTML(mood.key)}
@@ -9296,7 +10042,7 @@ function rHub(){
       </div>
       ${mood.key === 'tired' && st === 'open'
         ? `<div class="hb-cta-row">
-             <button class="btn gold-btn" onclick="startQuickRitual()">⚡ Разбудить · ${isPlank ? '15 сек' : '5 повт.'} ›</button>
+             <button class="btn gold-btn" onclick="startQuickRitual()">${svgIco('bolt',13)} Разбудить · ${isPlank ? '15 сек' : '5 повт.'} ›</button>
              <button class="btn ghost hb-cta-side" onclick="${gateClick(S.currentTrack, g, nx.i)}">В бой ›</button>
            </div>`
         : (!hasTodayActivityLocal() && st === 'open'
@@ -9335,9 +10081,9 @@ function rHub(){
   const dgReady = dgActive || dgGold > 0 || dgKeys >= 3;
   const dgBestFloor = (Items && Items.dungeonBest && Items.dungeonBest.maxFloor) || (Dungeon && Dungeon.best && Dungeon.best.maxFloor) || 0;
   const dgLeftMs = dgActive ? dungeonRunLeftMs(dgLive) : null;
-  const dgLeftStr = (dgLeftMs != null) ? ` · ⏳ ${fmtTimeLeftRu(dgLeftMs)}` : '';
+  const dgLeftStr = (dgLeftMs != null) ? ` · ${fmtTimeLeftRu(dgLeftMs)}` : '';
   const dgSub = dgActive
-    ? `${dgLive.mode === 'gold' ? '★ Золотой спуск' : 'Идёт спуск'} · Этаж ${dgLive.floor}${dgLeftStr}`
+    ? `${dgLive.mode === 'gold' ? 'Золотой спуск' : 'Идёт спуск'} · Этаж ${dgLive.floor}${dgLeftStr}`
     : (dgBestFloor > 0 ? `Рекорд: Этаж ${dgBestFloor}` : 'Руда для Кузни и боссы');
   const dgFoot = dgActive
     ? `<span class="dg-live-dot"></span>Продолжить · ${dgLive.hp}/${dgLive.maxHp} HP ›`
@@ -9406,7 +10152,7 @@ function rHub(){
     <div class="hb-dock">
       <button class="hb-dbtn" onclick="openHubInventory('hero')">${bagBadge}${HUB_SVG.bag}<span>Охотник</span></button>
       <button class="hb-dbtn" onclick="openHubInventory('forge')">${forgeBadge}${HUB_SVG.forge}<span>Кузня</span></button>
-      <button class="hb-dbtn" onclick="openShop()">${HUB_SVG.shop}<span>Лавка</span></button>
+      <button class="hb-dbtn" onclick="go('rank')">${NAV_SVG.top}<span>Топ</span></button>
       <button class="hb-dbtn" onclick="openGuild()">${HUB_SVG.clan}<span>Клан</span></button>
     </div>
 
@@ -9416,6 +10162,7 @@ function rHub(){
   abyssLoad();
   const needCheckinRefresh = !!(hasTodayActivityLocal() && Checkin.data && !Checkin.data.claimedToday && !Checkin.data.canClaim);
   loadCheckin(needCheckinRefresh);
+  if(typeof scheduleMilestoneCheck === 'function' && allDoneGatesCount() > 0) scheduleMilestoneCheck('hub');
 }
 function rMap(){
   const track = S.currentTrack;
@@ -9486,19 +10233,24 @@ function rMap(){
 const NAV_SVG = {
   hub:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
   map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/></svg>',
+  shop:'<svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9zm2 4v7h12v-7M9 20v-4h6v4"/></svg>',
+  pass:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.9L12 3z"/></svg>',
   top:'<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6h4v6M11 20V9h4v11M15 20v-8h4"/></svg>',
   profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>'
 };
-/* Нижнее меню (1А): Штаб · Карта · ромб «В бой» · Топ · Профиль.
-   «В бой» сразу запускает следующие врата текущего упражнения;
-   Профиль доступен с любого экрана в 1 тап. */
+/* Нижнее меню: Штаб · Лавка [gold dot] · ⚡ · Пропуск [green dot] · Охотник.
+   Пропуск намеренно НЕ дублируется баннером в Штабе. */
 function navBar(on){
   const hasAlert = !Items.seen || myChests().length > 0;
-  const b = (k,lbl,ico,act,dot)=>`<button class="nb ${on===k?'on':''}" onclick="${act}">${NAV_SVG[ico]}<span>${lbl}</span>${dot?'<i class="nb-dot"></i>':''}</button>`;
+  const shopTodayKey = new Date().toISOString().slice(0, 10);
+  const shopBal = (typeof Shop !== 'undefined' && Shop.data && Shop.data.wallet) ? (Number(Shop.data.wallet.balance) || 0) : 0;
+  const shopDot = shopBal >= 20 && S.shopSeenDate !== shopTodayKey;
+  const passDot = (typeof Pass !== 'undefined' && Pass.data && (Number(Pass.data.unclaimedCount) || 0) > 0);
+  const b = (k,lbl,ico,act,dotCls)=>`<button class="nb ${on===k?'on':''}" onclick="${act}">${NAV_SVG[ico]}<span>${lbl}</span>${dotCls?`<i class="nb-dot ${dotCls}"></i>`:''}</button>`;
   return `<div class="nav-spacer"></div><div class="nav nav5">
-    ${b('hub','Штаб','hub',"go('hub')")}${b('map','Карта','map',"go('map')")}
-    <button class="nav-fight" onclick="quickStartFight()" aria-label="В бой"><span>В<br>бой</span></button>
-    ${b('rank','Топ','top',"go('rank')")}${b('profile','Профиль','profile','openProfile()',hasAlert)}
+    ${b('hub','Штаб','hub',"go('hub')")}${b('shop','Лавка','shop','openShop()',shopDot?'gold':'')}
+    <button class="nav-fight" onclick="quickStartFight()" aria-label="В бой"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13,2 4.5,13.5 11.5,13.5 10.5,22 19.5,10.5 12.5,10.5"/></svg></button>
+    ${b('pass','Пропуск','pass','openPass()',passDot?'green':'')}${b('profile','Охотник','profile','openProfile()',hasAlert?'on':'')}
   </div>`;
 }
 /* Иконка профиля для шапок экранов, где нет полного ряда переключателей
@@ -9657,7 +10409,8 @@ function lbRowHTML(row, isMe, extra){
    Состояние отдельным объектом, не в S: это не прогресс, а то, что лежит на
    сервере. Копия в снимке телефона разошлась бы с настоящим балансом при
    первой же тренировке с другого устройства. */
-const Shop = { data:null, loading:false, error:false, busy:false };
+const Shop = { data:null, loading:false, error:false, busy:false, tab:'supplies' };
+const Pass = { data:null, loading:false, error:false, busy:false };
 const SHOP_TIER_NAMES = {
   start:   'Первый шаг',
   t1:      'Ярус I',
@@ -9665,24 +10418,243 @@ const SHOP_TIER_NAMES = {
   t3:      'Ярус III',
   special: 'Особые',
 };
-function openShop(){
+function syncServerTitles(list){
+  if(!Array.isArray(list) || !list.length) return;
+  let ch = false;
+  for(const tid of list){
+    if(tid && !S.titles.includes(tid)){ S.titles.push(tid); ch = true; }
+  }
+  if(ch) saveState();
+}
+function openShop(tab){
   if(S.screen !== 'shop') S.shopBack = S.screen;
+  if(tab && ['supplies','avatars','packs'].includes(tab)) Shop.tab = tab;
+  S.shopSeenDate = new Date().toISOString().slice(0, 10);
+  try{ saveState(); }catch(e){}
   go('shop');
   loadShop();
 }
-function loadShop(){
+function setShopTab(tab){
+  Shop.tab = ['supplies','avatars','packs'].includes(tab) ? tab : 'supplies';
+  render({ keepScroll:true });
+}
+function loadShop(silent){
   if(!TG || !TG.initData || !rankChatId()) return;
-  Shop.loading = true; Shop.error = false; render();
-  fetch(SHOP_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
+  if(!silent){ Shop.loading = true; Shop.error = false; if(S.screen==='shop') render({ keepScroll:true }); }
+  fetch(apiUrlFor(SHOP_API_URL), { headers:{ 'X-Init-Data':TG.initData } })
     .then(r=>{ if(!r.ok) throw new Error('bad'); return r.json(); })
     .then(data=>{
-      Shop.data = data; Shop.loading = false;
-      if(S.screen==='shop') render();
+      Shop.data = data; Shop.loading = false; Shop.error = false;
+      syncServerTitles(data && data.unlockedTitles);
+      if(S.screen==='shop' || S.screen==='hub') render({ keepScroll:true });
     })
-    .catch(()=>{ Shop.loading = false; Shop.error = true; if(S.screen==='shop') render(); });
+    .catch(()=>{ Shop.loading = false; if(!silent){ Shop.error = true; if(S.screen==='shop') render({ keepScroll:true }); } });
+}
+function openPass(){
+  if(S.screen !== 'pass') S.passBack = S.screen;
+  go('pass');
+  loadPass();
+}
+function loadPass(silent){
+  if(!TG || !TG.initData || !rankChatId()) return;
+  if(!silent){ Pass.loading = true; Pass.error = false; if(S.screen==='pass') render({ keepScroll:true }); }
+  fetch(apiUrlFor(PASS_API_URL), { headers:{ 'X-Init-Data':TG.initData } })
+    .then(r=>{ if(!r.ok) throw new Error('bad'); return r.json(); })
+    .then(data=>{
+      Pass.data = data; Pass.loading = false; Pass.error = false;
+      syncServerTitles(data && data.unlockedTitles);
+      if(S.screen==='pass' || S.screen==='hub') render({ keepScroll:true });
+    })
+    .catch(()=>{ Pass.loading = false; if(!silent){ Pass.error = true; if(S.screen==='pass') render({ keepScroll:true }); } });
 }
 function shopAvatar(id){
   return ((Shop.data && Shop.data.avatars) || []).find(a=>a.id===id) || null;
+}
+function shopMediaFor(id, type){
+  if(type === 'avatar' || AVATAR_IMAGES[id]) return AVATAR_IMAGES[id] || '';
+  if(ITEM_IMAGES[id]) return ITEM_IMAGES[id];
+  if(/^chest_[EDCBAS]$/.test(String(id || ''))) return ITEM_IMAGES.chest || '';
+  return '';
+}
+function buySupply(id){
+  if(Shop.busy) return;
+  Shop.busy = true;
+  fetch(apiUrlFor(SHOP_API_URL) + '/buy', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
+    body: JSON.stringify({ id, kind:'supply' }),
+  }).then(r=>r.json().catch(()=>null)).then(data=>{
+    Shop.busy = false;
+    if(!data || !data.ok){
+      const why = data && data.reason;
+      showToast(why==='limit' ? 'Недельный лимит исчерпан'
+              : why==='max_hold' ? `Достигнут лимит запаса (${data.maxHold})`
+              : why==='poor' ? 'Не хватает эссенций'
+              : 'Не удалось купить');
+      loadShop(true);
+      return;
+    }
+    const g = (data.granted && data.granted[0]) || null;
+    if(S.settings.vibration) hapticImpact('medium');
+    showToast(g ? `Получено: ${g.name}` : 'Припас добавлен!');
+    loadShop(true);
+    loadItems(true);
+  }).catch(()=>{ Shop.busy = false; showToast('Связь потерялась'); });
+}
+function openRelicModal(id){
+  const r = ((Shop.data && Shop.data.relics) || []).find(x=>x.id===id);
+  if(!r) return;
+  const bal = (Shop.data && Shop.data.wallet && Shop.data.wallet.balance) || 0;
+  const img = shopMediaFor(r.id, r.kind);
+  const skin = HUNTER_ARMOR_SKINS[r.id];
+  let action;
+  if(r.owned){
+    if(r.kind === 'gear' && r.slot){
+      const worn = Items.equip && Items.equip[r.slot] === r.id;
+      action = worn
+        ? `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${r.slot}',null)">Снять</button>`
+        : `<button class="btn" style="width:100%;margin-top:14px" onclick="closeModal();equipSlotDirect('${r.slot}','${r.id}')">Надеть</button>`;
+    } else if(r.kind === 'title'){
+      action = `<button class="btn gold-btn" style="width:100%;margin-top:14px" onclick="S.selectedTitle='${r.id}';saveState();closeModal();showToast('Титул выбран!')">Выбрать титул</button>`;
+    } else {
+      action = `<div class="shop-lock" style="color:var(--ok)">Уже в твоей коллекции ✓</div>`;
+    }
+  } else if(!r.needMet){
+    action = `<div class="shop-lock">Нужно: ${escapeHtml(r.needText || 'условие')}</div>`;
+  } else if(bal < r.price){
+    action = `<div class="shop-lock">Не хватает ${r.price - bal} ${pluralEssenceRu(r.price - bal)}</div>`;
+  } else {
+    action = `<button class="btn gold-btn" style="width:100%;margin-top:14px" onclick="buyRelic('${r.id}','${r.kind}')">Купить за ${r.price} эсс.</button>`;
+  }
+  const visual = skin
+    ? `<img src="${skin.body}" alt="" style="max-height:170px;object-fit:contain;margin:0 auto;display:block">`
+    : (img ? `<img src="${img}" alt="" style="width:92px;height:92px;object-fit:contain;border-radius:14px">` : `<div style="font-size:38px">♛</div>`);
+  showModal(`<div class="item-card">
+    <div style="margin-bottom:10px">${visual}</div>
+    <div class="item-card-name">${escapeHtml(r.name)}</div>
+    <div class="item-card-meta">Реликвия Лавки · ${r.price} ${pluralEssenceRu(r.price)}${r.owned?' · куплено':''}</div>
+    <div class="item-card-desc">${escapeHtml(r.desc || '')}${r.needText ? `<br><span style="color:var(--gold);font-size:11.5px">${escapeHtml(r.needText)}</span>`:''}</div>
+    ${action}
+  </div>`);
+}
+function buyRelic(id, kind){
+  if(Shop.busy) return;
+  Shop.busy = true;
+  fetch(apiUrlFor(SHOP_API_URL) + '/buy', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
+    body: JSON.stringify({ id, kind }),
+  }).then(r=>r.json().catch(()=>null)).then(data=>{
+    Shop.busy = false;
+    closeModal();
+    if(!data || !data.ok){
+      const why = data && data.reason;
+      showToast(why==='owned'?'Уже куплено':why==='need'?'Условие ещё не выполнено':why==='poor'?'Не хватает эссенций':'Не удалось купить');
+      loadShop(true);
+      return;
+    }
+    showToast('Реликвия получена!');
+    loadShop(true);
+    loadItems(true);
+  }).catch(()=>{ Shop.busy = false; showToast('Связь потерялась'); });
+}
+let _shopPayPollT = null;
+function stopShopPayPoll(){
+  if(_shopPayPollT){ clearInterval(_shopPayPollT); _shopPayPollT = null; }
+}
+function isShopProductConfirmed(productId){
+  if(productId === 'season1') return !!(Pass.data && Pass.data.premium);
+  return !!((Shop.data && Shop.data.packs || []).find(p => p.id === productId && p.owned));
+}
+function startShopPayFlow(productId, label, priceRub){
+  const uid = TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id;
+  if(!uid){ showToast('Оплата доступна внутри Telegram'); return; }
+  const payUrl = apiUrlFor(PAY_REDIRECT_URL) + '?uid=' + encodeURIComponent(uid) + '&plan=' + encodeURIComponent(productId);
+  showModal(`<div class="item-card">
+    <div class="item-card-name">${escapeHtml(label)}</div>
+    <div class="item-card-meta">${priceRub} ₽ · разовая покупка · без автосписаний</div>
+    <div class="item-card-desc">Сейчас откроется безопасная форма оплаты Prodamus. После оплаты вернись в приложение — награда начислится автоматически.</div>
+    <button class="btn gold-btn" style="width:100%;margin-top:14px" id="shPayGoBtn">Перейти к оплате · ${priceRub} ₽ ›</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Отмена</button>
+    <div class="sub" style="font-size:11px;margin-top:10px;text-align:center">Оплачивая, ты принимаешь <a href="oferta.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Оферту</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Политику конфиденциальности</a></div>
+  </div>`);
+  const goBtn = document.getElementById('shPayGoBtn');
+  if(goBtn) goBtn.onclick = async () => {
+    goBtn.disabled = true; goBtn.textContent = 'Открываю Prodamus…';
+    let target = payUrl;
+    try{
+      const r = await fetch(payUrl + '&format=json', { cache:'no-store' });
+      const d = await r.json().catch(()=>null);
+      if(d && d.ok && d.url) target = d.url;
+    }catch(e){}
+    openExternalLink(target);
+    goBtn.disabled = false; goBtn.textContent = 'Я оплатил — проверить';
+    const checkNow = () => {
+      loadShop(true); loadPass(true); loadItems(true);
+      setTimeout(()=>{
+        if(isShopProductConfirmed(productId)){
+          stopShopPayPoll();
+          closeModal();
+          render({ keepScroll:true });
+          showToast('Оплата подтверждена! Награда добавлена.');
+        }
+      }, 900);
+    };
+    goBtn.onclick = () => { showToast('Проверяю оплату…'); checkNow(); };
+    stopShopPayPoll();
+    let ticks = 0;
+    _shopPayPollT = setInterval(()=>{
+      ticks++;
+      if(ticks > 18){ stopShopPayPoll(); return; }
+      checkNow();
+    }, 5000);
+  };
+}
+function openPackModal(packId){
+  const p = ((Shop.data && Shop.data.packs) || []).find(x=>x.id===packId);
+  if(!p) return;
+  const skinKey = (p.items.find(it => HUNTER_ARMOR_SKINS[it.id]) || {}).id || null;
+  const hero = skinKey
+    ? `<img src="${HUNTER_ARMOR_SKINS[skinKey].body}" alt="" style="max-height:190px;object-fit:contain;margin:0 auto;display:block">`
+    : (shopMediaFor(p.heroImg) ? `<img src="${shopMediaFor(p.heroImg)}" alt="" style="width:98px;height:98px;border-radius:16px;object-fit:cover">` : '');
+  const listHTML = p.items.map(it => {
+    const ic = shopMediaFor(it.id, it.type);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);text-align:left">
+      ${ic ? `<img src="${ic}" style="width:28px;height:28px;border-radius:7px;object-fit:cover">` : `<span style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">♛</span>`}
+      <span style="font-size:12px;color:#fff;flex:1">${escapeHtml(it.name)}${it.qty>1?` ×${it.qty}`:''}</span>
+    </div>`;
+  }).join('');
+  showModal(`<div class="item-card">
+    <div style="margin-bottom:8px">${hero}</div>
+    <div class="item-card-name">${escapeHtml(p.name)}</div>
+    <div class="item-card-meta">${escapeHtml(p.badge)} · ${p.priceRub} ₽${p.owned?' · уже куплен':''}</div>
+    <div class="item-card-desc">${escapeHtml(p.desc)}</div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin:10px 0">${listHTML}</div>
+    ${p.owned
+      ? `<button class="btn ghost" style="width:100%" onclick="closeModal();openHubInventory('hero')">Открыть в «Охотник» ›</button>`
+      : `<button class="btn gold-btn" style="width:100%" onclick="startShopPayFlow('${p.id}','${escapeHtml(p.name).replace(/'/g,'')}',${p.priceRub})">Купить набор · ${p.priceRub} ₽ ›</button>`}
+  </div>`);
+}
+function claimPassReward(level, track, claimAll){
+  if(Pass.busy) return;
+  Pass.busy = true;
+  fetch(apiUrlFor(PASS_API_URL) + '/claim', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
+    body: JSON.stringify(claimAll ? { claimAll:true } : { level, track }),
+  }).then(r=>r.json().catch(()=>null)).then(data=>{
+    Pass.busy = false;
+    if(!data || !data.ok){
+      const why = data && data.reason;
+      showToast(why==='no_premium'?'Нужен Премиум-пропуск (249 ₽)':why==='locked_level'?'Сначала достигни этого уровня':why==='already_claimed'?'Уже забрано':'Не удалось забрать');
+      return;
+    }
+    if(data.pass){ Pass.data = data.pass; syncServerTitles(data.pass.unlockedTitles); }
+    const cnt = (data.granted || []).length;
+    showToast(cnt ? `Получено наград: ${cnt}!` : 'Награды забраны!');
+    loadItems(true);
+    render({ keepScroll:true });
+  }).catch(()=>{ Pass.busy = false; showToast('Связь потерялась'); });
 }
 /* Карточка аватара. Открывается по нажатию на ячейку — как и у предметов:
    в сетке помещается картинка и цена, а описание и кнопка требуют места. */
@@ -9727,8 +10699,9 @@ function openShopItem(id){
   }
   showModal(`<div class="item-card">
     <div class="item-card-ico">${avatarVisual(a.id, 84, a.name)}</div>
+    ${a.isWeeklyDeal ? `<div style="margin-bottom:4px"><span class="sh-deal-badge">★ АВАТАР НЕДЕЛИ · −25%</span></div>` : ''}
     <div class="item-card-name">${escapeHtml(a.name)}</div>
-    <div class="item-card-meta">${SHOP_TIER_NAMES[a.tier]||''} · ${a.price} ${pluralEssenceRu(a.price)}${a.owned?' · куплено':''}</div>
+    <div class="item-card-meta">${SHOP_TIER_NAMES[a.tier]||''} · ${a.isWeeklyDeal && a.oldPrice ? `<s style="opacity:.6">${a.oldPrice}</s> ` : ''}${a.price} ${pluralEssenceRu(a.price)}${a.owned?' · куплено':''}</div>
     <div class="item-card-desc">«${escapeHtml(a.desc||'')}»</div>
     ${action}
   </div>`);
@@ -9762,10 +10735,10 @@ function openMissingTrophiesModal(fromAvatarId){
 function buyAvatar(id){
   if(Shop.busy) return;
   Shop.busy = true;
-  fetch(SHOP_API_URL + '/buy', {
+  fetch(apiUrlFor(SHOP_API_URL) + '/buy', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data':TG.initData },
-    body: JSON.stringify({ id }),
+    body: JSON.stringify({ id, kind:'avatar' }),
   })
     .then(r=>r.json().catch(()=>null))
     .then(data=>{
@@ -9822,33 +10795,106 @@ function rShop(){
   } else if(Shop.error){
     body = `<div class="sub" style="text-align:center;margin-top:36px">Не удалось загрузить лавку.<br><button class="btn ghost" style="margin-top:12px" onclick="loadShop()">Повторить</button></div>`;
   } else {
-    const w = (Shop.data && Shop.data.wallet) || { balance:0, today:0, cap:10 };
-    const all = (Shop.data && Shop.data.avatars) || [];
-    const sections = Object.keys(SHOP_TIER_NAMES).map(tier=>{
-      const list = all.filter(a=>a.tier===tier);
-      if(!list.length) return '';
-      const cells = list.map(a=>{
-        /* Три состояния ячейки, и все три видны сразу, без открытия карточки:
-           куплено, доступно к покупке, пока недоступно. */
-        const locked = !a.owned && (!a.needMet || w.balance < a.price);
-        return `<button class="shop-cell${a.owned?' owned':''}${locked?' locked':''}" onclick="openShopItem('${a.id}')" aria-label="${escapeHtml(a.name)}">
-          ${avatarVisual(a.id, 52, a.name)}
-          <span class="shop-price">${a.owned ? '✓' : a.price}</span>
-        </button>`;
+    const w = (Shop.data && Shop.data.wallet) || { balance:0, today:0, cap:15, perUnit:10 };
+    const tab = Shop.tab || 'supplies';
+    let inner = '';
+    if(tab === 'supplies'){
+      const sups = (Shop.data && Shop.data.supplies) || [];
+      inner = `<div class="sh-sec-h"><span>Припасы недели</span><span style="color:var(--gold)">сброс в пн</span></div>
+      <div class="sh-sup-grid">${sups.map(s => {
+        const ico = shopMediaFor(s.id === 'chest_hunter' ? ('chest_' + ((Shop.data && Shop.data.progress && Shop.data.progress.rank) || 'E')) : s.id, 'item');
+        const limTxt = s.left > 0 ? `Осталось ${s.left}/${s.limit} ${s.periodLabel}` : `Лимит ${s.limit}/${s.limit}`;
+        const holdTxt = s.maxHold ? ` · в сумке ${s.ownedQty}/${s.maxHold}` : '';
+        const btnLbl = s.holdFull ? 'Запас полон' : (s.left <= 0 ? 'Лимит' : `◈ ${s.price} эсс.`);
+        return `<div class="sh-sup${(!s.canBuy && s.left<=0)?' dim':''}">
+          <div class="sh-sup-top">
+            <div class="sh-sup-ico">${ico ? `<img src="${ico}" alt="">` : ''}</div>
+            <div style="min-width:0"><div class="sh-sup-nm">${escapeHtml(s.name)}</div><div class="sh-sup-lim">${limTxt}${holdTxt}</div></div>
+          </div>
+          <div class="sh-sup-ds">${escapeHtml(s.desc)}</div>
+          <button class="sh-buy-btn" ${s.canBuy?'':'disabled'} onclick="buySupply('${s.id}')">${btnLbl}</button>
+        </div>`;
+      }).join('')}</div>`;
+    } else if(tab === 'avatars'){
+      const deal = Shop.data && Shop.data.weeklyDeal;
+      const dealHTML = deal ? `<button class="sh-deal" onclick="openShopItem('${deal.id}')">
+        <div class="sh-deal-av">${avatarVisual(deal.id, 64, deal.name)}</div>
+        <div style="flex:1;min-width:0">
+          <span class="sh-deal-badge">АВАТАР НЕДЕЛИ · −${deal.discountPct}%</span>
+          <div class="display" style="font-size:17px;color:#fff;line-height:1.1">${escapeHtml(deal.name)}</div>
+          <div style="font-size:12px;margin-top:3px"><s style="color:var(--muted)">${deal.oldPrice}</s> <b style="color:#FDE68A">${deal.price} эсс.</b>${deal.owned?' · куплено':''}</div>
+        </div>
+        <span style="font-size:18px;color:var(--gold)">›</span>
+      </button>` : '';
+      const all = (Shop.data && Shop.data.avatars) || [];
+      const sections = Object.keys(SHOP_TIER_NAMES).map(tier=>{
+        const list = all.filter(a=>a.tier===tier);
+        if(!list.length) return '';
+        const cells = list.map(a=>{
+          const locked = !a.owned && (!a.needMet || w.balance < a.price);
+          return `<button class="shop-cell${a.owned?' owned':''}${locked?' locked':''}" onclick="openShopItem('${a.id}')" aria-label="${escapeHtml(a.name)}">
+            ${avatarVisual(a.id, 52, a.name)}
+            <span class="shop-price">${a.owned ? '✓' : (a.isWeeklyDeal ? '★' + a.price : a.price)}</span>
+          </button>`;
+        }).join('');
+        return `<div class="shop-tier">${SHOP_TIER_NAMES[tier]}<span>${list[0].oldPrice || list[0].price} ${pluralEssenceRu(list[0].oldPrice || list[0].price)}</span></div>
+          <div class="shop-grid">${cells}</div>`;
       }).join('');
-      return `<div class="shop-tier">${SHOP_TIER_NAMES[tier]}<span>${list[0].price} ${pluralEssenceRu(list[0].price)}</span></div>
-        <div class="shop-grid">${cells}</div>`;
-    }).join('');
+      const relics = (Shop.data && Shop.data.relics) || [];
+      const relHTML = relics.length ? `<div class="sh-sec-h"><span>Реликвии Лавки</span><span style="color:#C4B5FD">чистая косметика</span></div>
+        <div class="sh-rel-grid">${relics.map(r => {
+          const ic = shopMediaFor(r.id, r.kind);
+          return `<button class="sh-rel" onclick="openRelicModal('${r.id}')">
+            <div class="sh-rel-img">${ic ? `<img src="${ic}" alt="">` : `<span style="font-size:34px;color:var(--gold)">♛</span>`}</div>
+            <div class="sh-sup-nm">${escapeHtml(r.name)}</div>
+            <div style="font-size:11.5px;color:${r.owned?'var(--ok)':'#FDE68A'};font-weight:700">${r.owned?'✓ Куплено':`◈ ${r.price} эсс.`}</div>
+          </button>`;
+        }).join('')}</div>` : '';
+      inner = dealHTML + sections + relHTML;
+    } else {
+      const packs = (Shop.data && Shop.data.packs) || [];
+      inner = `<div class="sh-sec-h"><span>Косметические наборы</span><span style="color:var(--ok)">состав виден сразу</span></div>
+      ${packs.map(p => {
+        const cls = p.id==='pack_monarch' ? ' myth' : (p.isEvent ? ' evt' : '');
+        const hero = shopMediaFor(p.heroImg);
+        return `<div class="sh-pack${cls}">
+          <div class="sh-pack-head">
+            <div class="sh-pack-hero">${hero ? `<img src="${hero}" alt="">` : ''}</div>
+            <div style="flex:1;min-width:0">
+              <span class="sh-pack-badge">${escapeHtml(p.badge)}${p.daysLeft!=null?` · ${p.daysLeft} дн.`:''}</span>
+              <div class="display" style="font-size:18px;color:#fff;line-height:1.1">${escapeHtml(p.name)}</div>
+              <div class="sub" style="font-size:11.5px;margin-top:3px">${escapeHtml(p.desc)}</div>
+            </div>
+          </div>
+          <div class="sh-pack-items">${p.items.map(it => {
+            const ic = shopMediaFor(it.id, it.type);
+            return `<span class="sh-pack-chip">${ic ? `<img src="${ic}" alt="">` : ''}<span>${escapeHtml(it.name)}${it.qty>1?` ×${it.qty}`:''}</span></span>`;
+          }).join('')}</div>
+          <div class="sh-pack-foot">
+            <button class="btn ghost" style="flex:0 0 auto;padding:10px 14px" onclick="openPackModal('${p.id}')">Состав</button>
+            ${p.owned
+              ? `<button class="btn ghost" style="flex:1" onclick="openHubInventory('hero')">✓ Куплено · Надеть</button>`
+              : `<button class="btn gold-btn" style="flex:1" onclick="startShopPayFlow('${p.id}','${escapeHtml(p.name).replace(/'/g,'')}',${p.priceRub})">Купить · ${p.priceRub} ₽</button>`}
+          </div>
+        </div>`;
+      }).join('')}`;
+    }
     body = `
-      <div class="shop-wallet">
-        <div class="sw-bal">${w.balance} <span>${pluralEssenceRu(w.balance)}</span></div>
-        <div class="sw-norm">Дневная норма Системы · ${w.today}/${w.cap}${w.today>=w.cap?' — выполнена':''}</div>
+      <div class="sh-wallet">
+        <div>
+          <div class="sh-wbal">◈ ${w.balance} <span>${pluralEssenceRu(w.balance)}</span></div>
+          <div class="sh-wnorm">Норма дня · ${w.today}/${w.cap}${w.today>=w.cap?' — выполнена':''} · 1 за ${w.perUnit||10} повт.</div>
+        </div>
+        <button class="hb-ess-chip" style="margin:0;padding:6px 10px" onclick="openPass()">Сезон I ›</button>
       </div>
-      ${sections}
-      <div class="sub" style="font-size:11.5px;margin-top:16px;text-align:center;line-height:1.5">
-        Эссенции приходят за повторы <b>во вратах</b>: 1 за каждые ${(w.perUnit||10)}.<br>
-        Бой на Арене в счёт не идёт. Купить эссенции за деньги нельзя.
-        ${gatesLockedNow() ? '<br><span class="gold">Сейчас врата закрыты — эссенции не начисляются.</span>' : ''}
+      <div class="sh-tabs">
+        <button class="sh-tab${tab==='supplies'?' on':''}" onclick="setShopTab('supplies')">Припасы</button>
+        <button class="sh-tab${tab==='avatars'?' on':''}" onclick="setShopTab('avatars')">Аватары</button>
+        <button class="sh-tab${tab==='packs'?' on':''}" onclick="setShopTab('packs')">Наборы</button>
+      </div>
+      ${inner}
+      <div class="sub" style="font-size:11px;margin-top:16px;text-align:center;line-height:1.45">
+        Эссенции нельзя купить за деньги — только за реальные повторы во вратах. Без лутбоксов и Pay-to-Win.
       </div>`;
   }
   h(`<div class="screen">
@@ -9856,7 +10902,74 @@ function rShop(){
       <h2 style="margin:0;font-size:20px">Лавка</h2>
     </div>
     ${body}
-    <div style="height:20px"></div>
+    ${navBar('shop')}
+  </div>`);
+}
+
+function rPass(){
+  const chatId = rankChatId();
+  let body;
+  if(!chatId){
+    body = `<div class="sub" style="text-align:center;margin-top:36px">Сезонный пропуск доступен только внутри Telegram.</div>`;
+  } else if(Pass.loading && !Pass.data){
+    body = `<div class="sub" style="text-align:center;margin-top:36px">Загружаю сезон…</div>`;
+  } else if(Pass.error || !Pass.data){
+    body = `<div class="sub" style="text-align:center;margin-top:36px">Не удалось загрузить пропуск.<br><button class="btn ghost" style="margin-top:12px" onclick="loadPass()">Повторить</button></div>`;
+  } else {
+    const p = Pass.data;
+    const pct = Math.max(0, Math.min(100, Math.round((p.xpInLevel / (p.xpNeed || 60)) * 100)));
+    const rows = (p.levels || []).map(lv => {
+      const reached = lv.lv <= p.level;
+      const freeClaimed = !!p.claims[`${lv.lv}:free`];
+      const premClaimed = !!p.claims[`${lv.lv}:prem`];
+      const freeReady = reached && !freeClaimed;
+      const premReady = reached && p.premium && !premClaimed;
+      const f0 = lv.free[0];
+      const pr0 = lv.prem[0];
+      const fIc = f0 ? shopMediaFor(f0.type==='chest_rank' ? ('chest_' + (p.playerRank||'E')) : f0.id, f0.type) : '';
+      const pIc = pr0 ? shopMediaFor(pr0.type==='chest_rank' ? ('chest_' + (p.playerRank||'E')) : pr0.id, pr0.type) : '';
+      const fLbl = lv.free.map(x => `${x.name}${x.qty>1?` ×${x.qty}`:''}`).join(' + ');
+      const pLbl = lv.prem.map(x => `${x.name}${x.qty>1?` ×${x.qty}`:''}`).join(' + ');
+      return `<div class="bp-row">
+        <div class="bp-lv${reached?' done':''}">${lv.lv}</div>
+        <button class="bp-cell${freeReady?' ready':freeClaimed?' claimed':' locked'}" onclick="${freeReady?`claimPassReward(${lv.lv},'free',false)`:`showToast('${freeClaimed?'Уже забрано':'Достигни уровня '+lv.lv}')`}">
+          ${fIc ? `<img src="${fIc}" alt="">` : ''}
+          <span style="min-width:0">${escapeHtml(fLbl)}${freeClaimed?' ✓':''}</span>
+        </button>
+        <button class="bp-cell prem${premReady?' ready':premClaimed?' claimed':(!p.premium?' locked':' locked')}" onclick="${premReady?`claimPassReward(${lv.lv},'prem',false)`:(!p.premium?`startShopPayFlow('season1','${escapeHtml(p.name).replace(/'/g,'')}',${p.priceRub})`:`showToast('${premClaimed?'Уже забрано':'Достигни уровня '+lv.lv}')`)}">
+          ${pIc ? `<img src="${pIc}" alt="">` : ''}
+          <span style="min-width:0">${escapeHtml(pLbl)}${premClaimed?' ✓':(!p.premium?' 🔒':'')}</span>
+        </button>
+      </div>`;
+    }).join('');
+    body = `
+      <div class="bp-hero">
+        <img class="bp-bg" src="${ITEM_IMAGES.season1_banner}" alt="">
+        <div class="bp-hero-grad"></div>
+        <div class="bp-hero-body">
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#FDE68A;text-transform:uppercase">СЕЗОННЫЙ ПРОПУСК · ОСТАЛОСЬ ${p.daysLeft} ДН.</div>
+          <div class="display" style="font-size:21px;color:#fff;margin-top:2px;line-height:1.1">${escapeHtml(p.name)}</div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:rgba(226,232,240,.86);margin-top:6px">
+            <span>Уровень <b style="color:#fff">${p.level}/${p.maxLevel}</b></span>
+            <span>${p.xpInLevel}/${p.xpNeed} повт.</span>
+          </div>
+          <div class="bp-prog"><i style="width:${pct}%"></i></div>
+          <div style="font-size:10.5px;color:rgba(226,232,240,.72)">Всего за сезон: ${p.reps} повт. · Без покупки уровней</div>
+        </div>
+      </div>
+      ${p.unclaimedCount > 0 ? `<button class="btn" style="width:100%;margin-bottom:9px" onclick="claimPassReward(0,'free',true)">Забрать все награды (${p.unclaimedCount}) ›</button>` : ''}
+      ${p.premium
+        ? `<div class="sh-wallet" style="border-color:rgba(16,185,129,.42);margin-bottom:12px"><span style="color:#A7F3D0;font-weight:700;font-size:13px">✓ Премиум-дорожка активна</span><span class="sub" style="font-size:11px">Сезон I</span></div>`
+        : `<button class="btn gold-btn" style="width:100%;margin-bottom:12px" onclick="startShopPayFlow('season1','${escapeHtml(p.name).replace(/'/g,'')}',${p.priceRub})">Открыть Премиум · ${p.priceRub} ₽ ›</button>`}
+      <div class="bp-head-row"><span>УР.</span><span>Бесплатная</span><span style="color:#FDE68A">Премиум</span></div>
+      ${rows}`;
+  }
+  h(`<div class="screen">
+    <div class="topbar"><button class="back" onclick="tgBack()">‹</button>
+      <h2 style="margin:0;font-size:20px">Сезонный пропуск</h2>
+    </div>
+    ${body}
+    ${navBar('pass')}
   </div>`);
 }
 
@@ -13499,18 +14612,22 @@ function hunterSlotBtnHTML(slot){
   const eqId = Items.equip && Items.equip[slot];
   const def = eqId ? itemDef(eqId) : null;
   const q = eqId ? itemQuality(eqId) : 0;
-  let ico = `<span style="color:var(--muted);font-size:17px">+</span>`;
+  let ico = `<span style="color:var(--muted);font-size:18px;font-weight:500">+</span>`;
   if(slot === 'skel_style'){
     const col = eqId === 'skel_igris' ? '#FF5A5F' : eqId === 'skel_frost' ? '#58D5FF' : eqId === 'skel_monarch' ? '#F4C96B' : '#4CC9FF';
     ico = `<span class="ht-skel-swatch" style="background:${col};box-shadow:0 0 10px ${col}"></span>`;
   } else if(def){
-    ico = itemIcon(def.id, 42);
+    ico = itemIcon(def.id, 32);
   }
   const qDot = (def && q > 0) ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
-  return `<button class="ht-slot${def?' has':''}${q>0?' q-'+q:''}" onclick="openSlotDrawer('${slot}')" aria-label="${SLOT_NAMES[slot]||slot}">
+  const slotLbl = SLOT_NAMES[slot] || slot;
+  return `<button class="ht-slot${def?' has':''}${q>0?' q-'+q:''}" onclick="openSlotDrawer('${slot}')" aria-label="${escapeHtml(slotLbl)}">
     ${qDot}
     <div class="ht-slot-ico">${ico}</div>
-    <span class="ht-slot-lbl">${def ? escapeHtml(def.name) : (SLOT_NAMES[slot]||slot)}</span>
+    <div class="ht-slot-meta">
+      <span class="ht-slot-k">${escapeHtml(slotLbl)}</span>
+      <span class="ht-slot-lbl">${def ? escapeHtml(def.name) : 'Пусто'}</span>
+    </div>
   </button>`;
 }
 
@@ -13669,12 +14786,7 @@ function rHunterTabHTML(){
   const smith = Items.smith || { level:1 };
 
   return `
-    <div class="ht-stage" style="--ht-aura:${auraTintCSS(eq.aura)}">
-      <div class="ht-col">
-        ${hunterSlotBtnHTML('weapon')}
-        ${hunterSlotBtnHTML('armor')}
-        ${hunterSlotBtnHTML('relic')}
-      </div>
+    <div class="ht-stage ht-stage-hero" style="--ht-aura:${auraTintCSS(eq.aura)}">
       <div class="ht-fig-wrap">
         <div class="ht-fig-box">
           ${wpnId ? `<img class="ht-wpn-back${_wpnCutCache[wpnId]?' ready':''}" id="htWpnBack" src="${_wpnCutCache[wpnId]||''}" alt="">` : ''}
@@ -13689,11 +14801,14 @@ function rHunterTabHTML(){
           </div>
         </div>
       </div>
-      <div class="ht-col">
-        ${hunterSlotBtnHTML('aura')}
-        ${hunterSlotBtnHTML('frame')}
-        ${hunterSlotBtnHTML('skel_style')}
-      </div>
+    </div>
+    <div class="ht-slots-grid">
+      ${hunterSlotBtnHTML('weapon')}
+      ${hunterSlotBtnHTML('armor')}
+      ${hunterSlotBtnHTML('relic')}
+      ${hunterSlotBtnHTML('aura')}
+      ${hunterSlotBtnHTML('frame')}
+      ${hunterSlotBtnHTML('skel_style')}
     </div>
 
     <div class="ht-stats">
@@ -13987,6 +15102,7 @@ function startForgeCamera(rcpId, exChoice){
     rank,
     ex: exChoice || r.ex || 'pushup',
     tiers: r.tiers || [12, 22, 35],
+    useMasterSeal: false,
     reps: 0,
     tierHit: -1,
     submitting: false,
@@ -14118,7 +15234,7 @@ function finishForgeCamera(){
   fetch(FORGE_FINISH_API_URL, {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-Init-Data': (TG && TG.initData) || '' },
-    body: JSON.stringify({ recipe: f.recipeId, reps: f.reps, exercise: f.ex, elapsedSec }),
+    body: JSON.stringify({ recipe: f.recipeId, reps: f.reps, exercise: f.ex, elapsedSec, useMasterSeal: !!f.useMasterSeal }),
   }).then(r => r.json().catch(() => ({ ok:false }))).then(d => {
     stopCamera();
     S.forge = null;
@@ -14195,6 +15311,7 @@ function rForgeCam(){
         <span style="color:var(--muted)">пауза &gt;5с → ×2</span>
       </div>
       <div style="height:5px;background:rgba(255,255,255,.1);margin-top:3px;overflow:hidden"><div id="fgHeatFill" style="height:100%;width:${hPct}%;background:linear-gradient(90deg,#f4c96b,#ff7a2f);transition:width .2s linear"></div></div>
+      ${itemCount('master_seal') > 0 ? `<label style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;color:#FDE68A;cursor:pointer"><input type="checkbox" ${f.useMasterSeal?'checked':''} onchange="if(S.forge){S.forge.useMasterSeal=this.checked;showToast(this.checked?'Печать Мастера активна: −15% порог и ×2 XP':'Печать Мастера снята');}"> Печать Мастера (×${itemCount('master_seal')}): −15% порог, ×2 XP</label>` : ''}
     </div>
     <div class="fg-cam-bot">
       <div style="display:flex;gap:8px">
@@ -14309,7 +15426,7 @@ function hubCheckinHTML(){
           <span class="chk-bar-ico">${svgIco('gift', 20)}</span>
           <div class="chk-bar-txt">
             <div class="chk-bar-t">${Checkin.busy ? 'ПОЛУЧАЮ НАГРАДУ…' : 'ЗАБРАТЬ НАГРАДУ · ДЕНЬ ' + d.currentDay + '/7'}</div>
-            <div class="chk-bar-s">${escapeHtml(rwNames)} · нажми чтобы забрать</div>
+            <div class="chk-bar-s">${escapeHtml(rwNames)} · тапни, чтобы взять</div>
           </div>
         </div>
         <span class="chk-bar-r">ВЗЯТЬ ›</span>
@@ -17712,6 +18829,290 @@ function openDuelHome(){
   loadDuelState();
 }
 
+/* ============ СИСТЕМА ВЕХ (8 МИНИ-КАРТОЧЕК ПРОГРЕССА) ============
+   Ненавязчивые стеклянные bottom-sheet карточки: 1× на аккаунт
+   (S.milestonesSeen), максимум 1 за сессию, никогда поверх камеры/пейволла. */
+let _milestoneEl = null;
+let _milestoneShownThisSession = false;
+let _milestoneTimer = null;
+
+function closeMilestoneSheet(){
+  if(!_milestoneEl) return;
+  const el = _milestoneEl;
+  _milestoneEl = null;
+  if(el.parentNode) el.parentNode.removeChild(el);
+  modalOpenCount = Math.max(0, modalOpenCount - 1);
+  updateTgBackButton();
+}
+function showMilestoneSheet(m){
+  if(!m || _milestoneEl) return;
+  if(!S.milestonesSeen || typeof S.milestonesSeen !== 'object') S.milestonesSeen = {};
+  if(m.id){
+    S.milestonesSeen[m.id] = 1;
+    _milestoneShownThisSession = true;
+    saveState();
+  }
+  const toneCls = m.tone ? (' tone-' + m.tone) : '';
+  const crestCls = m.hex ? 'ms-crest hex' : 'ms-crest';
+  const wrap = document.createElement('div');
+  wrap.className = 'ms-backdrop';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.innerHTML = `
+    <div class="ms-sheet${toneCls}">
+      <div class="ms-grab"></div>
+      <div class="ms-kicker">${escapeHtml(m.kicker || 'СИСТЕМА')}</div>
+      <div class="${crestCls}">${m.crestHTML || escapeHtml(m.crest || '!')}</div>
+      <div class="ms-title">${escapeHtml(m.title || '')}</div>
+      <div class="ms-text">${m.textHTML || escapeHtml(m.text || '')}</div>
+      ${m.extraHTML || ''}
+      <div class="ms-actions">
+        ${m.ctaLabel ? `<button type="button" class="btn ${m.tone==='gold'?'gold-btn':''}" id="msCtaBtn" style="width:100%">${escapeHtml(m.ctaLabel)}</button>` : ''}
+        <button type="button" class="btn ghost" id="msCloseBtn" style="width:100%">${escapeHtml(m.closeLabel || 'Понятно')}</button>
+      </div>
+    </div>`;
+  wrap.addEventListener('click', e => { if(e.target === wrap) closeMilestoneSheet(); });
+  document.body.appendChild(wrap);
+  _milestoneEl = wrap;
+  modalOpenCount++;
+  const cBtn = wrap.querySelector('#msCloseBtn');
+  if(cBtn) cBtn.addEventListener('click', () => closeMilestoneSheet());
+  const aBtn = wrap.querySelector('#msCtaBtn');
+  if(aBtn) aBtn.addEventListener('click', () => {
+    closeMilestoneSheet();
+    if(typeof m.onAction === 'function') m.onAction();
+  });
+  updateTgBackButton();
+  hapticImpact('light');
+}
+function examsClosedTracksForRank(rk){
+  const closed = [];
+  const open = [];
+  const keys = Object.keys(TRACKS);
+  for(const k of keys){
+    const gates = gatesForTrack(k) || [];
+    const done = doneGatesForTrack(k) || [];
+    const exam = gates.find(g => g.rank === rk && (g.stage === 'exam' || g.red));
+    if(exam && done.includes(exam.id)) closed.push(k);
+    else open.push(k);
+  }
+  return { closed, open };
+}
+function pickNextSystemMilestone(context){
+  const seen = (S.milestonesSeen && typeof S.milestonesSeen === 'object') ? S.milestonesSeen : {};
+  const rk = S.rank || 'E';
+  const rkIdx = RANK_ORDER.indexOf(rk);
+
+  // 1. Повышение общего ранга (D / C / B / A / S). На D честно оговариваем: создание гильдии с Контрактом.
+  if(rk !== 'E' && !seen['rank_up_' + rk]){
+    if(rk === 'D'){
+      return {
+        id: 'rank_up_D',
+        tone: 'gold',
+        hex: true,
+        kicker: 'НОВЫЙ РАНГ · D',
+        crest: 'D',
+        title: 'Ранг D открыт',
+        textHTML: 'Ты вышел из новичков! Теперь для тебя открыто участие в гильдиях и их рейтинге.',
+        extraHTML: `<div class="ms-note"><b>О гильдиях:</b> вступление в любую гильдию уже открыто. <b>Создание своей гильдии</b> доступно с ранга D при активном Контракте Охотника.</div>`,
+        ctaLabel: 'Открыть гильдии ›',
+        closeLabel: 'Позже',
+        onAction: () => { if(typeof openGuild === 'function') openGuild(); },
+      };
+    }
+    return {
+      id: 'rank_up_' + rk,
+      tone: 'gold',
+      hex: true,
+      kicker: 'РАНГ ПОВЫШЕН',
+      crest: rk,
+      title: `Достигнут ранг ${rk}`,
+      text: `Две дисциплины закрыты на экзамене. Впереди более сложные врата и награды ранга ${rk}.`,
+      ctaLabel: 'К карте врат ›',
+      closeLabel: 'Отлично',
+      onAction: () => go('map'),
+    };
+  }
+
+  // 2. Половина пути до следующего ранга (1 из 2 экзаменов закрыт)
+  if(rkIdx >= 0 && rkIdx < RANK_ORDER.length - 1 && !seen['rank_halfway_' + rk]){
+    const { closed, open } = examsClosedTracksForRank(rk);
+    if(closed.length === 1 && open.length > 0){
+      const nextRk = RANK_ORDER[rkIdx + 1];
+      const nextKey = open.includes('endurance') ? 'endurance' : open[0];
+      const nextName = (HUB_TRACK_NAMES && HUB_TRACK_NAMES[nextKey]) || (TRACKS[nextKey] && TRACKS[nextKey].short) || 'Следующий путь';
+      const labels = { strength:'Отжимания', endurance:'Приседания', core:'Пресс', stamina:'Планка' };
+      const grid = Object.keys(TRACKS).map(k => {
+        const isDone = closed.includes(k);
+        const isNext = !isDone && k === nextKey;
+        return `<div class="ms-disc${isDone?' done':(isNext?' next':'')}"><span>${escapeHtml(labels[k] || k)}</span><span>${isDone?'✓':(isNext?'→':'—')}</span></div>`;
+      }).join('');
+      return {
+        id: 'rank_halfway_' + rk,
+        tone: 'violet',
+        kicker: `ПУТЬ К РАНГУ ${nextRk}`,
+        crest: `${nextRk}`,
+        title: `Ещё 1 экзамен до ${nextRk}`,
+        text: `Экзамен в 1 дисциплине уже закрыт. Закрой Красные врата ранга ${rk} ещё в одном упражнении, чтобы повысить общий ранг.`,
+        extraHTML: `<div class="ms-prog-wrap"><div class="ms-prog-lbl"><span>Прогресс ранга ${rk} → ${nextRk}</span><span>1 / 2</span></div><div class="ms-prog"><i style="width:50%"></i></div></div><div class="ms-grid4">${grid}</div>`,
+        ctaLabel: `Открыть «${nextName}» ›`,
+        closeLabel: 'Позже',
+        onAction: () => { if(typeof hubOpenTrack === 'function') hubOpenTrack(nextKey); },
+      };
+    }
+  }
+
+  // 3. Первые 3/3 ключа Подземелья (если ещё не спускался)
+  const bestFl = (Items.dungeonBest && Items.dungeonBest.maxFloor) || 0;
+  if(!seen.dungeon_3_keys && itemCount('dungeon_key') >= 3 && bestFl === 0 && !getLiveDungeonStatus()){
+    return {
+      id: 'dungeon_3_keys',
+      tone: 'gold',
+      kicker: 'ПОДЗЕМЕЛЬЕ ОТКРЫТО',
+      crestHTML: svgIco('key', 34),
+      title: 'Собрано 3 ключа',
+      text: 'Можно впервые спуститься в Глубокое Подземелье: там добывается руда для Кузни, фляги крови и экипировка.',
+      ctaLabel: 'Спуститься в Подземелье ›',
+      closeLabel: 'Позже',
+      onAction: () => { if(typeof openDungeon === 'function') openDungeon(); },
+    };
+  }
+
+  // 4. Первый Золотой ключ Разлома
+  if(!seen.gold_key_first && itemCount('rift_gold_key') >= 1){
+    return {
+      id: 'gold_key_first',
+      tone: 'gold',
+      kicker: 'РЕДКАЯ НАХОДКА',
+      crestHTML: svgIco('goldKey', 36),
+      title: 'Золотой ключ Разлома',
+      text: 'Золотой спуск открывает усиленные комнаты с повышенным шансом редкой руды и наград.',
+      ctaLabel: 'Открыть Подземелье ›',
+      closeLabel: 'Сохранить',
+      onAction: () => { if(typeof openDungeon === 'function') openDungeon(); },
+    };
+  }
+
+  // 5. Первый доступный крафт в Живой Кузне
+  const forged = (Items.smith && Items.smith.forgedTotal) || 0;
+  if(!seen.forge_first_ready && forged === 0 && Items.catalog && Array.isArray(Items.catalog.recipes)){
+    const rcp = Items.catalog.recipes.find(r => !itemCount(r.result) && recipeState(r).ready);
+    if(rcp){
+      const def = itemDef(rcp.result);
+      const nm = (def && def.name) || 'новую вещь';
+      return {
+        id: 'forge_first_ready',
+        tone: 'ok',
+        kicker: 'КУЗНЯ ГОТОВА',
+        crestHTML: svgIco('ore', 34),
+        title: 'Хватает на первую ковку',
+        text: `Ресурсы собраны — в Живой Кузне уже можно выковать «${nm}» и усилить Охотника.`,
+        ctaLabel: 'Перейти в Кузню ›',
+        closeLabel: 'Позже',
+        onAction: () => { Items.forgeTab = 'gear'; openHubInventory('forge'); },
+      };
+    }
+  }
+
+  // 6. Переплавка 3+ лишних трофеев в Алхимии (ранги D–A)
+  if(!seen.alchemy_melt_ready && Items.catalog && Array.isArray(Items.catalog.trophies)){
+    for(const trRk of ['D','C','B','A']){
+      const pool = Items.catalog.trophies.filter(t => t.rank === trRk);
+      const total = pool.reduce((sum, t) => sum + itemCount(t.id), 0);
+      if(total >= 3){
+        return {
+          id: 'alchemy_melt_ready',
+          tone: 'violet',
+          kicker: 'АЛХИМИЯ КУЗНИ',
+          crestHTML: svgIco('flask', 32),
+          title: `Накопилось ${total} трофеев ранга ${trRk}`,
+          text: 'Лишние трофеи можно переплавить во вкладке «Алхимия» и получить полезные расходники.',
+          ctaLabel: 'Открыть Алхимию ›',
+          closeLabel: 'Позже',
+          onAction: () => { Items.forgeTab = 'alchemy'; openHubInventory('forge'); },
+        };
+      }
+    }
+  }
+
+  // 7. Мягкие подсказки Лавки: Щит серии (45+ эсс., серия >= 3) / Вход в Лавку (20+ эсс.) / Капюшон
+  const essBal = (typeof Shop !== 'undefined' && Shop.data && Shop.data.wallet && Number(Shop.data.wallet.balance)) || 0;
+  const hasShield = (typeof itemCount === 'function' ? itemCount('streak_shield') : 0) > 0;
+  if(!seen.streak_shield_tip && essBal >= 45 && (S.streak || 0) >= 3 && !hasShield){
+    return {
+      id: 'streak_shield_tip',
+      tone: 'gold',
+      kicker: 'ЗАЩИТА СЕРИИ',
+      crest: '🛡',
+      title: `Защити серию ${S.streak} дн.`,
+      text: 'У тебя уже хватает эссенций на Щит серии (45 эсс.) в Лавке. Если пропустишь день — щит сработает автоматически и спасёт стрик.',
+      ctaLabel: 'Открыть Припасы ›',
+      closeLabel: 'Позже',
+      onAction: () => { if(typeof openShop === 'function') openShop('supplies'); },
+    };
+  }
+  if(!seen.shop_intro_20 && essBal >= 20){
+    return {
+      id: 'shop_intro_20',
+      tone: 'gold',
+      kicker: 'ЛАВКА ОХОТНИКА',
+      crest: '◈',
+      title: `Накоплено ${essBal} эссенций`,
+      text: 'Трать эссенции на припасы (Щит серии, билеты Арены, сундуки), новые аватары и эксклюзивные реликвии.',
+      ctaLabel: 'Заглянуть в Лавку ›',
+      closeLabel: 'Позже',
+      onAction: () => { if(typeof openShop === 'function') openShop('supplies'); },
+    };
+  }
+  const hasArmor = !!(Items.equip && Items.equip.armor);
+  if(!seen.first_armor_hood && hasArmor){
+    return {
+      id: 'first_armor_hood',
+      tone: 'violet',
+      kicker: 'ОБЛИК ОХОТНИКА',
+      crestHTML: svgIco('check', 34),
+      title: 'Стиль можно настроить',
+      text: 'На экране «Охотник» можно менять лицо под капюшоном или полностью открыть капюшон, чтобы показать аватар.',
+      ctaLabel: 'Открыть Охотника ›',
+      closeLabel: 'Понятно',
+      onAction: () => openHubInventory('hero'),
+    };
+  }
+
+  // 8. Последний день пробного доступа (без подписки, есть минимум 1 пройденные врата)
+  if(!seen.trial_1day_left && !isSubActive() && allDoneGatesCount() >= 1 && typeof trialDaysLeft === 'function' && trialDaysLeft() === 1){
+    return {
+      id: 'trial_1day_left',
+      tone: 'crimson',
+      kicker: 'ИСПЫТАТЕЛЬНЫЙ СРОК',
+      crest: '1',
+      title: 'Остался 1 день доступа',
+      text: 'Завтра закроются новые врата, но весь твой ранг, снаряжение и серия останутся сохранены навсегда.',
+      ctaLabel: 'Посмотреть Контракт ›',
+      closeLabel: 'Напомнить позже',
+      onAction: () => showPaywallModal('milestone_trial'),
+    };
+  }
+
+  return null;
+}
+function scheduleMilestoneCheck(context){
+  if(_milestoneShownThisSession || _milestoneEl) return;
+  if(S.restoring || S._showFirstWinOffer || Chest.open || paywallWrap) return;
+  const blocked = ['raid','rest','duel','trialFight','forgeCam','ritualCam','dungeonCam','abyssFight'];
+  if(blocked.includes(S.screen)) return;
+  if(_milestoneTimer) clearTimeout(_milestoneTimer);
+  _milestoneTimer = setTimeout(() => {
+    _milestoneTimer = null;
+    if(_milestoneShownThisSession || _milestoneEl || modalOpenCount > 0 || paywallWrap || Chest.open || S.restoring) return;
+    if(blocked.includes(S.screen)) return;
+    if(context === 'victory' && S.screen !== 'victory') return;
+    if(context === 'hub' && S.screen !== 'hub') return;
+    const m = pickNextSystemMilestone(context);
+    if(m) showMilestoneSheet(m);
+  }, context === 'victory' ? 520 : 650);
+}
+
 /* Умная главная кнопка экрана Победы (убираем тупик «Вернуться к карте»):
    ведём игрока сразу в самый сильный следующий шаг (сундук → Подземелье →
    готовый крафт → следующие открытые врата → карта). */
@@ -17722,7 +19123,7 @@ function victoryPrimaryActionHTML(){
   if(chests.length > 0 && itemCount(chests[0].id) > 0){
     const ch = chests[0];
     return {
-      primary: `<button class="btn gold-btn" onclick="${clearFlags}openChest('${ch.id}')">🎁 Открыть сундук сейчас ›</button>`,
+      primary: `<button class="btn gold-btn" onclick="${clearFlags}openChest('${ch.id}')">${svgIco('chest',16)} Открыть сундук сейчас ›</button>`,
       secondary: true,
     };
   }
@@ -17730,8 +19131,8 @@ function victoryPrimaryActionHTML(){
   const hasGoldKey = itemCount('rift_gold_key') >= 1;
   const hasKeys = itemCount('dungeon_key') >= 3;
   if(!gatesLockedNow() && ((S.raid && S.raid.keyDropped && (hasKeys || hasGoldKey)) || hasGoldKey || hasKeys)){
-    const lbl = hasGoldKey ? '🔑 Спуститься в Подземелье (Золотой ключ) ›'
-      : `🗝 Спуститься в Подземелье (${itemCount('dungeon_key')} кл.) ›`;
+    const lbl = hasGoldKey ? `${svgIco('goldKey',16)} В Подземелье (Золотой ключ) ›`
+      : `${svgIco('key',16)} В Подземелье (${itemCount('dungeon_key')} кл.) ›`;
     return {
       primary: `<button class="btn gold-btn" onclick="${clearFlags}openDungeon()">${lbl}</button>`,
       secondary: true,
@@ -17744,7 +19145,7 @@ function victoryPrimaryActionHTML(){
       const resDef = itemDef(readyRcp.result);
       const nm = resDef ? resDef.name : 'вещь';
       return {
-        primary: `<button class="btn" style="background:var(--ok);color:#052016;box-shadow:3px 3px 0 var(--text)" onclick="${clearFlags}openHubInventory('forge')">🔨 Выковать «${escapeHtml(nm)}» в Кузне ›</button>`,
+        primary: `<button class="btn" style="background:linear-gradient(135deg,#10B981,#059669);color:#042419;border-color:rgba(167,243,208,.4)" onclick="${clearFlags}openHubInventory('forge')">Выковать «${escapeHtml(nm)}» в Кузне ›</button>`,
         secondary: true,
       };
     }
@@ -17753,7 +19154,7 @@ function victoryPrimaryActionHTML(){
   const nx = nextGateOf(S.currentTrack);
   if(nx && !gatesLockedNow() && gateStateOf(S.currentTrack, nx.g, nx.i) === 'open'){
     return {
-      primary: `<button class="btn" onclick="${clearFlags}startRaid('${S.currentTrack}',${nx.g.id})">⚔ Следующие врата: ${escapeHtml(nx.g.name)} ›</button>`,
+      primary: `<button class="btn" onclick="${clearFlags}startRaid('${S.currentTrack}',${nx.g.id})">Следующие врата: ${escapeHtml(nx.g.name)} ›</button>`,
       secondary: true,
     };
   }
@@ -17810,6 +19211,7 @@ function rVictory(){
       <div style="display:flex;justify-content:space-between;font-size:12px" class="mono"><span>УРОВЕНЬ ${S.level}</span><span>${S.xp}/100 XP</span></div>
       <div class="xpbar"><i id="vicXpBar" style="width:${S.xp}%"></i></div>
     </div>
+    ${total >= 10 ? `<button class="vic-ess-chip" onclick="openShop('supplies')">◈ +${Math.floor(total/10)} эсс. · В Лавку ›</button>` : ''}
     ${firstWinPathHTML()}
     ${examOfferHTML()}
     ${hintHTML()}
@@ -17826,6 +19228,8 @@ function rVictory(){
     S.firstWinOfferSeen = true;
     saveState();
     setTimeout(()=>{ if(S.screen === 'victory') showFirstWinContractModal(); }, 450);
+  } else if(typeof scheduleMilestoneCheck === 'function'){
+    scheduleMilestoneCheck('victory');
   }
 }
 
@@ -18655,6 +20059,7 @@ function boot(){
   // а без него первый заход в инвентарь показывал бы спиннер.
   loadItems();
   loadCheckin();
+  setTimeout(()=>{ loadShop(true); loadPass(true); }, 900);
   // Состояние дуэлей на старте больше не грузим: карточка с карты убрана, а
   // экран Арены сам вызывает loadDuelState() при каждом открытии
   // (см. openDuelHome()). Запрос на каждый запуск приложения был бы потрачен
