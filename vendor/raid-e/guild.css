@@ -1,0 +1,54 @@
+.screen.guild-hall{background:radial-gradient(ellipse at 80% 0,#2c2344,transparent 54%),#090f1b;color:#f4f6ff;--muted:#acbbd2;--line:#33415b;--gold:#f6d49b}
+.guild-hall .topbar h2,.guild-hall .gd-name{font:700 20px/1.2 system-ui;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.guild-hall :is(.gd-card,.gd-hero,.gd-empty,.gd-req,.war,.cd-entry,.gd-frozen,.gd-last),.mdl .gd-modal{border-radius:14px;border:1px solid #37415d;background:linear-gradient(122deg,#19273e,#0f1524);color:#eef2ff}
+.guild-hall .gd-hero{background:radial-gradient(ellipse at 0 0,#493251,transparent 75%),#17192b;border-color:#78516b}
+.guild-hall .gd-hero-head-body{min-width:0}
+.guild-hall .gd-hero .gd-name{flex-wrap:wrap}
+.guild-hall .gd-crest-lg{border-radius:12px;overflow:hidden;border-color:#ae8256;background:#111628}
+.guild-hall .gd-tag{font:700 12px system-ui;border-radius:5px;letter-spacing:.06em;color:#ffdc9f;background:#312538;border:1px solid #885f54;padding:3px 6px}
+.guild-hall .gd-sub{font:13px/1.45 system-ui;color:#d1c9df}
+.guild-hall .gd-goal{border-radius:9px;background:#0b1120;padding:10px}
+.guild-hall .gd-bar{height:7px;border:0;background:#2c3345;border-radius:4px}
+.guild-hall .gd-bar i{background:linear-gradient(90deg,#8d7af7,#9ce4ff);transform-origin:left;animation:ghGrow .56s ease-out}
+.guild-hall .gd-bar.done i{background:#64efc1}
+.gh-share{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font:12px system-ui;color:#fcd495}
+.gh-share b{color:white}
+.gh-welcome img{float:right;width:82px;height:88px;object-fit:cover;mask-image:radial-gradient(ellipse,#000 28%,transparent 72%)}
+.gh-directory{margin-top:16px}
+.gh-search,.gd-modal .gd-inp{display:block;width:100%;border:1px solid #455672;background:#0a1322;color:white;border-radius:10px;padding:12px;font:16px system-ui}
+.gh-search:focus,.gd-modal .gd-inp:focus{outline:2px solid #a2ccff}
+.gh-directory [hidden]{display:none!important}
+.guild-hall .gd-card-top{background:none;border:0;padding:0;width:100%;text-align:left;color:inherit;cursor:pointer;min-height:40px;font:15px system-ui}
+.gh-link{margin-left:auto;color:#ffdc9f;font-size:24px}
+.guild-hall .gd-crest-sm{width:40px;height:40px;object-fit:cover;border-radius:8px}
+.guild-hall .gd-card.gd-full{opacity:1}
+.guild-hall .gd-card-meta{justify-content:space-between;gap:5px;flex-wrap:wrap}
+.guild-hall .gd-card-meta span{font:12px system-ui;color:#b4bfd3}
+.guild-hall .gd-lock{font:12px/1.45 system-ui}
+.guild-hall .gd-sect,.gh-manage summary{color:#ffda9c;font:700 13px/1.45 system-ui;text-transform:none;letter-spacing:.02em}
+.guild-hall .gd-row{gap:7px;min-height:52px}
+.guild-hall .gd-away{white-space:normal;max-width:29%;text-align:right}
+.guild-hall .gd-nm{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.guild-hall .gd-kick{min-width:34px;min-height:36px}
+.guild-hall .cd-entry{border-color:#84614f;background:linear-gradient(115deg,#382537,#18182c)}
+.guild-hall .cd-entry img,.gh-result img{background:#0a1221;opacity:1;mix-blend-mode:normal;border-radius:9px}
+.guild-hall .cd-entry-t{color:#ffdb9d}
+.guild-hall .btn,.mdl .gd-modal .btn{border-radius:10px;text-transform:none;letter-spacing:0;font:700 14px system-ui;min-height:43px}
+.guild-hall .btn:not(.ghost):not([style*="danger"]),.gd-modal .btn:not(.ghost):not([style*="danger"]){color:#271b10;background:#f6d397;box-shadow:none;border:0}
+.guild-hall .btn.ghost,.mdl .gd-modal .btn.ghost{background:#141d2e;border:1px solid #465574;color:#d5e7ff}
+.guild-hall .fr-switch{background:#0c1221;border-radius:10px;padding:4px}
+.guild-hall .fr-switch button.on{color:#ffdea3;background:#382a38;border-color:#896552;border-radius:7px}
+.gh-manage{margin-top:16px}
+.gh-manage summary{padding:14px;background:#182339;border:1px solid #394761;border-radius:10px;cursor:pointer}
+.mdl .gd-modal{max-height:85dvh;overflow:auto;animation:ghUp .22s ease-out}
+.gd-modal .gd-lbl{display:block}
+.gd-modal .gd-crest-row{border-radius:10px}
+.gh-result img{width:96px;height:96px;object-fit:cover;display:block;margin:4px auto 12px;animation:ghTreasure .66s ease-out;box-shadow:0 0 30px #f9b84340}
+@keyframes ghUp{from{transform:translateY(10px)}}
+@keyframes ghGrow{from{transform:scaleX(0)}}
+@keyframes ghTreasure{from{transform:scale(.78)}50%{filter:brightness(1.45);transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.guild-hall .gd-bar i,.mdl .gd-modal,.gh-result img{animation:none}}
+
+.guild-hall .gd-card-top span.gd-bn:empty{display:none}
+.guild-hall .gd-card-top .gd-nm{min-width:0}
+.guild-hall .gd-card-top img{flex:none}

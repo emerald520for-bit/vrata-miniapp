@@ -1,0 +1,74 @@
+.monster-portrait,.ch-mon{background-color:#0b111d;mix-blend-mode:normal;opacity:1}
+.tb-tabs{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.22fr);gap:4px}
+.tb-tabs button{min-width:0;padding:9px 1px;min-height:42px;letter-spacing:0;font:600 clamp(11px,3.25vw,14px) system-ui;text-transform:none;white-space:normal;overflow-wrap:anywhere}
+.ae-duel .ae-lead[hidden]{display:none}
+.ae-duel .duel-bottom .cam-status{position:static;transform:none;margin:0 auto 6px;max-width:100%;width:auto}
+.ae-duel .duel-bottom .duel-quit{min-height:42px;color:#dddfea}
+.gate-preview.screen{gap:7px;padding-block:calc(10px + var(--sa-top)) calc(12px + var(--sa-bottom));justify-content:safe center}
+.gate-preview.screen>*{margin-block:0}
+.gate-preview .gp-hero{width:108px;height:108px;flex:none}
+.gate-preview .gp-hero>*:first-child{max-width:100%;max-height:100%}
+.hub-news{display:flex;gap:6px;margin-top:6px}
+.hub-news button{display:flex;flex:1 0 auto;min-height:40px;align-items:center;justify-content:space-between;padding:4px 10px;border:1px solid #443b65;border-radius:8px;background:#18172b;color:#ded6ff;font-size:12px;font-weight:650}
+.hub-news button:has(span){flex:4 1 auto;min-width:0}
+.hub-news span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-news b{flex:none;color:#c5b2fe}
+.hub-news-sheet{background:#0c101d;padding:12px;max-height:80vh;overflow:auto;border:1px solid #443b65;border-radius:14px}
+.hub-news-sheet>.btn{width:100%;margin-top:10px}
+.hb-full .hb-hero-wpn.ready{height:84px;width:74px;top:0;opacity:1}
+.hb-full .trial-warn{padding:5px 9px;margin:2px 0}
+.hb-full .trial-warn-b{margin:0;font-size:11px}
+.hb-tight .hb-lbl{display:none}
+.hb-tight .hb-modes,.hb-tight .hb-dock{margin-top:5px}
+.hb-tight .hb-mode{min-height:46px;padding-block:4px}
+.hb-short .hb-hero-row:has(.hb-portal){min-height:80px;padding-block:0}
+.hb-short .hb-portal+.hb-hero-stage{height:78px}
+.hb-short .hb-hero-quote{display:none}
+.hb-short .hb-term-top{margin:0}
+.hub-news-sheet .chk-grid{gap:2px;margin-top:12px}
+.hub-news-sheet .chk-cell{min-width:0;padding-inline:0}
+.hb-short .hb-hero-box{height:100%}
+.hb-short .hb-hero-wpn.ready{height:95%}
+.hb-mini .trial-warn{padding-block:3px}
+.hb-mini .trial-warn-b{display:none}
+.hb-mini .hb-head{margin-bottom:2px}
+.hb-mini .hb-mode.active-run .hb-mode-s{margin-top:0;font-size:11px}
+.hb-short .hb-term .btn{min-height:40px;padding:6px}
+.hb-mini .hb-hero-row:has(.hb-portal){min-height:62px}
+.hb-mini .hb-portal+.hb-hero-stage{height:62px}
+.hb-mini .hb-gate-nm{font-size:17px}
+.hb-mini .hb-mode .hb-mode-f{margin-top:0}
+.hb-mini .hb-mode{min-height:40px;padding:2px 4px}
+.hb-mini .hb-dbtn{min-height:42px;padding:3px}
+
+.hb-full .trial-wall{margin:0;padding:4px 6px}
+.trial-summary{display:block;width:100%;padding:8px 0;color:#ded6ff;font-size:13px;background:none;border:0}
+.hb-full .trial-wall-sub{margin-top:4px;font-size:11px;line-height:1.25}
+.hb-full .trial-wall .sub-warn{margin:0 0 4px;padding:4px}
+.hb-full .trial-wall .sub-warn-b{font-size:11px;margin:0;line-height:1.2}
+.hb-full .trial-wall .sub-warn .btn{margin-top:4px!important;min-height:32px}
+.screen.hb-intro{padding:calc(8px + var(--sa-top)) 12px 0;gap:0}
+.hb-intro .hb-mt{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.hb-intro .hb-mt-c{padding-inline:0;min-height:38px;font-size:clamp(10px,3vw,13px)}
+.hb-intro .trial-warn{margin:4px 0;padding:4px}
+.hb-intro .hb-first-note{padding:6px;margin-top:6px}
+@media(max-height:720px){
+ .hb-intro .hb-first{padding:8px;margin-top:4px}
+ .hb-intro .hb-first-row{margin-top:4px}
+ .hb-intro .hb-first .btn{margin-top:5px!important;padding:8px;min-height:40px}
+ .hb-intro .hb-first-note{font-size:11px}
+}
+
+.hb-mini .trial-wall .sub-warn:has(button){display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 4px}
+.hb-mini .trial-wall .sub-warn:has(button) .sub-warn-b{display:none}
+.hb-mini .trial-wall .sub-warn-t{font-size:11px;line-height:1.15;margin:0}
+.hb-mini .trial-wall .sub-warn .btn{margin:0!important;width:auto!important;flex:none;font-size:11px!important}
+.hb-mini .trial-wall .trial-summary{padding:5px 0}
+
+.hb-mini .hb-head.has-utils .hb-pbar{padding:1px 0;gap:5px}
+.hb-mini .hb-head .hb-fs-btn{padding:2px;min-height:38px}
+.hb-mini .hb-head .hb-pstats{font-size:11px;margin-top:1px}
+.hb-mini .hb-head .hb-ava{width:32px;height:32px}
+.hb-mini .hb-head .hb-pxp{margin-top:2px}
+.hb-mini .hb-mode.active-run .hb-mode-f{font-size:11px}
+.hb-mini .hb-term-top .hb-term-map,.hb-mini .hb-term-top .hb-mood-pill{padding-block:2px}

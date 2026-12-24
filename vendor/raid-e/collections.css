@@ -1,0 +1,91 @@
+/* Профиль, коллекции и общий рейтинг */
+.screen:is(.dossier,.archive-page,.board){
+ --lav:#cebeff;--paper:#121929;--rule:#31384f;--soft:#b4bfd6;
+ background:radial-gradient(ellipse 115% 305px at 12% 0,#242543,transparent),#090e19;
+ padding-inline:clamp(12px,4vw,22px);color:#f6f4ff;overflow-wrap:anywhere
+}
+:is(.dossier .pf-top,.archive-page .topbar,.board .hdr) h2{
+ font:700 clamp(26px,7.6vw,32px)/1.12 Georgia,serif!important;text-transform:none;letter-spacing:-.025em;margin:0
+}
+.dossier .pf-hero{margin:18px 0;gap:13px}
+.dossier .pf-ava{width:96px;height:96px;padding:0;background:none;border:0}
+.dossier .rank-seal{width:100%;background:radial-gradient(#373055,transparent 70%)}
+.dossier .pf-title{color:#ffdc99;font-size:14px}
+.dossier .pf-guild{color:#aeddee}
+.dossier .ch-chip{font-size:12px;border-radius:5px;padding:5px}
+.dossier .pf-lbl,.collection-heading,.archive-page .beast-group-title{
+ font:700 11px/1.4 system-ui;color:var(--lav);letter-spacing:.08em;text-transform:uppercase
+}
+.collection-links,.board-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.collection-links{margin:14px 0 4px}
+.collection-links button{
+ background:linear-gradient(150deg,#222840,#131a2a);border:1px solid #373e59;
+ border-radius:10px;color:#e6e6fa;padding:12px 4px;font:600 clamp(11px,3.1vw,14px) system-ui
+}
+.collection-links strong{display:block;margin:7px auto 9px;font-size:22px;color:white}
+.collection-links small{font-size:12px;color:var(--soft)}
+.collection-links i{display:block;height:3px;background:linear-gradient(to right,var(--lav) var(--done),#3a4059 var(--done));margin-inline:5px}
+.dossier .pf-row{font:600 14px/1.3 system-ui;text-transform:none;letter-spacing:0;gap:8px;min-height:49px;text-align:left;border-bottom:1px solid var(--rule)}
+.dossier .pf-row .v{max-width:45%;text-align:right;color:var(--soft)}
+.dossier .pf-row .v.red{color:#ff9eae}
+.dossier :is(.pf-two,.pf-gates)>div,.dossier .syswin{border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
+.dossier .syswin::after,.dossier .syswin::before{display:none}
+.archive-page [hidden],.board [hidden]{display:none!important}
+.ledger-tabs,.archive-page .tb-tabs{gap:4px;margin:9px 0;background:#0c1120;padding:3px;border-radius:10px;border:1px solid var(--rule)}
+.ledger-tabs:not(.board-tabs){display:flex}
+.ledger-tabs button,.archive-page .tb-tabs button,.catalog-up{
+ flex:1;min-width:0;min-height:42px;cursor:pointer;border:0;background:none;
+ font:600 clamp(11px,3.2vw,14px)/1.3 system-ui;border-radius:7px;padding:4px 1px;color:#bdc6de
+}
+.ledger-tabs button[aria-pressed=true],.archive-page .tb-tabs button.on{color:#161127;background:var(--lav)}
+:is(.board,.catalog-tools) input[type=search]{
+ width:100%;min-height:46px;border-radius:9px;background:#11192a;color:#f7f6ff;border:1px solid #414960;
+ padding:9px 13px;font:400 16px system-ui;appearance:none
+}
+:is(.board,.catalog-tools) input::placeholder{color:#a8b2ca;font-size:14px}
+.catalog-count,.board-empty{font:500 13px system-ui;color:var(--soft);text-align:center;margin:12px 0}
+.collection-heading,.archive-page .beast-group-title{margin:19px 0 8px;display:flex;gap:10px;justify-content:space-between}
+.archive-page :is(.title-card,.beast-card){
+ opacity:1;gap:11px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;
+ margin:7px 0;padding:11px
+}
+.archive-page .beast-card{align-items:flex-start;background:#101828}
+.archive-page .bc-portrait{width:68px;height:68px;background:#0b111d;border-radius:6px}
+.archive-page .bc-body{min-width:0}
+.archive-page :is(.tc-name,.bc-name){font:650 15px/1.3 system-ui}
+.archive-page :is(.tc-sub,.bc-lore,.bc-fact){font:400 13px/1.42 system-ui;color:var(--soft)}
+.archive-page .tc-select{width:42px;height:42px;font-size:18px}
+.archive-page .title-card:has(.tc-select.on){border-color:#edc17d;background:#272233}
+.catalog-up{flex:none;color:var(--lav);margin:10px 0}
+.board .hdr{margin:0 0 8px}
+.board-summary{display:grid;grid-template-columns:1fr 1fr 1.2fr;align-items:center;width:100%;gap:4px;padding:14px 3px;margin:6px 0 14px;background:linear-gradient(115deg,#242339,#161f35);border:1px solid #474663;border-radius:12px;color:#d4d9ee;font:500 11px system-ui}
+.board-summary strong{display:block;color:#fcddab;font-size:16px;margin-top:3px}
+.board-summary span+span{border-left:1px solid #484760}
+.board-list{margin-top:14px}
+.board .lb-row{padding:11px 6px;gap:7px;min-height:61px;margin:0;border:none;border-bottom:1px solid var(--rule);background:none}
+.board .lb-row.me{background:#272339;box-shadow:inset 3px 0 #edc17d;border-radius:7px}
+.board .lb-rnk{font:700 14px system-ui;color:#b9c5df;min-width:22px}
+.board .lb-row:nth-of-type(-n+3) .lb-rnk{color:#ffda93}
+.board .lb-score{font:700 16px system-ui;color:var(--lav)}
+.board .lb-name{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.board .lb-elo-sub{white-space:normal;color:#bec7de}
+@media(max-width:359px){
+ .board .lb-row{gap:4px;padding-inline:3px}
+ .archive-page .beast-card{padding:8px}
+ .collection-links button{padding-inline:1px}
+}
+.dossier .rank-seal,.board .rank-seal{mix-blend-mode:screen}
+.board .rank-seal{width:38px}
+.board .lb-gates-r{flex-direction:column;gap:3px;min-width:40px}
+
+.board .lb-gates-cnt{display:flex;gap:4px;align-items:baseline}
+.board .lb-gates-sub{font:500 11px/1.4 system-ui;color:#bac6db}
+.board .board-list>.sub{opacity:1!important;color:var(--soft)}
+.board .lb-row.me :is(.lb-rnk,.lb-score,.lb-name){color:#ffe2a4}
+
+.board-seal{position:relative;flex:none}
+.board-seal b{position:absolute;right:-2px;bottom:-3px;color:#ffcf69;text-shadow:0 1px 4px #090e19}
+.dossier .pf-who .name-tap{font:700 clamp(20px,6vw,26px)/1.2 system-ui;text-transform:none;letter-spacing:-.02em;text-align:left;min-height:44px}
+.dossier .pf-chips{gap:4px}
+.dossier .pf-chips .ch-chip{font-size:11px;padding:4px}
+@media(max-width:359px){.dossier .pf-hero{gap:8px}.dossier .pf-ava .rank-seal{width:84px}}

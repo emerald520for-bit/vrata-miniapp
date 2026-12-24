@@ -1,0 +1,56 @@
+.smith-page{--fire:#ffbf77}
+.smith-page .fg-smith,.smith-page .fg-rcp,.mdl .smith-recipe,#fgLiveScreen .fg-live-hud{
+ background:radial-gradient(ellipse at 0 0,#452b20,transparent 60%),linear-gradient(125deg,#161b29,#0c101b);
+ border:1px solid #64422c;border-radius:16px;color:#f4f3ff}
+.smith-page .fg-smith{position:relative;padding:14px 14px 14px 88px;min-height:82px}
+.smith-logo{position:absolute;width:76px;left:6px;top:50%;transform:translateY(-50%)}
+.smith-page .fg-smith-top,.smith-page .fg-cat-pills{flex-wrap:wrap}
+.smith-page .fg-rcp{background:linear-gradient(110deg,#1b2031,#0e1320);border-color:#33394d}
+.smith-page .fg-rcp.ready{border-color:#98643d;background:linear-gradient(110deg,#30221f,#121724 68%)}
+.smith-page .fg-mode-btn.on,.smith-page .ht-bpill.on{background:#39271d;color:var(--fire);border-color:#98643d}
+.smith-page .ht-slot-ico,.smith-recipe .item-card-ico{overflow:hidden}
+:is(.smith-page,.smith-recipe,#fgMedal) img.bag-w{object-fit:contain;transform:rotate(34deg) scale(1.15)}
+:is(.smith-page,.smith-recipe,#fgMedal) img.bag-a{object-fit:cover;object-position:center 10%}
+.mdl .smith-recipe{position:relative;animation:smithRise .26s ease-out}
+.smith-close{position:absolute;right:8px;top:8px;width:44px;height:44px;background:none;border:none;color:#ffe7ce;font-size:26px}
+.smith-recipe .item-card-ico img.bag-art{width:100%;height:100%}
+#fgLiveScreen .fg-live-row{gap:6px}
+.smith-bench{position:relative;flex:0 0 min(25vw,108px);aspect-ratio:120/104}
+.smith-bench img,.smith-bench svg{position:absolute;left:0;top:26%;width:100%;height:auto}
+.smith-bench svg{top:0;overflow:visible}
+.smith-hammer{transform-origin:111px 35px;transform:rotate(30deg)}
+.striking .smith-hammer{animation:smithHit .43s both}
+.striking img{animation:smithHeat .43s both}
+.smith-bench .fg-spark{animation-delay:80ms;animation-fill-mode:backwards}
+#fgLiveScreen .fg-live-medal-wrap{flex:0 0 48px}
+#fgLiveScreen #fgMedal{position:relative;width:48px;height:48px}
+#fgLiveScreen #fgMedal img{width:46px;height:46px;filter:none}
+.smith-raw,.smith-formed{position:absolute;inset:0;display:grid;place-items:center}
+.smith-raw{filter:brightness(.34) grayscale(1)}
+.smith-formed{clip-path:inset(calc(100% - var(--formed)) 0 0);transition:clip-path .28s}
+#fgLiveScreen #camStatus{top:calc(265px + var(--sa-top))!important}
+.smith-result.smith-q0{--rk:#b5c6de}
+.smith-result.smith-q1{--rk:#6eeec5}
+.smith-result.smith-q2{--rk:#ffc163}
+.smith-grade{color:var(--rk);font-weight:700;margin:8px 0}
+.smith-result .bag-display{animation:smithRise .45s both}
+.smith-q1 .bag-display{animation:smithHeat .8s both}
+.smith-q2 .bag-display{animation:smithRise .55s both,smithHeat .95s .25s}
+.smith-q2 .bag-display:after,.smith-q2 .bag-display:before{content:"";position:absolute;width:130px;height:130px;border-radius:50%;border:2px dotted #ffe3a7;box-shadow:0 0 20px #ffb54580;animation:smithWave .95s .2s both;pointer-events:none}
+.smith-q2 .bag-display:after{animation-delay:.42s;border:1px solid #ffc163}
+@keyframes smithHit{0%{transform:rotate(30deg)}24%,29%{transform:rotate(0)}48%{transform:rotate(13deg)}100%{transform:rotate(30deg)}}
+@keyframes smithHeat{0%,18%,100%{filter:none}26%{filter:brightness(1.85) drop-shadow(0 0 8px #ff923c)}}
+@keyframes smithWave{from{transform:scale(.52);opacity:0}22%{opacity:1}to{transform:scale(1.7);opacity:0}}
+@keyframes smithRise{from{transform:translateY(16px) scale(.93)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .smith-recipe,.smith-result *,#fgLiveScreen *{animation:none!important;transition:none!important}
+ .smith-q2 .bag-display:before,.smith-q2 .bag-display:after{display:none}
+}
+
+.mdl .smith-recipe .item-card-ico{width:110px;height:120px;margin:0 auto 8px;display:grid;place-items:center}
+.mdl .smith-recipe .item-card-ico img.bag-art{width:105px;height:116px;object-fit:contain}
+.mdl .smith-recipe .item-card-name{color:#ffdfb8;font-weight:700}
+.mdl .smith-recipe .ht-bpill{min-width:0;padding:10px 1px;text-transform:none;font-size:12px}
+.smith-page .ht-bpill,.smith-page .fg-mode-btn{min-height:34px;border-radius:8px;text-transform:none}
+.smith-page .fg-cat-pills{gap:5px;margin:10px 0}
+.smith-page .ht-bpill{padding:6px 8px}

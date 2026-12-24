@@ -1,0 +1,100 @@
+/* Два Разлома */
+.hub-news-sheet:has(.world-content){
+ background:radial-gradient(ellipse 100% 205px at 5% 0,#292441,transparent),#0c1120;
+ padding:18px 15px 14px;border-radius:15px;border:1px solid #48455f;
+ max-height:calc(100dvh - var(--sa-top) - var(--sa-bottom) - 46px);overscroll-behavior:contain
+}
+.world-content .rift-card{background:none;border:0;box-shadow:none;padding:0;margin:0;color:#f7f5ff;overflow-wrap:anywhere}
+.world-tag,.gates-rift .sr-weekly-kicker,.battle-report .sr-vic-title{font:700 11px/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#cabaff}
+.world-content h2,.gates-rift .sr-weekly h3{font:700 27px/1.1 Georgia,serif;letter-spacing:-.02em;text-transform:none;margin:6px 0 16px;color:#f7f4ff}
+.world-content p,.gates-rift .sr-weekly p{font:400 13px/1.45 system-ui;color:#c5cbe1;margin:6px 0 12px}
+.world-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:600 14px system-ui}
+.world-row b{font:700 21px system-ui;color:#e8dfff}
+.world-row small{font:500 12px system-ui;color:#c6cde5}
+:is(.world-content,.sr-weekly) .rift-bar{height:7px;background:#30364c;margin:6px 0;border-radius:5px}
+.world-content .rift-fill,.gates-rift .sr-weekly .rift-fill{height:100%;background:linear-gradient(90deg,#8464ed,#d0c2ff)}
+.world-content .rift-fill.me{background:linear-gradient(90deg,#439e97,#9ee5cd)}
+.world-content .rift-mark{width:2px;background:#0a0e1b}
+.world-steps{display:flex;gap:6px}
+.world-steps span{flex:1;text-align:center;border-radius:6px;background:#181f32;color:#b6c1d8;font:650 13px system-ui;padding:6px 0}
+.world-steps .taken{background:#173335;color:#a0f0d4}
+
+.world-content .rift-ttl{background:#302636;color:#ffdca3;font:600 12px system-ui;border:0;border-radius:6px;padding:6px 8px}
+.world-content .rift-rew{margin-top:14px;padding-top:13px;border-color:#3b415a}
+.world-content .rift-rew-chip{display:flex;gap:9px;border:0;padding:0;background:none;font:500 14px system-ui}
+.world-content .rift-rew-chip img{width:30px;height:30px;object-fit:contain}
+.world-content .rift-rew-chip b{margin-left:auto;color:#ffdfad}
+.world-ok,.star-status.claimed{color:#a5edcf;font:650 14px system-ui}
+.hub-news-sheet:has(.world-content) .btn,.gates-rift .sr-weekly .btn{
+ border:1px solid #414761;border-radius:9px;min-height:44px;width:100%;padding:10px 6px;height:auto;
+ font:650 14px/1.3 system-ui;letter-spacing:0;text-transform:none;white-space:normal;box-shadow:none
+}
+.hub-news-sheet:has(.world-content) .ghost,.gates-rift .sr-weekly .ghost{background:#181e32;color:#e7e8ff}
+.world-content .btn.gold-btn{background:#f9d49b;color:#241908}
+.gates-rift .sr-weekly .btn:not(.ghost){background:#ccbcff;color:#140f25}
+.gates-rift .ch-top .ch-title{font-size:clamp(18px,5.7vw,24px);line-height:1.14}
+.gates-rift .ch-chip{flex:none}
+.gates-rift .sr-weekly,.battle-report .sr-vic-rewards{
+ margin:13px 0 0;border-radius:13px;border:1px solid #57455f;
+ background:radial-gradient(ellipse 95% 185px at 5% 0,#38253a,transparent),#12192b;
+ padding:13px;box-shadow:none;overflow-wrap:anywhere
+}
+.gates-rift .sr-weekly h3{font-size:clamp(18px,5.7vw,23px);margin:5px 0 6px}
+.gates-rift .sr-weekly-kicker,.battle-report .sr-vic-title{color:#f5cf94}
+.gates-rift .sr-weekly-art,.monarch-preview .gp-phase-art{
+ flex:none;width:84px;height:84px;background:#0b101b;isolation:isolate;opacity:1;
+ border-radius:9px;border:1px solid #655166
+}
+.gates-rift .sr-weekly-art img,.monarch-preview .gp-phase-art img{opacity:1;mix-blend-mode:normal;background:#0b101b;mask:none;filter:none}
+.star-status{color:#d8cdfb;font:600 13px/1.3 system-ui}
+.star-status.claimed{color:#9de4c9}
+.star-drop,.star-ore{display:flex;align-items:center;gap:9px;font:600 14px system-ui}
+.star-drop{margin:10px 0;padding:10px 0;border-block:1px solid #373951}
+.star-drop small{display:block;font:400 12px/1.4 system-ui;color:#b5c0d9;margin-top:2px}
+.star-ore{font-size:13px;color:#c7d2ee}
+.star-ore img{width:20px;height:20px}
+.star-ore b{margin-left:auto}
+.star-actions{display:flex;gap:7px;margin-top:12px}
+.star-actions button{flex:1;margin:0}
+.gates-rift .ch-track{margin:16px 0 9px}
+.gates-rift .ch-track .ch-cnt{white-space:nowrap}
+.gates-rift .ch-pnl .ch-t{white-space:normal;line-height:1.25}
+.monarch-preview .gp-phase-row{
+ display:grid;grid-template-columns:18px 52px minmax(0,1fr) minmax(58px,24%);align-items:center;gap:7px;
+ padding:9px 8px;border:1px solid #333951;border-radius:10px;background:#141b2b
+}
+.monarch-preview .gp-phase-idx{width:auto;color:#a69ccf;background:none;font:650 12px system-ui}
+.monarch-preview .gp-phase-art{width:52px;height:52px;border-color:#383e55}
+.monarch-preview .gp-phase-row.shield{background:#102336;border-color:#265674}
+.monarch-preview .gp-phase-row.boss{background:#271c2a;border-color:#62374b}
+.monarch-preview :is(.gp-phase-nm,.gp-phase-lbl){white-space:normal;overflow-wrap:anywhere;font:650 14px/1.27 system-ui;text-align:left}
+.monarch-preview .gp-phase-lbl{font:400 12px/1.34 system-ui;color:#b9c4dc;margin-top:3px}
+.monarch-preview .gp-phase-ex{font:700 17px/1.25 system-ui;color:#f3ce98}
+.monarch-preview .gp-phase-ex small{display:block;font:500 11px/1.3 system-ui;color:#d1d9ef;overflow-wrap:anywhere}
+.monarch-preview .gp-phase-ex.shield{color:#9ad6ff}
+.battle-report .sr-vic-rewards{margin:0;gap:12px}
+.battle-report .sr-vic-row{font:500 14px/1.4 system-ui}
+.battle-report .sr-vic-nat{font:700 19px/1.25 Georgia,serif;color:#ffdc99}
+@media(prefers-reduced-motion:no-preference){
+ :is(.world-content,.sr-weekly) .rift-fill{transform-origin:left;animation:rift-progress .55s ease-out}
+ .battle-report.report-new .sr-vic-row{animation:rift-award .35s ease-out}
+}
+@keyframes rift-progress{from{transform:scaleX(0)}to{transform:none}}
+@keyframes rift-award{from{transform:translateY(6px);opacity:0}to{transform:none}}
+@media(max-width:359px){
+ .gates-rift .sr-weekly{padding:10px}
+ .gates-rift .sr-weekly-art{width:70px;height:70px}
+ .monarch-preview .gp-phase-row{grid-template-columns:13px 42px minmax(0,1fr) 68px;padding:7px 5px;gap:5px}
+ .monarch-preview .gp-phase-art{width:42px;height:42px}
+ .monarch-preview .gp-phase-nm{font-size:13px}
+ .world-row b{font-size:17px}
+}
+.world-tag span{white-space:nowrap}
+.hub-news-sheet:has(.world-content){scrollbar-width:thin;scrollbar-color:#4c5470 transparent}
+.monarch-access{padding:7px;color:#f4f2ff}
+.monarch-access h2{font:700 24px/1.14 Georgia,serif;margin:7px 0 16px;text-transform:none;letter-spacing:-.025em}
+.monarch-access p{font:400 14px/1.45 system-ui;color:#c4cde3}
+.monarch-check{display:flex;justify-content:space-between;gap:6px;padding:10px 0;border-bottom:1px solid #30394f;font:500 14px system-ui}
+.monarch-check b{color:#c2cbe0;font-weight:600}
+.monarch-check.passed b{color:#99e5ce}
+.monarch-access .btn{min-height:44px;border-radius:8px;width:100%;margin:15px 0 0;font:600 14px system-ui;letter-spacing:0;text-transform:none}

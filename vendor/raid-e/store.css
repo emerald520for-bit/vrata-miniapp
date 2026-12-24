@@ -1,0 +1,54 @@
+.store-view,.store-sheet,.contract-sheet{--ink:#f4f2ed;--line:#303649;--lilac:#cebaff;--amber:#f4d79c}
+.store-view .topbar h2,.store-view .sh-pack .display,.store-view .bp-hero .display,.contract-sheet .pw-body .display,.store-sheet .item-card-name,.contract-check h3{font:normal 25px/1.12 Georgia,serif!important;letter-spacing:-.025em;color:var(--ink);text-transform:none}
+.store-view :is(.sh-wallet,.sh-pack,.bp-hero,.sh-deal),.mdl .store-sheet,.contract-sheet .syswin{background:radial-gradient(ellipse at 0 0,#222840,transparent 82%),#0c111e!important;border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.store-view .sh-wallet{gap:10px;padding:14px;align-items:center}
+.store-view .sh-wbal{font:600 22px/1.25 system-ui;color:var(--amber)}
+.store-view .sh-wnorm{font-size:12px;color:#bdc6da;line-height:1.4}
+.store-view .hb-ess-chip{flex:none;min-height:44px;color:var(--lilac)}
+.store-view .sh-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:0;border-bottom:1px solid var(--line);background:none;padding:0;border-radius:0}
+.store-view .sh-tab{min-width:0;padding:0;height:44px;font:600 clamp(11px,3.3vw,14px) system-ui;color:#aab6ca;background:none;border:none;border-radius:0;box-shadow:none}
+.store-view .sh-tab.on{color:var(--ink);box-shadow:inset 0 -2px var(--lilac);background:linear-gradient(transparent,#b597ff1a)}
+.store-view :is(.sh-sup,.sh-rel,.shop-cell,.bp-cell){background:#101724;border:1px solid #283247;box-shadow:none;opacity:1;border-radius:13px;min-width:0;overflow-wrap:anywhere}
+.store-view :is(.sh-sup,.sh-rel){padding:11px;display:flex;flex-direction:column;gap:7px}
+.store-view .sh-sup-top{flex-wrap:wrap}
+.store-view .sh-sup-nm{font:600 14px/1.23 system-ui;color:var(--ink)}
+.store-view .sh-sup-ds,.store-view .sh-sup-lim{font-size:12px;line-height:1.38;color:#bdc6da}
+.store-view .sh-buy-btn{min-height:44px;margin-top:auto;font-weight:650}
+.store-view .sh-buy-btn:disabled{opacity:1;color:#afbbce;background:#1e2839}
+.store-view .shop-cell.owned{border-color:#7dcab4}
+.store-view .shop-cell.locked .shop-price{background:#242939;color:#d9ddea}
+.store-view :is(.shop-cell,.sh-deal-av,.sh-rel-img,.sh-pack-hero) img,.store-sheet img{background-color:#0a101d;opacity:1;mix-blend-mode:normal}
+.store-view .sh-pack-foot .btn{font:600 13px/1.22 system-ui;white-space:normal;padding:9px!important}
+.store-view .bp-row,.store-view .bp-head-row{grid-template-columns:30px repeat(2,minmax(0,1fr));gap:6px}
+.store-view .bp-cell{flex-direction:column;justify-content:center;align-items:center;text-align:center;font:500 12px/1.26 system-ui;color:#abb7cc;gap:5px;padding:9px 5px}
+.store-view .bp-cell.prem{border-color:#514435;background:#1c1b20}
+.store-view .bp-cell.ready{background:#162a2b;border-color:#509483;color:#fff}
+.store-view .bp-cell small{display:block;margin-top:5px;font-weight:650;font-size:11px}
+.store-view .bp-cell.ready small,.store-view .bp-cell.claimed small{color:#9be6ce}
+.store-view .current .bp-lv{color:#161224;background:var(--lilac)}
+.store-level{border:0;background:none;color:white;padding:0 0 5px;font:inherit}
+.mdl .store-sheet,.contract-sheet .syswin{max-height:calc(100dvh - 52px);overflow:auto;overscroll-behavior:contain;width:100%;max-width:370px;color:var(--ink)}
+.mdl .store-sheet,.contract-check{padding:18px;text-align:center}
+.store-fit{background:radial-gradient(ellipse,#353253,transparent 69%);color:var(--lilac)}
+.store-fit img{display:block;margin:auto;height:min(32vh,260px);max-width:100%;object-fit:contain;background:none}
+.store-kicker{font:600 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);margin-bottom:10px}
+.contract-check h3{margin:12px 0}
+.store-sheet p,.contract-check p{font:400 14px/1.5 system-ui;color:#ced6e7}
+:is(.store-sheet,.contract-check) .btn{width:100%;margin:7px 0 0}
+.store-sheet [hidden]{display:none!important}
+.contract-sheet .pw-plan.on{border-color:var(--amber);background:#292433;box-shadow:inset 3px 0 var(--amber)}
+.contract-sheet :is(.pw-head-btn,.pw-hero-x){min-width:44px;min-height:44px}
+:is(.contract-sheet,.store-view,.store-sheet) .btn{min-height:44px}
+:is(.contract-sheet,.store-view,.store-sheet) .gold-btn{background:linear-gradient(110deg,#ffedc6,#e7be83);color:#211a16;text-shadow:none;box-shadow:none;border:none}
+@media(prefers-reduced-motion:no-preference){
+ .store-view :is(.sh-pack,.sh-sup,.sh-rel,.bp-hero),.contract-sheet .syswin{animation:storeLift .23s ease-out}
+ @keyframes storeLift{from{transform:translateY(5px)}to{transform:none}}
+ .contract-sheet[data-stage=checking] h3,.store-sheet #checkPurchase:disabled{animation:storePulse 1.4s ease-in-out infinite alternate}
+ @keyframes storePulse{to{color:#c5a3ff}}
+}
+.mdl .store-sheet{position:relative;scrollbar-width:thin}
+.store-x{position:absolute;top:6px;right:6px;width:44px;height:44px;background:#131927;border:1px solid var(--line);border-radius:50%;font:22px system-ui;color:var(--ink)}
+.store-view .shop-price{font:600 11px/1.25 system-ui;padding:2px 5px}
+.store-view .sh-sec-h{font-size:12px;letter-spacing:.04em}
+.store-sheet .item-card-meta,.store-sheet .item-card-desc{color:#bdc6da;font-size:13px;font-style:normal}
+.store-view .bp-cell.claimed,.store-view .bp-cell.locked,.store-view .shop-cell.locked,.store-view .sh-sup.dim{opacity:1}

@@ -1,0 +1,50 @@
+.pr-view{--edge:#303448;--mist:#b1bdd0;--violet:#d4c4ff;--paper:#f7f3eb;color:var(--paper);font:15px/1.38 system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.pr-view>.topbar h2{font:normal 28px/1.15 Georgia,serif;margin:0;letter-spacing:-.03em}
+.pr-view>.topbar button{width:44px;height:44px}
+.pr-view>h3,.pr-contract small{display:block;color:var(--violet);font:650 11px/1.35 system-ui;letter-spacing:.11em;text-transform:uppercase}
+.pr-view>h3{margin:22px 0 9px 3px}
+.pr-view>section,.pr-view>details{border:1px solid var(--edge);border-radius:17px;background:#101624;overflow:hidden;flex:none}
+.pr-view .pr-contract{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:14px;padding:17px 16px 0;background:radial-gradient(ellipse at 0 0,#382e4c,transparent 76%),#111522}
+.pr-contract>div:nth-child(n+3),.pr-contract button{grid-column:1/-1}
+.pr-contract strong{display:block;font:normal 23px/1.1 Georgia,serif;margin:5px 0 0}
+.pr-view p,.pr-row small,.pr-time span+span{display:block;color:var(--mist);font:400 13px/1.42 system-ui;margin:5px 0 0}
+.pr-view>p{margin:10px 3px 14px}
+.pr-view :is(.pr-action,.pr-row,.pr-reset),.pr-view summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 15px;min-height:50px;box-sizing:border-box;background:transparent;border:0;color:inherit;text-align:left;font:550 14px/1.36 system-ui;text-decoration:none;cursor:pointer}
+.pr-list>*+*,.pr-view .pr-action,.pr-list>.pr-row+.pr-row{border-top:1px solid var(--edge)}
+.pr-view .pr-action{padding:0;color:#edd299}
+.pr-view .pr-guide,.pr-row b,.pr-view summary{color:var(--violet)}
+.pr-row b,.pr-action span{font:22px/1 Georgia}
+.pr-row small{margin:3px 0 0;font-size:12px}
+.pr-view .toggle-pill{display:block;flex:none;width:44px;height:26px;padding:3px;border:none;box-sizing:border-box;background:#454f64;border-radius:20px;font-size:0;box-shadow:none}
+.pr-view .toggle-pill:before{content:'';display:block;width:20px;height:20px;background:#eff3ff;border-radius:50%;transition:transform .17s ease}
+.pr-view .toggle-pill.on{background:#c6b0ff}
+.pr-view .toggle-pill.on:before{transform:translateX(18px);background:#211c36}
+.pr-time{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;padding:10px 15px 0}
+.pr-view .wheel-wrap,.pr-view .wheel-col{height:132px}
+.pr-view .wheel-wrap{margin:4px 14px 10px;border:0}
+.pr-view .wheel-track{padding:44px 0}
+.pr-view .wheel-highlight{border:none;background:#26253e;border-radius:11px}
+.pr-view .wheel-item{font:600 23px/1 system-ui;font-variant-numeric:tabular-nums}
+.pr-days{padding:13px 15px;font-size:14px}
+.pr-days .chips,.pr-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0 0}
+.pr-view .pr-days .chip,.pr-pick button{background:#171e30;border:1px solid var(--edge);border-radius:12px;min-width:0;min-height:44px;box-shadow:none;font:600 14px/1.24 system-ui;color:#cdd5e7;padding:4px}
+.pr-view .pr-days .chip.sel,.pr-pick button[aria-pressed=true]{background:var(--violet);color:#211938}
+.pr-view .pr-reset{justify-content:center;color:#ffa8ab;margin:16px 0;border:1px solid #613641;border-radius:14px}
+.pr-pick{grid-template-columns:1fr 1fr;margin:0 0 14px;gap:7px}
+.pr-lesson{padding:14px;margin-bottom:12px}
+.pr-lesson[hidden]{display:none}
+.pr-lesson h3{font:normal 24px Georgia;margin:0 0 12px}
+.pr-frames{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+.pr-frames figure{margin:0;min-width:0}
+.pr-frames img{width:100%;display:block;object-fit:contain;background:#090e19;border-radius:10px}
+.pr-frames figcaption{font-size:12px;color:var(--violet);margin:6px 0;text-align:center}
+.pr-lesson p{margin:10px 0 0;font-size:14px;color:#d1daeb}
+.pr-list[open] p{padding:0 15px 15px;border:0}
+.pr-view summary:after{content:'+'}
+.pr-view details[open] summary:after{content:'−'}
+.pr-view :is(button,a,summary):focus-visible{outline:2px solid var(--violet);outline-offset:-3px}
+html.quiet-ui *,html.quiet-ui *::before,html.quiet-ui *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.pr-view .toggle-pill:before{transition:none}}
+.pr-view>.topbar h2{text-transform:none;letter-spacing:-.02em}
+.pr-view .pr-lesson h3{text-transform:none}
+.pr-view .pr-list .wheel-wrap{border:none}

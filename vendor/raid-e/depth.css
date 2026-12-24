@@ -1,0 +1,60 @@
+.depth-page,.depth-camera,.mdl .depth-loot{--ice:#89e1ff;--edge:#324863;--glow:#89e1ff}
+.screen.depth-page{background:radial-gradient(ellipse at 80% 10%,#162940,transparent 55%),#080f1a;color:#eff6ff}
+.depth-page .topbar h2,.depth-page .dg-floor,.depth-label,.depth-loot .item-card-name{font-family:system-ui,sans-serif;font-weight:700;text-transform:none;letter-spacing:0}
+.depth-page :is(.dg-entry-box,.dg-hud,.dg-act,.dg-use-btn),.depth-camera .fg-cam-hud,.mdl .depth-loot{background:linear-gradient(125deg,#152339,#0b1220 80%);border:1px solid var(--edge);border-radius:13px}
+.depth-page .dg-floor,.depth-page .dg-bag-btn,.mdl .depth-loot .item-card-name{color:var(--ice)}
+.depth-page .dg-bag-btn{border-radius:7px;padding:7px;background:#172f45;border-color:#325776}
+.depth-page .dg-hud{padding:8px 11px}
+.depth-hero{height:142px;position:relative;overflow:hidden;border-radius:10px;background:#090f1b;margin-bottom:12px}
+.depth-hero img{position:absolute;right:-8%;width:72%;height:100%;object-fit:cover;animation:depthGate 1.1s ease-out}
+.depth-hero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#090f1b 10%,#090f1bea 32%,transparent 85%);padding:12px}
+.depth-hero strong{font:700 28px/1.06 Georgia,serif;max-width:140px;margin-top:8px}
+.depth-hero small,.depth-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice)}
+.depth-page .dg-grid{border-radius:14px;background:#070d17;border-color:#2c435e;gap:4px;padding:5px;grid-template-columns:repeat(5,minmax(0,1fr));margin:8px auto;width:100%;max-width:440px}
+.depth-page .dg-cell{padding:0;min-width:0;opacity:1!important;isolation:isolate;background:#142034;border-radius:9px;border-color:#263956}
+.depth-page .dg-cell.wall{background:repeating-linear-gradient(130deg,#0b111c 0 4px,#0d1624 4px 6px);border-color:#111d2c}
+.depth-page .dg-cell.fog{background:radial-gradient(#192840,#0c1525);color:#65829e}
+.depth-page .dg-cell.reach{border-color:#70cef4;box-shadow:inset 0 0 12px #4acaff30}
+.depth-page .dg-cell:is(.boss,.enemy):has(.depth-face){border-color:#d76d77}
+.depth-page .dg-cell.boss:has(.depth-face){border-color:#ffc266;box-shadow:0 0 10px #ff853954}
+.depth-page .dg-cell.guarded{border:1px dashed #f98577}
+.depth-page .dg-lock,.depth-page .dg-you{z-index:2;background:#111726;border-radius:4px}
+.depth-page .dg-cell.player{border:2px solid #ffcf70}
+.depth-page .dg-cell.sel{outline:2px solid white;animation:depthFocus .27s ease-out}
+.depth-page .dg-cell-tag{background:#080f1b;color:#dbeaff;font:700 9px/14px system-ui}
+.depth-page .boss .dg-cell-tag{color:#ffd38b}
+.depth-page .dg-act{animation:depthUp .25s ease-out}
+.depth-page .dg-act-ico{width:56px;height:56px;border-radius:9px}
+.depth-page .dg-cell.portal img,.depth-extract .item-card-ico{animation:depthPulse 2s ease-in-out infinite alternate}
+.depth-page .dg-cell.campfire img{animation:depthPulse 1s ease-in-out infinite alternate;--glow:#ff9a43}
+.depth-page .dg-cell.chest.sel img,.depth-loot .rcp-need{animation:depthUp .34s ease-out}
+.depth-page .btn:not(.gold-btn):not(.ghost),.depth-camera .btn:not(.ghost),.depth-loot .btn:not(.ghost){background:#8edfff;color:#08101c;border:0;box-shadow:none;text-transform:none;letter-spacing:0;font-weight:700;border-radius:9px}
+.depth-camera .fg-cam-hud{top:calc(54px + var(--sa-top));padding:10px}
+.depth-camera .depth-target{width:82px;height:82px;border-radius:12px;border:1px solid #47708a;position:relative}
+.depth-major .depth-target{border-color:#ffd782;box-shadow:0 0 16px #ffae504d}
+.depth-face{position:relative;display:block;flex:none;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#0b111d;opacity:1!important;mix-blend-mode:normal}
+.depth-page .dg-cell .depth-face{position:absolute;inset:0}
+.depth-face :is(img,svg){display:block;width:100%!important;height:100%!important;opacity:1!important;mix-blend-mode:normal;mask:none;filter:brightness(1.32)}
+.depth-target .depth-face img,.dg-act .depth-face img{animation:depthGate .35s ease-out}
+.depth-camera #dgCamMobBar,.depth-camera #dgCamHpBar{transition:width .22s}
+.depth-attack .depth-target{animation:depthLunge .42s ease-out}
+.depth-attack .fg-cam-hud{animation:depthDanger .48s ease-out}
+.depth-cut .depth-face img,.depth-chip .depth-target img{animation:depthHit .28s ease-out}
+.depth-cut .depth-target:after,.depth-chip .depth-target:after{content:"";position:absolute;inset:48% -25%;background:white;box-shadow:0 0 9px 3px var(--glow);animation:depthSlash .32s both}
+.depth-chip .depth-target:after{--glow:#ffbd60;transform-origin:60% 50%}
+.mdl .depth-loot{max-height:86dvh;overflow:auto;animation:depthUp .32s ease-out}
+@keyframes depthGate{from{transform:scale(1.14)}}
+@keyframes depthFocus{from{transform:scale(.93)}}
+@keyframes depthPulse{to{filter:drop-shadow(0 0 5px var(--glow)) brightness(1.19)}}
+@keyframes depthUp{from{transform:translateY(9px)}}
+@keyframes depthLunge{35%{transform:translate(6px,5px) scale(1.15)}}
+@keyframes depthDanger{20%{box-shadow:inset 0 0 28px #e44050a6;border-color:#ff8895}}
+@keyframes depthHit{28%{transform:translateX(-3px) scale(1.13);filter:brightness(1.7)}65%{transform:translateX(2px) scale(1.08)}}
+@keyframes depthSlash{from{transform:rotate(-43deg) translateX(-100%)}to{transform:rotate(-43deg) translateX(100%)}}
+@media(prefers-reduced-motion:reduce){:is(.depth-camera,.depth-page,.depth-loot) *,.mdl .depth-loot,.depth-target:after{animation:none!important;transition:none!important}.depth-target:after{display:none}}
+.depth-page .dg-you{color:#ffe194;padding:2px 4px}
+.depth-page .dg-cell.player{background:#33281c}
+.depth-page .dg-cell:is(.enemy,.boss) .depth-face img{object-position:50% 25%;height:85%!important}
+
+.depth-extract .item-card-ico{margin:0 auto 12px;width:72px}
+.depth-attack #dgCamEv{color:#ffacac!important}

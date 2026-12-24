@@ -1,0 +1,63 @@
+.screen.citadel{background:radial-gradient(ellipse at 70% 0,#2c2342,transparent 54%),#090f1b;color:#edf3ff}
+.citadel :is(.cd-hero,.cd-mob,.cd-rw-card,.cd-rules,.ab-rk-list,.gd-empty),.citadel-camera :is(.cd-cam-hud,.cd-cam-calib),.mdl .citadel-result{background:linear-gradient(125deg,#1c2438,#0d1322);border:1px solid #37415d;border-radius:13px}
+.citadel .cd-hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#372547,#111525);border-color:#725273;padding:12px 14px}
+.ct-standard{position:absolute;right:-5px;top:-6px;width:113px;height:113px;object-fit:cover;mask-image:radial-gradient(ellipse,#000 26%,transparent 72%)}
+.ct-eyebrow,.citadel .hb-lbl{color:#efc785;font:700 10px/1.4 system-ui;letter-spacing:.11em;text-transform:uppercase}
+.citadel .cd-hero-top{justify-content:start;position:relative;margin:4px 0}
+.citadel .cd-hero-top h3{font:700 24px Georgia,serif;text-transform:none;letter-spacing:0;color:#fff4de}
+.citadel .cd-hero-wk{font-size:11px;background:none;border:0;color:#dfd9ef;padding:0}
+.citadel .cd-hero-stats{display:flex;margin:0}
+.citadel .cd-hero-st{background:none;border:0;padding:0}
+.citadel .cd-hero-st b,.citadel .cd-hero-st span{display:inline;font:12px system-ui;letter-spacing:0;text-transform:none}
+.citadel .cd-rw-card{padding:10px 12px}
+.citadel .cd-rw-bar i,.citadel .cd-mob-hp i{transform-origin:left;animation:ctFill .48s ease-out}
+.citadel .cd-rw-chip{background:none;border:0;padding:0}
+.citadel .cd-mob{gap:9px;padding:8px;opacity:1!important;animation:ctRise .3s ease-out}
+.citadel .cd-mob.dead{border-color:#30534e}
+.citadel .cd-mob.cd{border-color:#635339}
+.citadel .cd-mob-hd{gap:3px;align-items:start;flex-direction:column}
+.citadel .cd-mob-hd b,.citadel-camera .cd-cam-meta b{font:700 14px/1.15 system-ui;letter-spacing:0;text-transform:none}
+.citadel .cd-ex-pill{background:none;padding:0;border:none;color:#cec0f2;font-size:11px}
+.citadel .cd-mob-hp{height:5px;margin:4px 0}
+.citadel :is(.cd-mob-btn,.cd-mob-cd,.cd-mob-done){min-width:68px;flex:0 0 68px;font:700 12px system-ui;padding:6px 0;text-align:center;border-radius:8px;letter-spacing:0;text-transform:none}
+.citadel .cd-mob-cd:before{content:"Ожидание";display:block;font:10px system-ui}
+.citadel .cd-mob-btn,.mdl .citadel-result .btn{background:#f6d192;color:#25190c;border:none;box-shadow:none}
+.citadel .cd-mob-btn{min-height:46px}
+.citadel .cd-rules{padding:10px 12px;font-size:12px;line-height:1.5}
+.citadel summary{cursor:pointer;color:#e0e9ff;font-weight:700}
+.ct-wait{animation:ctWait .9s infinite alternate}
+.citadel .cd-mob-img,.ct-face,.ct-face .cd-cam-mimg,.mdl .citadel-result img{display:block;object-fit:cover;opacity:1!important;mix-blend-mode:normal;background:#090d19;isolation:isolate;border-radius:9px;border:1px solid #584563;flex:none}
+.ct-face{position:relative;width:74px;height:74px;overflow:hidden}
+.ct-face .cd-cam-mimg{width:100%;height:100%;border:0;animation:ctReveal .4s ease-out}
+.citadel-camera #camStatus{top:calc(150px + var(--sa-top))!important}
+.citadel-camera .cd-cam-meta{min-width:0}
+.citadel-camera .cd-cam-bar i{transition:width .22s}
+.citadel-camera .strike .ct-face img{animation:ctJolt .3s}
+.citadel-camera .strike .ct-face:after{content:"";position:absolute;inset:48% -30%;background:white;box-shadow:0 0 9px 2px #ffcb72;animation:ctBlade .3s both}
+.citadel-camera .counter .ct-face{animation:ctAttack .4s}
+.citadel-camera .counter{animation:ctFlash .45s}
+.citadel-camera .guard{--flash:#60cffd;animation:ctFlash .45s}
+.citadel-camera .cd-cam-tm.low{animation:ctWait .5s infinite alternate}
+.mdl .citadel-result{padding:22px;max-height:88dvh;overflow:auto;text-align:center;animation:ctRise .3s}
+.mdl .citadel-result img{width:128px;height:128px;margin:18px auto;border-color:#ffdb94;box-shadow:0 0 30px #dc983b33}
+.citadel-result h2{font:700 23px Georgia,serif;margin:0;color:#fff1dc}
+.citadel-result p{font:14px/1.4 system-ui;color:#c6cfe3}
+.ct-score{display:grid;grid-template-columns:1fr 1fr;font:700 28px system-ui;color:#ffdb94}
+.ct-score small{display:block;font:12px system-ui;color:#e4eaff}
+.citadel-result .btn{width:100%}
+@keyframes ctReveal{from{transform:scale(1.18)}}
+@keyframes ctFill{from{transform:scaleX(0)}}
+@keyframes ctRise{from{transform:translateY(9px)}}
+@keyframes ctWait{to{color:#ffcc86}}
+@keyframes ctAttack{40%{transform:scale(1.12) translateX(4px)}}
+@keyframes ctFlash{24%{box-shadow:inset 0 0 30px var(--flash,#ff5555);border-color:var(--flash,#ff5555)}}
+@keyframes ctBlade{from{transform:rotate(-42deg) translateX(-100%)}to{transform:rotate(-42deg) translateX(100%)}}
+@keyframes ctJolt{32%{transform:scale(1.12) translateX(-3px);filter:brightness(1.8)}}
+@media(prefers-reduced-motion:reduce){:is(.citadel,.citadel-camera,.citadel-result) *,.mdl .citadel-result{animation:none!important;transition:none!important}}
+
+.citadel-camera .cd-cam-meta b{white-space:normal;overflow-wrap:anywhere;margin-bottom:4px}
+.citadel .topbar h2{font:700 18px system-ui!important;text-transform:none;letter-spacing:0}
+.citadel .cd-hero-stats{gap:14px}
+.citadel-camera .cd-cam-bot{background:#0d1322;border:1px solid #37415d;border-radius:14px}
+.citadel-result .ct-score{margin:14px auto}
+.citadel-result .btn{margin-top:14px}

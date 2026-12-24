@@ -1,0 +1,103 @@
+/* Окна Системы. Карточки предметов и окна оплаты сохраняют собственную разметку. */
+.mdl,.ms-backdrop,.system-banner,.chest-scene{
+ --signal:#cdbfff;--ink:#f6f5ff;--slate:#121727;--outline:#393e57;
+}
+.mdl.is-danger,.system-banner.tone-error{--signal:#ff9ca9}
+.system-title,.system-banner.tone-reward,.chest-scene,.ms-sheet.tone-gold{--signal:#f6d391}
+.ms-sheet.tone-ok{--signal:#97e5ce}
+.ms-sheet.tone-crimson{--signal:#ff9ca9}
+.mdl:has(.syswin),.ms-backdrop{
+ padding:calc(14px + var(--sa-top)) 14px calc(14px + var(--sa-bottom))!important;
+ overflow-y:auto;overscroll-behavior:contain;background:rgba(3,6,15,.82)!important;
+}
+.mdl:has(.syswin)>*{margin:auto;flex:none;max-width:min(100%,360px)!important}
+.mdl .syswin,.ms-backdrop .ms-sheet{
+ color:var(--ink);background:linear-gradient(155deg,#1a2035,#0e1220 63%)!important;
+ border:1px solid var(--outline);border-top:2px solid var(--signal);
+ border-radius:12px;padding:19px;box-shadow:0 14px 54px #0008;
+ overflow-wrap:anywhere;animation:system-enter .23s cubic-bezier(.2,.74,.18,1) both;
+}
+.mdl .syswin::before,.mdl .syswin::after,.ms-grab{display:none}
+.mdl .syswin .sys-tag,.ms-backdrop .ms-kicker,.chest-scene .chest-scene-tag{
+ color:var(--signal);font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.13em;
+ background:none;border:none;padding:0;margin:0 0 14px;text-shadow:none;
+}
+.mdl .sys-tag .bang{font:700 14px/1 system-ui;color:var(--signal);border:1px solid currentColor;background:none;border-radius:5px;width:21px;height:21px}
+.system-decision{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center}
+.system-decision>.syswin{width:100%}
+.system-decision .sys-tag{letter-spacing:.08em}
+.system-decision h2,.ms-backdrop .ms-title{font:700 clamp(23px,6.6vw,28px)/1.14 Georgia,serif;text-transform:none;letter-spacing:-.02em;color:var(--ink);margin:0 0 10px}
+.system-decision p,.ms-backdrop .ms-text{font:400 15px/1.48 system-ui,sans-serif;color:#c9cfe3;margin:0 0 12px;white-space:pre-line}
+.system-actions,.ms-actions{display:grid;gap:8px;margin-top:20px}
+.mdl .syswin :is(.btn,.gp-btn2),.ms-sheet .ms-actions .btn,.chest-scene :is(.chest-scene-done,.chest-scene-more){
+ min-height:46px;white-space:normal;line-height:1.25;border-radius:9px;box-shadow:none;
+ font-weight:700;font-size:14px;letter-spacing:0;text-transform:none;
+}
+.mdl .syswin .btn:not(.ghost):not(.gold-btn),.ms-actions .btn:not(.ghost),.chest-scene .chest-scene-done{background:var(--signal);color:#100e20;border:1px solid transparent}
+.mdl .syswin :is(.btn.ghost,.gp-btn2),.ms-sheet .ms-actions .btn.ghost,.chest-scene .chest-scene-more{color:#e6e7fa;background:#1a2032;border:1px solid #414862}
+.system-actions .btn{width:100%;margin:0;padding:12px}
+.system-decision .system-actions .system-cancel{background:transparent;border-color:transparent;color:#cad1e5}
+.system-decision button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.system-decision button:active,.ms-actions button:active{transform:translateY(1px);filter:brightness(.88)}
+.ms-backdrop .ms-sheet{max-height:100%;overflow:auto;overscroll-behavior:contain;text-align:center}
+.ms-backdrop .ms-crest{margin:0 auto 14px;color:var(--signal);box-shadow:none;border-color:var(--outline)}
+.system-banner{
+ position:fixed;z-index:85;left:12px;right:12px;top:calc(10px + var(--sa-top));max-width:400px;margin:auto;
+ display:grid;grid-template-columns:28px 1fr 40px;align-items:center;gap:6px;
+ border:1px solid var(--outline);border-left:3px solid var(--signal);border-radius:10px;
+ background:var(--slate);color:var(--ink);padding:7px 1px 7px 10px;
+ font:500 14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px #0007;animation:system-enter .18s ease-out both;
+}
+.system-banner>span{color:var(--signal);font:bold 20px Georgia;text-align:center}
+.system-banner>div{overflow-wrap:anywhere;max-height:32vh;overflow:auto}
+.system-banner button{border:0;background:none;font:24px system-ui;color:#bbc3dd;min-height:42px}
+.chest-scene{padding:calc(14px + var(--sa-top)) 12px calc(14px + var(--sa-bottom));background:radial-gradient(ellipse at 50% 40%,#22203a,#080c17 72%);gap:12px}
+.chest-scene .chest-scene-tag{font-size:13px;text-align:center;margin:0}
+.chest-scene .chest-scene-box,.chest-scene .chest-scene-acts{flex:none}
+.chest-scene .chest-big.chest-img{mask-image:radial-gradient(ellipse,#000 57%,transparent 73%);-webkit-mask-image:radial-gradient(ellipse,#000 57%,transparent 73%)}
+.chest-scene.ph-loot .chest-big{opacity:1}
+.chest-scene .chest-scene-loot{overflow-y:auto;overscroll-behavior:contain;padding:6px;width:100%}
+.chest-scene .chest-loot-card{background:#161b2c;border:1px solid var(--outline);border-radius:9px}
+.chest-scene .chest-loot-card.bonus{border-color:var(--signal)}
+.chest-scene .chest-scene-acts{width:min(100%,336px);gap:8px}
+.chest-scene .chest-scene-acts button{flex:1;padding:10px 5px}
+@keyframes system-enter{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(max-height:640px){
+ .chest-scene.ph-loot .chest-scene-box{height:80px}
+ .chest-scene.ph-loot .chest-big{width:88px;height:88px}
+ .mdl .syswin,.ms-backdrop .ms-sheet{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .system-banner,.mdl .syswin,.mdl .syswin *,.ms-backdrop,.ms-backdrop *,.chest-scene,.chest-scene *{animation:none!important;transition:none!important}
+ .chest-scene .chest-scene-flash,.chest-scene .chest-sparks{display:none}
+ .chest-scene .chest-loot-card{opacity:1;transform:none}
+}
+
+.mdl .syswin .instr-gallery{width:min(100%,24vh);margin-inline:auto}
+.mdl .syswin .instr-gallery img{min-width:100%}
+.mdl .syswin .sub{color:#b6bfd7}
+.system-title .syswin>div:nth-child(3){font:700 24px/1.15 Georgia,serif!important;color:var(--signal)!important}
+.system-title .syswin>div:nth-child(n+4){color:#bac4da!important}
+.chest-scene.tier-rare{--signal:#a4e4ff;background:radial-gradient(ellipse at 50% 40%,#142f44,#080c17 73%)}
+.chest-scene.tier-jackpot{background:radial-gradient(ellipse at 50% 40%,#352719,#090d18 73%)}
+.chest-scene.ph-loot .chest-scene-tag{font:700 25px/1.18 Georgia,serif;letter-spacing:0;text-transform:none}
+.chest-scene.ph-loot .chest-scene-box{height:120px}
+.chest-scene.ph-loot .chest-rune{opacity:.12}
+.chest-scene.ph-loot .chest-scene-loot{padding:12px 4px 8px}
+.chest-scene .chest-loot-card{width:calc(50% - 5px);min-height:108px;flex:none;justify-content:center}
+.chest-loot-card .chest-loot-name{font-size:12px;overflow-wrap:anywhere}
+.chest-loot-card .chest-loot-n{font-size:13px;color:#a3edd9}
+@media(max-height:660px){
+ .chest-scene.ph-loot .chest-scene-box{height:76px}
+ .chest-scene.ph-loot{gap:8px}
+ .mdl .syswin .instr-gallery{width:min(100%,18vh)}
+}
+
+@media(max-height:680px){
+ .system-tip .syswin .instr-gallery{width:100%;justify-content:center;gap:6px;border:0;background:none}
+ .system-tip .syswin .instr-gallery img{flex:0 0 auto;min-width:0;width:min(16vh,45%);height:auto}
+ .system-tip .instr-gallery-hint{display:none}
+ .system-tip .syswin .sub{line-height:1.32!important;margin-bottom:6px!important}
+ .system-tip .syswin .sys-tag{margin-bottom:6px}
+ .system-tip .syswin .instr-gallery+div+div{margin-block:6px!important;line-height:1.3!important}
+}

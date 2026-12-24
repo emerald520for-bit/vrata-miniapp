@@ -1,0 +1,19 @@
+.screen.visitor,.visitor *,.visitor *::before,.visitor *::after,.mdl:has(.visit-inspect),.visit-inspect,.visit-inspect *,.visit-inspect *::before,.visit-inspect *::after{animation:none!important;transition:none!important}
+.visit-inspect .bag-glint{display:none}
+.visitor .visit-id{text-align:center;overflow-wrap:anywhere;margin:10px 0 12px}
+.visitor .wh-stage{height:clamp(292px,41dvh,398px)}
+.visitor .wh-stage .ht-slot:disabled{opacity:1}
+.visitor .wh-stage .ht-slot:disabled .ht-slot-ico{border-style:dashed}
+.visitor .ht-slot-ico{overflow:hidden}
+.visitor .ht-slot-ico img.bag-w{object-fit:contain;transform:rotate(34deg) scale(1.12)}
+.visitor .ht-slot-ico img.bag-a{object-fit:cover;object-position:center 12%}
+.visitor .visit-progress,.visit-skins{background:#111e30;border:1px solid #30425a;border-radius:10px;padding:12px;margin-top:7px}
+.visit-skins summary{color:#b5dfff;font-size:14px;cursor:pointer}
+.visit-skins>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px;margin-top:10px}
+.visit-skins .ht-slot{position:relative;min-width:0;width:100%;background:transparent;border:0;padding:0}
+.visit-skins .ht-slot-ico,.visit-skins .ht-slot-ico img{width:46px;height:46px;margin:auto}
+.visit-skins .ht-slot-k{display:none}
+.visit-skins .ht-slot-lbl{white-space:normal;overflow-wrap:anywhere;text-transform:none;font-size:11px}
+.visitor .inv-empty button{display:block;margin:18px auto}
+.visitor .btn.ghost{background:#142238;border:1px solid #395377;color:#addfff;font-size:14px;text-transform:none;border-radius:10px}
+.visitor .wh-caption{white-space:normal;height:auto;line-height:1.4}
