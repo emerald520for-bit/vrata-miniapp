@@ -4032,6 +4032,39 @@ body.theme-crimson .nav.nav5 .nav-fight{
 <style id="bestiary-locations">
 .beast-card .bc-more{display:inline-block;color:#94dbff;font:600 13px/1.4 system-ui;white-space:nowrap;background:none;border:0;padding:4px 2px;cursor:pointer}
 </style>
+<style id="copy-styles">
+#state-copies{box-sizing:border-box;width:min(92vw,410px);max-height:80vh;overflow:auto;margin:auto;padding:20px;border-radius:20px;border:1px solid #635d86;background:linear-gradient(145deg,#22213d,#0e1221);color:#f6f4ff;text-align:left;font:14px/1.5 system-ui}
+#state-copies::backdrop{background:#030611d9}
+#state-copies small{color:#b6a7f2;letter-spacing:.15em;font-weight:bold}
+#state-copies h2{font:700 25px/1.15 Georgia,serif;margin:12px 0}
+#state-copies p{margin:12px 0;color:#cbcbe1}
+#state-copies button{display:block;width:100%;margin-top:10px;min-height:46px}
+.copy-row{background:#ffffff06;border:1px solid #ffffff26;border-radius:12px;text-align:left;color:#cac9e1;padding:12px;font:13px system-ui}
+.copy-row strong{display:block;color:#bdb1ff;margin-top:6px;font-size:15px}
+.copy-row:disabled strong{color:#a5adbf}
+.copy-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:stretch;font-size:13px;overflow-wrap:anywhere}
+.copy-grid>*{padding:9px 2px;border-bottom:1px solid #ffffff19;text-align:right}
+.copy-grid>*:nth-child(3n+1){text-align:left}
+.copy-grid>*:nth-child(3n){color:#89ecc8;font-weight:bold}
+</style>
+<style id="profile-entry">
+.awaken.screen-splash .bottom{gap:10px;min-width:0}
+.awaken.screen-splash .btn{min-height:48px}
+.awaken.screen-splash.entry-found{background-image:linear-gradient(#080c19ab,transparent 23%,#080c19ad 50%,#080c19 77%),url('card-assets/img-1/d96b3afc3c3c.webp')}
+.awaken.entry-found h1{font-size:38px}
+.entry-card{background:linear-gradient(158deg,#25203fec,#101625fa 72%);border:1px solid #625889;border-radius:17px;text-align:left;padding:18px 15px 14px;min-width:0;box-shadow:0 12px 45px #0005}
+.entry-card .aw-step{color:#a1e8d2}
+.entry-who{display:flex;align-items:center;gap:14px;margin:18px 0}
+.entry-who>div:last-child{min-width:0}
+.entry-medal{width:42px;height:42px;flex:none;transform:rotate(45deg);margin:0 6px;background:#36305b;border:1px solid #b6a0ff;border-radius:9px;display:grid;place-items:center}
+.entry-medal b{font:700 24px Georgia,serif;color:#ddceff;transform:rotate(-45deg)}
+.entry-stats{display:flex;justify-content:space-between;gap:6px;border-block:1px solid #ffffff20;padding:13px 0;margin-bottom:11px}
+.entry-stats b{display:block;font:700 20px Georgia,serif;color:white;overflow-wrap:anywhere}
+.entry-stats span,.entry-card small,.awaken .bottom .entry-note{font:12px/1.45 system-ui;color:#c6c8e1}
+.awaken .bottom .entry-note{margin-bottom:2px}
+.awaken .entry-find{align-self:center;color:#d3c7ff;background:transparent;border:0;font:600 14px system-ui;min-height:44px}
+@media(max-height:700px){.awaken.screen-splash.entry-found .aw-sigil{margin-top:0}.entry-found .entry-who{margin:12px 0}.entry-found .entry-stats{padding:8px 0}}
+</style>
 <style id="abyss-health">
 .ab-grid .ab-gc.o .ab-gc-t{display:block;background:linear-gradient(transparent,#080d18ed 45%,#080d18)}
 .ab-grid .ab-gc-hp{display:block;color:#b8e7ff;font:600 clamp(10px,2.7vw,12px)/1.2 Arial,sans-serif;letter-spacing:0;white-space:nowrap;margin-top:2px}
@@ -4212,6 +4245,7 @@ const S = {
   rankLoading: false,
   rankError: false,
 };
+const initialPlayerState=JSON.stringify(S);
 
 /* ============ TELEGRAM MINI APP ============ */
 // initData пустая строка вне Telegram (открыто как обычная веб-страница) —
@@ -6164,7 +6198,7 @@ const CHECKIN_CLAIM_API_URL = 'https://api.gatesyou.com/api/checkin/claim';
 const RIFT_CLAIM_API_URL = 'https://api.gatesyou.com/api/rift/claim';
 const PROFILE_API_URL = 'https://api.gatesyou.com/api/profile';
 const STATE_API_URL = 'https://api.gatesyou.com/api/state';
-const RESET_API_URL = 'https://api.gatesyou.com/api/reset';
+const RESET_API_URL = 'https://api.gatesyou.com/api/reset/v2';
 const GUILD_API_URL  = 'https://api.gatesyou.com/api/guild';
 const GUILDS_API_URL = 'https://api.gatesyou.com/api/guilds';
 const RIFT_API_URL   = 'https://api.gatesyou.com/api/rift';
@@ -6449,6 +6483,8 @@ const Items = {
   forgeCat: 'all',
 };
 
+const initialItems=JSON.stringify(Items);
+
 /* Сцена открытия сундука. Отдельный объект, а не поля в S, по той же причине,
    что и Items: это не состояние игрока, которое надо сохранять между
    запусками, а состояние секундного показа. Попади оно в saveState — человек,
@@ -6500,6 +6536,7 @@ function myChests(){
 }
 
 function loadItems(force){
+  const epoch=stateEpoch;
   if(!TG || !TG.initData || !rankChatId()) return Promise.resolve();
   if(Items.loading) return Promise.resolve();
   if(Items.have && !force) return Promise.resolve();
@@ -6507,6 +6544,7 @@ function loadItems(force){
   return fetch(ITEMS_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
     .then(r=>{ if(!r.ok) throw new Error('bad response'); return r.json(); })
     .then(data=>{
+      if(epoch!==stateEpoch)return;
       Items.have = data.have || {};
       Items.equip = Object.assign({ weapon:null, armor:null, relic:null, aura:null, frame:null, avatar:null, skel_style:null, hide_hood:false }, data.equip || {});
       if(data.equip && 'hide_hood' in data.equip){
@@ -6525,7 +6563,7 @@ function loadItems(force){
       try { syncAchievementsFromState(); } catch(e){}
       if(S.screen==='inventory' || S.screen==='hub' || S.screen==='dungeon' || S.screen==='profile' || S.screen==='otherProfile' || S.screen==='sRiftMap') render({ keepScroll:true });
     })
-    .catch(()=>{ Items.loading = false; Items.error = true;
+    .catch(()=>{ if(epoch!==stateEpoch)return; Items.loading = false; Items.error = true;
       if(S.screen==='inventory') render({ keepScroll:true }); });
 }
 
@@ -6766,6 +6804,7 @@ function guildHeaders(json){
 function guildAvailable(){ return !!(TG && TG.initData && rankChatId()); }
 
 function loadGuild(force){
+  const epoch=stateEpoch;
   if(!guildAvailable()) return Promise.resolve();
   if(Guild.loading) return Promise.resolve();
   if(Guild.data !== null && !force) return Promise.resolve();
@@ -6773,13 +6812,14 @@ function loadGuild(force){
   return fetch(GUILD_API_URL, { headers: guildHeaders(false) })
     .then(r=>{ if(!r.ok) throw new Error('bad'); return r.json(); })
     .then(d=>{
+      if(epoch!==stateEpoch)return;
       Guild.data = d.guild || null;
       Guild.meta = d.guild ? null : d;
       Guild.loading = false;
       maybeShowGuildResult();
       if(S.screen==='guild') render({ keepScroll:true });
     })
-    .catch(()=>{ Guild.loading=false; Guild.error=true;
+    .catch(()=>{ if(epoch!==stateEpoch)return; Guild.loading=false; Guild.error=true;
       if(S.screen==='guild') render({ keepScroll:true }); });
 }
 
@@ -8098,7 +8138,14 @@ function legacyCandidate(raw){
   }catch(e){}
   return null;
 }
+function profileGeneration(raw){
+  try{return JSON.parse(raw)?.profileEpoch}catch(e){return null}
+}
+function isResetProfile(raw){
+  return String(profileGeneration(raw)||'').startsWith('reset:');
+}
 function offerLegacyRestore(){
+  if(isResetProfile(stateOrigin) && legacyWaiting && !legacyWaiting.conflict){legacyWaiting=null;return}
   offerConflictCounters();
   if(!legacyWaiting || legacyAsked || legacyImport || stateQueued || serverState!=='ready' || S.restoring ||
      S.screen==='raid'||S.screen==='rest') return;
@@ -8259,6 +8306,7 @@ function offerConflictCounters(){
   try{
     const key=stateLocalKey('conflict'),raw=progressStore.getItem(key);
     const x=JSON.parse(raw),server=JSON.parse(stateOrigin);
+    if(isResetProfile(stateOrigin) && !x?._recovery)return;
     if(x?._recovery){
       const meta=x._recovery,base=JSON.parse(meta.origin);
       if(!meta.blocked || meta.owner!==rankChatId() || !base || base.rev!==meta.baseRev ||
@@ -8331,6 +8379,13 @@ async function flushStatePush(){
       if(TG.CloudStorage && cloudState==='ready' && payload.length<4000){
         try{ TG.CloudStorage.setItem(SAVE_KEY,payload,()=>{}); }catch(e){}
       }
+    }else if(r.status===409 && data?.reason==='progress_regression'){
+      // Оставляем отклонённую копию для сверки. При новом входе берём
+      // подтверждённую основу, без бесконечного повтора того же POST.
+      serverState='regression';
+      statePushPending=false;
+      preserveRejectedProgress();
+      showToast('В сохранении меньше прогресса. Сервер сохранил прежнюю версию. Открой игру заново.');
     }else if(r.status===409){
       if(!reconcileTraining(data,firstTry)) pauseStatePush();
     }else if(r.status>=400 && r.status<500 && ![408,429].includes(r.status)){
@@ -8352,6 +8407,17 @@ async function flushStatePush(){
   }
 }
 
+function preserveRejectedProgress(){
+  if(!stateQueued || !stateOrigin || !rankChatId())return;
+  keepStateConflict(stateQueued,true);
+  try{
+    const saved=JSON.parse(progressStore.getItem(stateLocalKey('conflict')));
+    if(!saved?._recovery?.blocked || saved._recovery.owner!==rankChatId() ||
+       saved.rev!==revOf(stateQueued))return;
+    progressStore.setItem(profileKey(),stateOrigin);
+    progressStore.removeItem(stateLocalKey('outbox'));
+  }catch(e){}
+}
 function saveState(){
   if(restoreLocked)return;
   // Каждая запись — новая ревизия. Именно счётчик, а не время: часы на
@@ -8359,6 +8425,7 @@ function saveState(){
   S.rev = (Number(S.rev) || 0) + 1;
   const payload=serializeState();
   stateQueued=payload;
+  if(serverState==='regression'){preserveRejectedProgress();return}
   persistStateQueue();
   progressStore.setItem(profileKey(),payload);
   if(serverState==='conflict') keepStateConflict(payload);
@@ -8522,6 +8589,75 @@ function emptyDraft(raw){
       !x.trialFightDone && !Object.keys(x.raidSaves||{}).length && (x.xp===0 || x.xp===20);
   }catch(e){return false}
 }
+// Ручная проверка доступна только после автоматического чтения при входе.
+// Пока показана карточка, не меняем профиль, основу записи или очередь.
+let entryCheck=null,entryOwner=null;
+function entryIdentityOK(){
+  if(!TG?.initData || !rankChatId() || entryOwner!==rankChatId())return false;
+  try{
+    const signed=new URLSearchParams(TG.initData).get('user');
+    return !signed || String(JSON.parse(signed).id)===String(entryOwner);
+  }catch(e){return false}
+}
+function checkEntry(action){
+  if(S.onboarded || !['splash','quiz'].includes(S.screen))return;
+  if(entryCheck?.status==='pending' && !restoreSlow)return;
+  if(!entryCheck && (restoreLocked || S.restoring))return;
+  if(action==='accept' && entryCheck?.status!=='found')return;
+  const expected=action==='accept'?entryCheck.expected:null;
+  S.screen='splash';
+  if(!entryIdentityOK() || statePushInFlight || cloudState==='pending' || cloudState==='failed' ||
+     (stateQueued && (!emptyDraft(stateQueued)||stateScoreDue||legacyImport||stateSent))){
+    ++restoreRound;S.restoring=false;
+    entryCheck={status:'blocked'};
+    restoreLocked=true;render();return;
+  }
+  entryCheck={action,expected,status:'pending'};
+  serverState='pending';
+  beginProfileRestore();
+  render();
+  syncFromServer();
+}
+function dismissEntry(){
+  if(entryCheck?.status!=='found')return;
+  entryCheck={status:'declined'};
+  render();
+}
+function entryTime(stamp){
+  const m=/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)(?::\d\d)?$/.exec(stamp||'');
+  if(!m)return 'Дата сохранения неизвестна';
+  const t=new Date(m[1]+'T'+m[2]+':00Z');
+  if(!Number.isFinite(+t))return 'Дата сохранения неизвестна';
+  const msk=new Date(+t+10800000);
+  return 'Сохранено '+msk.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' в '+msk.toISOString().slice(11,16)+' МСК';
+}
+function entryPanel(){
+  const {status,expected}=entryCheck;
+  if(status==='pending' && !restoreSlow)return '<div class="aw-search" role="status">Ищу сохранение…</div>';
+  if(status==='found'){
+    const x=JSON.parse(expected.payload);
+    const rank=RANK_ORDER.includes(x.rank)?x.rank:'E';
+    const gates=Object.values(trainingTracks).reduce((sum,k)=>sum+(Array.isArray(x[k])?new Set(x[k]).size:0),0);
+    const count=n=>Number.isSafeInteger(n)&&n>=0?n.toLocaleString('ru-RU'):'0';
+    return `<div class="entry-card">
+      <div class="aw-step">◆ &nbsp; Профиль найден</div>
+      <div class="entry-who"><div class="entry-medal"><b>${rank}</b></div>
+        <div><h2>${escapeHtml(String(x.ans?.name||'Охотник').slice(0,40))}</h2><small>Ранг ${rank} · Уровень ${count(x.level)}</small></div></div>
+      <div class="entry-stats"><span><b>${count(x.totalPush)}</b>Повторов</span><span><b>${count(gates)}</b>Врат закрыто</span><span><b>${count(x.streak)}</b>Дней подряд</span></div>
+      <small>${entryTime(expected.updatedAt)}</small>
+    </div>
+    <p class="entry-note">Профиль привязан к этому аккаунту Telegram.</p>
+    <button class="btn" onclick="checkEntry('accept')">Перейти в штаб</button>
+    <button class="btn ghost" onclick="dismissEntry()">Это не мой профиль</button>`;
+  }
+  if(status==='declined')return `<h2>Вход отменён</h2><p>Сохранение не изменено. Чтобы войти в другой профиль, смени аккаунт в Telegram и открой игру заново.</p><button class="btn ghost" onclick="checkEntry('find')">Проверить ещё раз</button>`;
+  if(status==='blocked')return '<h2>Проверь аккаунт</h2><p>Открой игру заново из своего аккаунта Telegram. Сохранение не изменено.</p><button class="btn ghost" onclick="location.reload()">Открыть заново</button>';
+  if(status==='empty')return `<h2>Профиль не найден</h2><p>Если уже играл, проверь, что вошёл в тот же аккаунт Telegram.</p>
+    <button class="btn" onclick="checkEntry('find')">Проверить ещё раз</button>
+    <button class="btn ghost" onclick="checkEntry('start')">Начать путь</button>`;
+  return `<h2>Проверка не завершена</h2><p>Сохранение не изменено. Проверь интернет и повтори поиск.</p>
+    <button class="btn" onclick="checkEntry('find')">Повторить проверку</button>`;
+}
 function profileRestoreUI(){
   if(!restoreSlow && restoreSourcesPending())return '<div class="aw-search" role="status">Ищу сохранение…</div>';
   if(legacyWaiting && serverState==='ready' && !restoreSourcesPending() && cloudState!=='failed'){
@@ -8676,6 +8812,7 @@ function syncFromCloud(attempt,round=restoreRound){
         return;
       }
       cloudState = 'ready';
+      if(isResetProfile(stateOrigin)){finishCloudRestore();return}
       if(value){
         let candidate;
         try{candidate=JSON.parse(value)}catch(e){}
@@ -8729,7 +8866,10 @@ function syncFromCloud(attempt,round=restoreRound){
    чтении писать туда запрещено, иначе мы затрём копию, которую не смогли
    прочитать. За это отвечает serverState. */
 function syncFromServer(attempt,round=restoreRound){
-  if(round!==restoreRound)return;
+  if(round!==restoreRound || (entryCheck && entryCheck.status!=='pending'))return;
+  if(entryCheck && !entryIdentityOK()){
+    entryCheck={status:'blocked'};S.restoring=false;render();return;
+  }
   attempt=attempt||1;
   if(!TG || !TG.initData || !rankChatId()){ serverState='unavailable';finishCloudRestore();return; }
   const epoch=stateEpoch;
@@ -8738,11 +8878,15 @@ function syncFromServer(attempt,round=restoreRound){
   const deadline=new Promise((_,reject)=>{
     timer=setTimeout(()=>{controller?.abort();reject(Error('restore timeout'))},15000);
   });
-  const request=fetch(STATE_API_URL+'?restore=2',{signal:controller?.signal,headers:{'X-Init-Data':TG.initData}})
+  const request=fetch(STATE_API_URL+'?restore=2',{cache:'no-store',signal:controller?.signal,headers:{'X-Init-Data':TG.initData}})
     .then(r=>{ if(!r.ok) throw Error('bad response');return r.json(); });
   Promise.race([request,deadline]).finally(()=>clearTimeout(timer))
     .then(data=>{
       if(epoch!==stateEpoch || round!==restoreRound) return;
+      if(entryOwner!=null && !entryIdentityOK()){
+        if(entryCheck){entryCheck={status:'blocked'};S.restoring=false;render();return}
+        throw Error('account changed');
+      }
       if(data?.none===true){
         if(data.payload!=null || data.rev!=null || (data.staged && !legacyCandidate(data.staged.payload)))throw Error('ambiguous state');
       }else if(data?.none || typeof data?.payload!=='string' || !Number.isSafeInteger(data.rev) || data.rev<0){
@@ -8753,12 +8897,40 @@ function syncFromServer(attempt,round=restoreRound){
       const raw=data.none?null:data.payload;
       const snapshot=raw && JSON.parse(raw);
       if(!data.none && !validRestoreProfile(snapshot))throw Error('bad profile');
-      const staged=compatible && data.staged && legacyCandidate(data.staged.payload);
+      let startQuiz=false;
+      if(entryCheck){
+        if(!entryIdentityOK() || !compatible || (data.staged && !legacyCandidate(data.staged.payload)))throw Error('profile verification failed');
+        const found=snapshot && (snapshot.onboarded || hasTraining(snapshot));
+        const expected=entryCheck.expected;
+        if(found && (!expected || expected.rev!==rev || expected.payload!==raw)){
+          entryCheck={status:'found',expected:{payload:raw,rev,updatedAt:data.updatedAt}};
+          S.restoring=false;
+          render();return;
+        }
+        if(!found && (expected || (data.none && stateBaseRev!=null))){
+          entryCheck={status:'blocked'};S.restoring=false;render();return;
+        }
+        if(!found && !data.staged && entryCheck.action==='find'){
+          entryCheck={status:'empty'};S.restoring=false;render();return;
+        }
+        // Продолжаем через штатную сверку очередей и старых клиентов.
+        startQuiz=!found && !data.staged && entryCheck.action==='start';
+        entryCheck=null;
+      }
+      const afterReset=isResetProfile(raw);
+      if(afterReset){
+        cloudBackup=sharedProfile=legacyWaiting=null;
+        if(snapshot.profileEpoch!==profileGeneration(stateOrigin)){
+          doLocalReset(raw);
+          return;
+        }
+      }
+      const staged=!afterReset && compatible && data.staged && legacyCandidate(data.staged.payload);
       let old=staged || (!stateQueued && legacyCandidate(stateOrigin));
       if(!old && !stateQueued && snapshot?.onboarded && sharedProfile){
         old=legacyCandidate(JSON.stringify(sharedProfile));
       }
-      if(!old && !stateQueued){
+      if(!afterReset && !old && !stateQueued){
         try{old=legacyCandidate(progressStore.getItem(stateLocalKey('conflict')))}catch(e){}
       }
       if(old){
@@ -8830,6 +9002,9 @@ function syncFromServer(attempt,round=restoreRound){
       finishCloudRestore();
       offerLegacyRestore();
       if(compatible) resumeSAttempts(raw);
+      if(startQuiz && !restoreLocked && !S.onboarded && !legacyWaiting && serverState==='ready'){
+        S.step=0;S.screen='quiz';render();
+      }
     })
     .catch(()=>{
       if(epoch!==stateEpoch || round!==restoreRound) return;
@@ -8838,6 +9013,7 @@ function syncFromServer(attempt,round=restoreRound){
         return;
       }
       serverState='failed';
+      if(entryCheck){entryCheck={status:'failed'};S.restoring=false;render();return}
       finishCloudRestore();
     });
 }
@@ -8847,6 +9023,7 @@ function restoreSourcesPending(){
   return cloudState === 'pending' || serverState === 'pending';
 }
 function finishCloudRestore(){
+  if(entryCheck)return;
   if(serverState==='failed'){
     if(readRaidQueue())scheduleRaidRetry(60000);
   }else retryRaidEnds();
@@ -8860,6 +9037,7 @@ function finishCloudRestore(){
     render();
     return;
   }
+  if(isResetProfile(stateOrigin))cloudBackup=sharedProfile=null;
   if(!S.onboarded && cloudBackup && stateQueued){
     // Не давать очереди незавершённой анкеты затереть найденный профиль Telegram.
     serverState='conflict';
@@ -8969,7 +9147,7 @@ function setupWheel(elId, values, initialIndex, onSettle){
       it.style.transform = `scale(${Math.max(.72, 1-d/230)})`;
     });
   }
-  let raf=null;
+  let raf=null,selectedIndex=initialIndex;
   function settle(isInit){
     const itemH = itemHeight();
     if(!itemH) return;
@@ -8980,7 +9158,8 @@ function setupWheel(elId, values, initialIndex, onSettle){
     // На самой первой инициализации колеса просто фиксируем позицию —
     // без вызова onSettle/пульса, иначе выбор "срабатывает" сам по себе,
     // хотя пользователь ещё ничего не крутил (было видно как двойной settle()).
-    if(isInit) return;
+    if(isInit || idx===selectedIndex || !el.isConnected)return;
+    selectedIndex=idx;
     onSettle(values[idx], idx);
     const centerItem = items[idx];
     if(centerItem){ centerItem.classList.add('pulse'); setTimeout(()=>centerItem.classList.remove('pulse'), 300); }
@@ -11379,7 +11558,7 @@ function go(screen){
     }
     loadLeaderboard(resumeBoard);
   }else render();
-  saveState();
+  if(screen!=='splash'||S.onboarded)saveState();
   if(screen==='titles' && S.titlesTab==='bestiary' && !Items.catalog) loadCollectionItems();
   /* Гильдию в своём профиле показываем, только если она уже загружена. Тянем
      её тихо в фоне при первом заходе в профиль: без принудительного обновления
@@ -11491,13 +11670,15 @@ function render(opts){
 
 /* ---- 1. Сплэш ---- */
 function rSplash(){
-  h(`<div class="screen screen-splash awaken">
+  h(`<div class="screen screen-splash awaken${entryCheck?.status==='found'?' entry-found':''}">
     <div class="aw-sigil">Пробуждение</div>
     <h1>ВРАТА</h1>
-    <div class="bottom">
-      ${restoreLocked || S.restoring
+    <div class="bottom" aria-live="polite">
+      ${entryCheck?entryPanel():restoreLocked || S.restoring
         ? profileRestoreUI()
-        : '<h2>Первые врата открыты</h2><p>Твои движения наносят урон монстрам. Камера считает повторы.</p><button class="btn" onclick="S.step=0;go(\'quiz\')">Начать пробуждение</button>'}
+        : `<h2>Первые врата открыты</h2><p>Впервые здесь? Начни свой путь. Уже играл? Найди свой профиль по аккаунту Telegram.</p>
+        <button class="btn" onclick="checkEntry('start')">Начать путь</button>
+        <button class="btn ghost" onclick="checkEntry('find')">Восстановить прогресс</button>`}
     </div>
   </div>`);
 }
@@ -11547,6 +11728,7 @@ function rQuiz(){
     <h2 id="awQuestion">${q.h}</h2>
     ${q.sub?`<div class="sub">${q.sub}</div>`:''}
     ${body}
+    ${S.step===0?`<button class="entry-find" onclick="checkEntry('find')">Восстановить прогресс</button>`:''}
   </div>`;
   if(S._navDir && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){ hAnimated(stepHtml, S._navDir); S._navDir=0; } else { S._navDir=0; h(stepHtml); }
   renderQuizBottom();
@@ -13096,17 +13278,19 @@ function setShopTab(tab){
   render({ keepScroll:true });
 }
 function loadShop(silent){
+  const epoch=stateEpoch;
   if(!TG || !TG.initData || !rankChatId()) return;
   if(!silent){ Shop.loading = true; Shop.error = false; if(S.screen==='shop') render({ keepScroll:true }); }
   return storeRequest(apiUrlFor(SHOP_API_URL), { headers:{ 'X-Init-Data':TG.initData } })
     .then(data=>{
+      if(epoch!==stateEpoch)return;
       for(const pack of data.packs||[]) if(pack.owned) shopPending(pack.id,false);
       Shop.data = data; Shop.loading = false; Shop.error = false;
       syncServerTitles(data && data.unlockedTitles);
       if(S.screen==='shop' || S.screen==='hub') render({ keepScroll:true });
       return true;
     })
-    .catch(()=>{ Shop.loading = false; if(!silent){ Shop.error = true; if(S.screen==='shop') render({ keepScroll:true }); } });
+    .catch(()=>{ if(epoch!==stateEpoch)return; Shop.loading = false; if(!silent){ Shop.error = true; if(S.screen==='shop') render({ keepScroll:true }); } });
 }
 function openPass(){
   if(S.screen !== 'pass') S.passBack = S.screen;
@@ -13114,17 +13298,19 @@ function openPass(){
   loadPass();
 }
 function loadPass(silent){
+  const epoch=stateEpoch;
   if(!TG || !TG.initData || !rankChatId()) return;
   if(!silent){ Pass.loading = true; Pass.error = false; if(S.screen==='pass') render({ keepScroll:true }); }
   return storeRequest(apiUrlFor(PASS_API_URL), { headers:{ 'X-Init-Data':TG.initData } })
     .then(data=>{
+      if(epoch!==stateEpoch)return;
       if(data.premium) shopPending('season1',false);
       Pass.data = data; Pass.loading = false; Pass.error = false;
       syncServerTitles(data && data.unlockedTitles);
       if(S.screen==='pass' || S.screen==='hub') render({ keepScroll:true });
       return true;
     })
-    .catch(()=>{ Pass.loading = false; if(!silent){ Pass.error = true; if(S.screen==='pass') render({ keepScroll:true }); } });
+    .catch(()=>{ if(epoch!==stateEpoch)return; Pass.loading = false; if(!silent){ Pass.error = true; if(S.screen==='pass') render({ keepScroll:true }); } });
 }
 function shopAvatar(id){
   return ((Shop.data && Shop.data.avatars) || []).find(a=>a.id===id) || null;
@@ -18763,6 +18949,7 @@ function hasTodayActivityLocal(){
   return ((S.pushupsToday||0) + (S.squatsToday||0) + (S.situpsToday||0) + (S.plankSecToday||0)) > 0;
 }
 function loadCheckin(force){
+  const epoch=stateEpoch;
   if(!TG || !TG.initData || !rankChatId()) return Promise.resolve();
   if(Checkin.loading) return Promise.resolve();
   if(Checkin.data && !force) return Promise.resolve();
@@ -18771,6 +18958,7 @@ function loadCheckin(force){
   return fetch(CHECKIN_API_URL, { headers:{ 'X-Init-Data':TG.initData } })
     .then(r => r.ok ? r.json() : null)
     .then(d => {
+      if(epoch!==stateEpoch)return;
       Checkin.loading = false;
       if(d && d.ok){
         Checkin.data = d;
@@ -18780,7 +18968,7 @@ function loadCheckin(force){
         Checkin.failAt = Date.now();
       }
     })
-    .catch(()=>{ Checkin.loading = false; Checkin.failAt = Date.now(); });
+    .catch(()=>{ if(epoch!==stateEpoch)return; Checkin.loading = false; Checkin.failAt = Date.now(); });
 }
 function claimCheckin(){
   if(Checkin.busy || !TG || !TG.initData) return;
@@ -23986,6 +24174,85 @@ function changePreference(btn){
   btn.setAttribute('aria-checked',String(btn.querySelector('.toggle-pill').classList.contains('on')));
 }
 try{document.documentElement.classList.toggle('quiet-ui',localStorage.getItem('vrata.quietUI')==='1')}catch(e){}
+async function openStateCopies(){
+  if(document.getElementById('state-copies'))return;
+  const dlg=document.createElement('dialog');
+  dlg.id='state-copies';
+  dlg.setAttribute('aria-label','Резервные копии');
+  document.body.append(dlg);
+  let busy=false,finished=false;
+  const close=()=>{if(!busy)dlg.close()};
+  dlg.oncancel=e=>{if(busy||finished)e.preventDefault()};
+  dlg.onclose=()=>dlg.remove();
+  const show=(title,body,button='Закрыть',action=close)=>{
+    dlg.innerHTML='<small>ВРАТА &nbsp; / &nbsp; ПРОГРЕСС</small><h2>'+title+'</h2>'+body;
+    if(button){
+      const b=document.createElement('button');b.className='btn ghost';b.textContent=button;b.onclick=action;dlg.append(b);
+    }
+    dlg.scrollTop=0;
+  };
+  show('Резервные копии','<p>Сверяю профиль…</p>');
+  dlg.showModal();
+  const epoch=stateEpoch;
+  const ready=()=>entryIdentityOK() && canWriteServerState() && stateEpoch===epoch && !stateQueued &&
+    !statePushInFlight && !stateSent && !legacyWaiting && !legacyImport && !S.resetBusy &&
+    S.screen==='settings' && stateBaseRev!=null && !!stateOrigin;
+  const request=async body=>{
+    const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
+    try{
+      const res=await fetch(STATE_API_URL+'/backups',{cache:'no-store',signal:c.signal,
+        headers:{'X-Init-Data':TG.initData,'Content-Type':'application/json'},
+        method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
+      if(!res.ok)throw Error(String(res.status));
+      return await res.json();
+    }finally{clearTimeout(timer)}
+  };
+  const stale=()=>show('Профиль изменился','<p>Открой игру заново и сравни показатели ещё раз.</p>');
+  try{
+    if(entryIdentityOK() && stateQueued && !statePushInFlight)await flushStatePush();
+    if(!dlg.open)return;
+    if(!ready()){show('Дождись синхронизации','<p>Сначала нужно подтвердить текущее сохранение. Проверь соединение и попробуй ещё раз.</p>');return}
+    const data=await request();
+    if(!dlg.open)return;
+    const same=()=>ready() && data.baseRev===stateBaseRev && data.epoch===(profileGeneration(stateOrigin)||'legacy');
+    if(!same())return stale();
+    const apply=async copy=>{
+      if(busy||finished||!dlg.open)return;
+      if(!same())return stale();
+      busy=restoreLocked=true;
+      show('Восстановление','<p>Жду подтверждения сервера…</p>',null);
+      let ok=false;
+      try{
+        const result=await request({baseRev:data.baseRev,epoch:data.epoch,day:copy.day,copyRev:copy.copyRev});
+        ok=result.ok===true && result.rev===data.baseRev+1 && entryIdentityOK() && stateEpoch===epoch;
+      }catch(_){}
+      busy=false;finished=true;
+      // Не записываем старый снимок до повторного входа, даже если ответ потерялся.
+      show(ok?'Прогресс восстановлен':'Нужна повторная проверка',
+        '<p>'+(ok?'Войди снова, чтобы загрузить обновлённый профиль.':'Не удалось подтвердить результат. Открой игру заново, чтобы проверить серверное сохранение.')+'</p>',
+        'Открыть заново',()=>location.reload());
+    };
+    const preview=copy=>{
+      if(!same())return stale();
+      const cells=copy.changes.map(row=>row.map(v=>'<span>'+escapeHtml(String(v))+'</span>').join('')).join('');
+      show('Сравнение','<p>'+escapeHtml(entryTime(copy.updatedAt))+'</p><div class="copy-grid"><b>Показатель</b><b>Сейчас</b><b>Станет</b>'+cells+'</div>'+
+        '<p>Вернутся только лучшие показатели. Серия, покупки, награды и результаты по дням останутся текущими.</p><button class="btn copy-apply">Восстановить прогресс</button>','Отмена',list);
+      dlg.querySelector('.copy-apply').onclick=()=>apply(copy);
+    };
+    const list=()=>{
+      show('Резервные копии','<p>Храним профиль до первого изменения за день. Доступны последние три дня с изменениями.</p>'+
+        (data.copies.length?'':'<p>Копий пока нет.</p>'));
+      for(const copy of data.copies){
+        const b=document.createElement('button');
+        b.className='copy-row';b.disabled=!copy.changes.length;
+        b.innerHTML=escapeHtml(entryTime(copy.updatedAt))+'<strong>'+(b.disabled?'Улучшений нет':'Сравнить показатели ›')+'</strong>';
+        b.onclick=()=>preview(copy);
+        dlg.lastElementChild.before(b);
+      }
+    };
+    list();
+  }catch(_){show('Копии недоступны','<p>Не удалось загрузить список. Попробуй позже.</p>')}
+}
 function rSettings(){
   const a=S.ans, active=isSubActive(), pending=contractPending();
   const date=active && formatPaidUntil(S.sub?.paidUntil);
@@ -24027,10 +24294,11 @@ function rSettings(){
       <a class="pr-row" href="oferta.html" target="_blank" rel="noopener">Оферта <b>↗</b></a>
       <a class="pr-row" href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности <b>↗</b></a>
     </section>
+    <section class="pr-list"><button class="pr-row" onclick="openStateCopies()">Резервные копии <b>›</b></button></section>
     <button class="pr-reset" onclick="resetProgress()">Сбросить прогресс охотника</button>
     ${navBar('')}
   </div>`);
-  setupTimeWheels(a.time, v=>{ S.ans.time=v; saveState(); syncReminder(); });
+  setupTimeWheels(a.time, v=>{ if(S.ans.time===v)return; S.ans.time=v; saveState(); syncReminder(); });
 }
 function instructionBlockHTML(trackKey,exercise,label){
   const photo=INSTR_PHOTOS[exercise],hold=exercise==='plank';
@@ -24059,94 +24327,98 @@ function rInstructions(){
   const buttons=root.querySelectorAll('.pr-pick button');
   chooseGuide(buttons[Math.max(0,guides.findIndex(([key])=>key===S.currentTrack))]);
 }
-/* Сброс идёт в двух местах сразу, и порядок здесь важен.
-
-   Раньше сброс был только клиентским: чистил локальное состояние, а всё
-   остальное — рейтинг Арены, заходы дуэлей, строку в таблице лидеров,
-   предметы, членство в гильдии — оставалось лежать на сервере в своих
-   таблицах. Снаружи это выглядело как «профиль обнулился, а Арена нет».
-
-   Сервер зовём ПЕРВЫМ и только потом чистим локальное. Наоборот было бы
-   опаснее: очищенное состояние тут же уехало бы обычным сохранением, а
-   серверный запрос мог не дойти — и человек остался бы с пустым профилем и
-   живым рейтингом, то есть ровно в том состоянии, которое мы чиним.
-   Не дошёл запрос — честно говорим и ничего не трогаем. */
+/* Для сброса нужна известная версия. Потеря ответа не разрешает повтор
+   с другой основой без новой сверки и подтверждения игрока. */
 function resetProgress(){
-  sysConfirm('Сбросить прогресс? Ты потеряешь ранг, обычные предметы, расходники, рейтинг Арены и место в гильдии. Отменить сброс нельзя.', ()=>{
-    if(S.resetBusy) return;
-    S.resetBusy = true;
-    const local = ()=>{
-      S.resetBusy = false;
-      doLocalReset();
-    };
-    if(!TG || !TG.initData){ local(); return; }
-    showToast('Стираю прогресс…');
-    fetch(RESET_API_URL, { method:'POST', headers:{ 'X-Init-Data':TG.initData } })
-      .then(r=>{ if(!r.ok) throw new Error('bad'); return r.json(); })
-      .then(j=>{
-        if(j && j.error) throw new Error(j.error);
-        local();
-      })
-      .catch(()=>{
-        S.resetBusy = false;
-        showToast('Не получилось стереть прогресс на сервере — попробуй ещё раз');
-      });
+  if(S.resetBusy)return;
+  if(!canWriteServerState() || !stateOrigin || stateBaseRev==null){
+    showToast('Для сброса открой игру заново в Telegram и дождись синхронизации.');
+    return;
+  }
+  const epoch=stateEpoch;
+  sysConfirm('Сбросить прогресс? Ты потеряешь ранг, обычные предметы, расходники, рейтинг Арены и место в гильдии. Отменить сброс нельзя.', async ()=>{
+    if(S.resetBusy || epoch!==stateEpoch)return;
+    S.resetBusy=true;
+    const controller=new AbortController();
+    let timer;
+    try{
+      if(stateQueued && !statePushInFlight)await flushStatePush();
+      if(epoch!==stateEpoch)return;
+      if(!canWriteServerState() || stateQueued || statePushInFlight || stateBaseRev==null || !stateOrigin){
+        showToast('Сначала дождись сохранения прогресса и повтори попытку.');
+        return;
+      }
+      const baseRev=stateBaseRev,profileEpoch=dailyProfile();
+      timer=setTimeout(()=>controller.abort(),15000);
+      const res=await fetch(RESET_API_URL,{method:'POST',signal:controller.signal,
+        headers:{'Content-Type':'application/json','X-Init-Data':TG.initData},
+        body:JSON.stringify({baseRev,profileEpoch})});
+      const data=await res.json();
+      if(epoch!==stateEpoch)return;
+      if(res.status===409 && data.error==='guild_owner'){
+        showToast('Сначала передай гильдию другому игроку или распусти её.');
+        return;
+      }
+      if(!res.ok || data.ok!==true || data.rev!==baseRev+1 || !isResetProfile(data.payload))throw Error();
+      const next=JSON.parse(data.payload);
+      if(next.rev!==data.rev || next.onboarded!==false || next.level!==1 || next.profileEpoch===profileEpoch)throw Error();
+      doLocalReset(data.payload);
+    }catch(e){
+      if(epoch===stateEpoch){
+        showToast('Сброс не подтверждён. Открой игру заново для проверки.');
+        syncFromServer();
+      }
+    }finally{
+      clearTimeout(timer);
+      S.resetBusy=false;
+    }
   }, 'Сбросить прогресс');
 }
-function doLocalReset(){
+function doLocalReset(raw){
+  entryCheck=null;
+  const snapshot=JSON.parse(raw);
+  if(!isResetProfile(raw) || !validRestoreProfile(snapshot))throw Error('invalid reset');
   stateEpoch++;
   restoreRound++;restoreLocked=S.restoring=false;sharedProfile=cloudBackup=null;
   clearRaidQueue();
   clearDailyQueue();
   clearSAttempts();
   legacyImport=null;legacyWaiting=null;legacyAsked=false;
-  if(statePushTimer) clearTimeout(statePushTimer);
+  clearTimeout(statePushTimer);
   statePushTimer=null; statePushInFlight=false; statePushPending=false;
-  stateQueued=null; stateOrigin=null; stateBaseRev=null;
-  stateSent=null;stateScoreDue=false;stateLoadedQueue=null;S.winXP={};
-  serverState='ready'; appliedRev=0; appliedSrc='local';
+  stateQueued=null; stateOrigin=raw; stateBaseRev=snapshot.rev;
+  stateSent=null;stateScoreDue=false;stateLoadedQueue=null;
+  serverState='ready'; appliedRev=snapshot.rev; appliedSrc='server';
   persistStateQueue();
   try{progressStore.removeItem(stateLocalKey('conflict'))}catch(e){}
-  try { progressStore.removeItem(arenaPendingKey()); }catch(e){}
-  {
-    stopCombatTick();
-    stopRaidCountdown();
-    S.level=1; S.xp=0; S.streak=0; S.totalPush=0; S.pushToday=0; S.pushWeek=0;
-    S.pushupsCamTotal=0; S.pushupsCamToday=0; S.pushupsCamWeek=0;
-    S.squatsCamTotal=0; S.squatsCamToday=0; S.squatsCamWeek=0;
-    S.situpsCamTotal=0; S.situpsCamToday=0; S.situpsCamWeek=0;
-    S.pushupsTotal=0; S.pushupsToday=0; S.pushupsWeek=0; S.squatsTotal=0; S.squatsToday=0; S.squatsWeek=0;
-    S.situpsTotal=0; S.situpsToday=0; S.situpsWeek=0;
-    S.plankSecTotal=0; S.plankSecToday=0; S.plankSecWeek=0;
-    S.plankSecCamTotal=0; S.plankSecCamToday=0; S.plankSecCamWeek=0;
-    S.currentTrack='strength'; S.doneGates=[]; S.doneGatesEndurance=[]; S.doneGatesCore=[]; S.doneGatesStamina=[];
-    S.rank='E'; S.justRanked=null; S.justStreakInc=false;
-    S.raid=null; S.lastWinDate=null; S.todayDate=null; S.onboarded=false; S.step=0;
-    S.titles=[]; S.bestiary={}; S.selectedTitle=null; S.contractSeen=[]; S.achievements=[]; S.everDied=false;
-    S.sub={ subscribed:false, paidUntil:null, checkedAt:0 };
-    // сбрасываем и ответы квиза (имя, режим, время) — иначе "сброс прогресса"
-    // на деле оставлял старый профиль нетронутым
-    S.ans = { name:'', exp:null, goal:null, age:25, max:null, days:null, time:null };
-    S.guildSeenWeek = null;
-    /* Кэши, которые живут вне S и потому не сбрасывались вместе с ним. Без
-       этого экраны Арены, инвентаря и гильдии до перезапуска показывали
-       прежние данные поверх уже стёртого профиля. */
-    S.duel=null; S.duelState=null; S.duelResult=null; S.duelLoading=false; S.duelError=false; S.duelFinding=false;
-    Items.have=null; Items.equip={weapon:null,aura:null,frame:null}; Items.loading=false; Items.error=false; Items.seen=true;
-    /* Сцена сундука живёт вне S — тем же кэшем, что и Items выше, и ровно по
-       той же причине попадает сюда. Узел сцены висит в body, а не в root, так
-       что сам он от смены экрана не исчезнет: сбросить его надо руками, иначе
-       после сброса профиля поверх заставки остался бы открытый сундук. */
-    Chest.busy=false; Chest.open=null; Chest.error=null; chestSceneClose();
-    Checkin.data=null; Checkin.loading=false; Checkin.busy=false; S.ritual=null;
-    Guild.data=null; Guild.meta=null; Guild.list=null; Guild.preview=null; Guild.previewId=null;
-    Guild.loading=false; Guild.error=false; Guild.listLoading=false; Guild.listError=false; Guild.busy=false;
+  try{progressStore.removeItem(arenaPendingKey())}catch(e){}
+  stopCombatTick();
+  stopRaidCountdown();
+  const {settings,sub}=S;
+  for(const key of Object.keys(S))delete S[key];
+  Object.assign(S,JSON.parse(initialPlayerState),{settings,sub});
+  applyStateFromRaw(raw);
+  ensureDay();
+  S.screen=S.onboarded?'hub':'splash';
+  for(const key of Object.keys(Items))delete Items[key];
+  Object.assign(Items,JSON.parse(initialItems));
+  Chest.busy=false; Chest.open=null; Chest.error=null; chestSceneClose();
+  Checkin.data=null; Checkin.loading=false; Checkin.busy=false; Checkin.failAt=0;
+  Guild.data=null; Guild.meta=null; Guild.list=null; Guild.preview=null; Guild.previewId=null;
+  Guild.loading=false; Guild.error=false; Guild.listLoading=false; Guild.listError=false; Guild.busy=false;
+  for(const cache of [Shop,Pass])Object.assign(cache,{data:null,loading:false,error:false,busy:false});
   try{
     if(profileKey()!==SAVE_KEY)progressStore.setItem(stateLocalKey('ignore-shared'),'1');
-    progressStore.removeItem(profileKey());
+    progressStore.setItem(profileKey(),raw);
   }catch(e){}
-    go('splash');
+  if(TG?.CloudStorage && raw.length<4000){
+    try{TG.CloudStorage.setItem(SAVE_KEY,raw,()=>{})}catch(e){}
   }
+  if(cloudState==='pending')cloudState='unavailable';
+  if(_modalEl)closeModal();
+  render();
+  loadItems(true); loadCheckin(true); loadShop(true); loadPass(true);
+  resumeSAttempts(raw);
 }
 
 /* Диплинк из кнопок умных напоминаний бота (?go=dungeon|forge|guild|map|hero|shop|hub
@@ -24191,6 +24463,7 @@ function boot(){
   loadReserve().then(startGame);
 }
 function startGame(){
+  entryOwner=rankChatId();
   const hasProfile = loadState();
   ensureDay();
   if(hasProfile) S.screen = 'hub'; // профиль уже есть — сразу к карте, минуя онбординг
