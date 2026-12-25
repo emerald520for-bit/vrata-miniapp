@@ -4009,6 +4009,33 @@ body.theme-crimson .nav.nav5 .nav-fight{
 <link rel="stylesheet" href="vendor/raid-e/rifts.css">
 <link rel="stylesheet" href="vendor/raid-e/store.css">
 <link rel="stylesheet" href="vendor/raid-e/preferences.css">
+<style id="profile-slot-layout">
+/* Размер ячейки не зависит от подписи, загрузки картинки или пустого слота. */
+.wh-stage{--slot-edge:min(16vw,8vh,72px)}
+.wh-stage .ht-slot{flex:none;min-height:0}
+.wh-stage .ht-slot-ico{
+  width:var(--slot-edge);height:var(--slot-edge);flex:none;isolation:isolate;
+  box-sizing:border-box;overflow:hidden;position:relative
+}
+.visit-skins .ht-slot-ico{position:relative;isolation:isolate}
+.wh-stage .ht-slot-ico .ht-slot-badges,.visit-skins .ht-slot-badges{
+  position:absolute;z-index:3;top:1px;right:1px;display:flex;gap:1px;
+  background:transparent;pointer-events:none;max-width:calc(100% - 2px)
+}
+.ht-slot-ico .ht-slot-badges .ht-qdot{
+  font:800 9px/13px Arial,sans-serif;padding:0 3px;border-radius:3px;color:#100f10;
+  box-shadow:0 0 0 1px #070e1c;letter-spacing:0
+}
+.ht-slot-ico .ht-slot-badges .ht-skin-dot{font-size:9px;padding:1px}
+.ht-slot-ico .profile-avatar,.bag-display .profile-avatar{object-fit:cover;border-radius:50%}
+</style>
+<style id="bestiary-locations">
+.beast-card .bc-more{display:inline-block;color:#94dbff;font:600 13px/1.4 system-ui;white-space:nowrap;background:none;border:0;padding:4px 2px;cursor:pointer}
+</style>
+<style id="abyss-health">
+.ab-grid .ab-gc.o .ab-gc-t{display:block;background:linear-gradient(transparent,#080d18ed 45%,#080d18)}
+.ab-grid .ab-gc-hp{display:block;color:#b8e7ff;font:600 clamp(10px,2.7vw,12px)/1.2 Arial,sans-serif;letter-spacing:0;white-space:nowrap;margin-top:2px}
+</style>
 <script defer src="vendor/raid-e/scene.js"></script>
 </head>
 <body>
@@ -4428,7 +4455,7 @@ function hintNext(){
   const id = (S.hints.queue || []).find(x => HINTS[x] && !S.hints.seen.includes(x));
   return id || null;
 }
-function hintHTML(){
+function hintHTML(skipShop=false){
   const id = hintNext();
   if(!id) return '';
   const h = HINTS[id];
@@ -4437,7 +4464,7 @@ function hintHTML(){
     <div style="flex:1">
       <div class="hint-txt">${h.text}</div>
       <div class="hint-act">
-        ${h.go ? `<span class="hint-go" onclick="hintClose('${id}','${h.go}')">${h.goLabel}</span>` : ''}
+        ${h.go && !(skipShop && h.go==='shop') ? `<span class="hint-go" onclick="hintClose('${id}','${h.go}')">${h.goLabel}</span>` : ''}
         <span class="hint-ok" onclick="hintClose('${id}')">Понятно</span>
       </div>
     </div>
@@ -4917,7 +4944,7 @@ function abyssTiles(picker=false){
       <span class="ab-gc-n">${abPad(i+1)}</span>
       ${open ? `<span class="ab-gc-img">${abBossArt(i)}</span>
         ${status?`<span class="ab-gc-fk">${status}</span>`:''}
-        <span class="ab-gc-t">${escapeHtml(b.name)}</span>
+        <span class="ab-gc-t">${escapeHtml(b.name)}<span class="ab-gc-hp">HP ${abFmt(left)} / ${abFmt(hp)}</span></span>
         <span class="pit-meter"><i style="width:${Math.min(100,100*left/hp)}%"></i></span>`
         :`<span class="ab-gc-img lk">${AB_LOCK_SVG}</span><span class="ab-gc-t">HP ${abFmt(hp).replace("B"," млрд").replace("T"," трлн")}</span>`}
     </button>`;
@@ -5809,8 +5836,8 @@ function riftHTML(){
   const next=personal.find(n=>n>r.mine);
   const status=soon?'Скоро':closed?'Итоги':last?'Последний день':'Идёт сбор';
   return `<section class="rift-card ${closed?'done':last?'last':''}">
-    <div class="world-tag">${status} · <span>${date}</span></div>
-    <h2>Разлом врат</h2>
+    <div class="rift-scene"><div class="world-tag">${status} <span>${date}</span></div>
+    <h2>Разлом врат</h2></div>
     ${soon?`<p>С понедельника по среду отжимания, приседания, пресс и планка идут в общий счёт.</p>
        <div class="world-row">Цель охотников <b>${r.goal}</b></div><p>До ${r.dayCap} в день · 4 секунды планки за один повтор.</p>`:
       `${meter('Все охотники',r.total,r.goal,marks.map(m=>Math.round(m*r.goal)),false)}
@@ -8097,7 +8124,8 @@ function offerLegacyRestore(){
     if(!merged || !applyStateFromRaw(JSON.stringify(merged))) return;
     ensureDay();
     S.rank=RANK_ORDER[Math.max(RANK_ORDER.indexOf(S.rank),computeOverallRankIndex())]||S.rank;
-    if(stateBaseRev===null) S.screen='hub';
+    if(stateBaseRev===null || restoreLocked) S.screen='hub';
+    restoreLocked=S.restoring=false;
     S.rev=stateBaseRev||0;
     legacyImport={old,token};
     legacyWaiting=null;
@@ -8164,7 +8192,7 @@ function reconcileTraining(data,firstTry=false){
       saveState();
     }else{
       S.rev=data.rev;persistStateQueue();
-      try{progressStore.setItem(SAVE_KEY,data.payload)}catch(e){}
+      try{progressStore.setItem(profileKey(),data.payload)}catch(e){}
     }
     appliedRev=S.rev;appliedSrc='server';
     if(!S.restoring && !active && S.screen!=='rest' && S.screen!=='raid'){
@@ -8254,7 +8282,7 @@ function pauseStatePush(){
   showToast('Прогресс изменён на другом устройстве. Синхронизация приостановлена. Открой игру заново.');
 }
 function canWriteServerState(){
-  return !!(TG && TG.initData && rankChatId()) && serverState==='ready' && stateBaseRev!==undefined;
+  return !restoreLocked && !!(TG && TG.initData && rankChatId()) && serverState==='ready' && stateBaseRev!==undefined;
 }
 function scheduleStatePush(){
   if(!stateQueued || !canWriteServerState()) return;
@@ -8293,7 +8321,7 @@ async function flushStatePush(){
       stateSent=null;
       if(revOf(stateQueued)===rev){
         stateQueued=null;
-        try{progressStore.setItem(SAVE_KEY,payload)}catch(e){}
+        try{progressStore.setItem(profileKey(),payload)}catch(e){}
       }
       if(stateScoreDue){
         stateScoreDue=false;
@@ -8325,13 +8353,14 @@ async function flushStatePush(){
 }
 
 function saveState(){
+  if(restoreLocked)return;
   // Каждая запись — новая ревизия. Именно счётчик, а не время: часы на
   // телефонах врут, и сравнение копий по ним даёт неверный ответ.
   S.rev = (Number(S.rev) || 0) + 1;
   const payload=serializeState();
   stateQueued=payload;
   persistStateQueue();
-  progressStore.setItem(SAVE_KEY,payload);
+  progressStore.setItem(profileKey(),payload);
   if(serverState==='conflict') keepStateConflict(payload);
   scheduleStatePush();
 }
@@ -8420,7 +8449,7 @@ function applyStateFromRaw(raw){
     S.lastWinDate = data.lastWinDate || null;
     S.todayDate = data.todayDate || null;
     S.todayWeek = data.todayWeek || null;
-    S.onboarded = !!data.onboarded;
+    S.onboarded = !!data.onboarded || !!hasTraining(data);
     S.titles = [...new Set((Array.isArray(data.titles)?data.titles:[]).map(canonicalRiftTitle))];
     S.bestiary = data.bestiary || {};
     S.selectedTitle = canonicalRiftTitle(data.selectedTitle) || null;
@@ -8466,17 +8495,108 @@ function applyStateFromRaw(raw){
     return true;
   }catch(e){ return false; }
 }
+// Не даём незавершённому входу записать стартовое состояние поверх профиля.
+let restoreLocked=false, restoreSlow=false, restoreRound=0, cloudBackup=null, sharedProfile=null;
+function profileKey(){
+  return TG?.initData && rankChatId() ? stateLocalKey('profile') : SAVE_KEY;
+}
+function telegramEntry(){
+  return !!(TG && (TG.initData || rankChatId() || (TG.platform && TG.platform!=='unknown')));
+}
+function validRestoreProfile(x){
+  if(!Number.isSafeInteger(x?.level) || x.level<1)return false;
+  // Старые снимки могли не иметь флага анкеты.
+  return typeof x.onboarded==='boolean' ||
+    (x.onboarded===undefined && Array.isArray(x.doneGates) && !!hasTraining(x));
+}
+function hasTraining(x){
+  // Стартовый опыт (20), пробный бой и незаконченный рейд не заменяют анкету.
+  return x.level>1 || x.totalPush>0 || x.streak>0 || x.lastWinDate || x.pendingS?.length ||
+    Object.values(trainingTracks).some(k=>x[k]?.length) ||
+    Object.keys(x).some(k=>k.endsWith('Total') && x[k]>0);
+}
+function emptyDraft(raw){
+  try{
+    const x=JSON.parse(raw);
+    return x?.onboarded===false && x.level===1 && x.totalPush===0 && !hasTraining(x) &&
+      !x.trialFightDone && !Object.keys(x.raidSaves||{}).length && (x.xp===0 || x.xp===20);
+  }catch(e){return false}
+}
+function profileRestoreUI(){
+  if(!restoreSlow && restoreSourcesPending())return '<div class="aw-search" role="status">Ищу сохранение…</div>';
+  if(legacyWaiting && serverState==='ready' && !restoreSourcesPending() && cloudState!=='failed'){
+    const skip=legacyWaiting.shared?'<button class="tf-link" onclick="skipSharedProfile()">Это не мой профиль</button>':'';
+    return '<h2>Есть сохранение</h2><p>Проверь, твой ли это прогресс.</p><button class="btn" onclick="legacyAsked=false;offerLegacyRestore()">Проверить сохранение</button>'+skip;
+  }
+  const note=serverState==='unavailable'?'Открой игру заново через Telegram.':
+    serverState==='conflict'?'Сохранения различаются. Не очищай данные. Обратись в поддержку.':
+    'Связь прервалась или ответ задерживается. Проверь интернет и повтори попытку.';
+  return '<h2>Проверяем прогресс</h2><p role="status">'+note+'</p><button class="btn" onclick="retryProfileRestore()">Повторить проверку</button>';
+}
+function skipSharedProfile(){
+  if(!restoreLocked || !legacyWaiting?.shared || serverState!=='ready' || restoreSourcesPending() || cloudState==='failed')return;
+  // Копия без владельца остаётся под старым ключом. Новые записи идут в личный.
+  legacyWaiting=null;legacyAsked=false;
+  if(stateBaseRev===null)stateOrigin=null;
+  restoreLocked=S.restoring=false;
+  render();
+}
+function beginProfileRestore(){
+  const round=++restoreRound;
+  restoreLocked=S.restoring=true;
+  restoreSlow=false;
+  setTimeout(()=>{
+    if(round!==restoreRound || !restoreLocked || !S.restoring)return;
+    restoreSlow=true;
+    finishCloudRestore();
+    if(restoreLocked)render();
+  },CLOUD_RESTORE_MAX_WAIT_MS);
+}
+function retryProfileRestore(){
+  if(!restoreLocked)return;
+  if(serverState==='conflict' || serverState==='unavailable' || serverState==='upgrade'){
+    location.reload();return;
+  }
+  const cloud=cloudState!=='ready' && cloudState!=='unavailable';
+  const server=serverState!=='ready';
+  if(cloud)cloudState='pending';
+  if(server)serverState='pending';
+  beginProfileRestore();
+  render();
+  if(cloud)syncFromCloud();
+  if(server)syncFromServer();
+  finishCloudRestore();
+}
 function loadState(){
+  if(telegramEntry() && (!TG.initData || !rankChatId()))return false;
   readSAttempts();
   let raw=null;
   try{
-    raw=progressStore.getItem(SAVE_KEY);
+    raw=progressStore.getItem(profileKey());
+    // Общий ключ старых сборок не привязан к аккаунту. Никогда не открывать его как свой без проверки.
+    if(!raw && profileKey()!==SAVE_KEY && !progressStore.getItem(stateLocalKey('ignore-shared'))){
+      const shared=progressStore.getItem(SAVE_KEY);
+      if(shared){
+        try{
+          const previous=JSON.parse(shared);
+          if(validRestoreProfile(previous) && (previous.onboarded || hasTraining(previous))){
+            sharedProfile=previous;
+          }
+        }catch(e){}
+      }
+    }
     const entry=TG?.initData && rankChatId() && readQueuedRecord();
     if(entry && typeof entry.payload==='string' && revOf(entry.payload)>0){
-      stateQueued=entry.payload;
-      stateBaseRev=entry.baseRev;
-      stateLoadedQueue=raw=stateQueued;
-      stateOrigin=entry.origin||null;stateSent=entry.sent||null;stateScoreDue=!!entry.scoreDue;legacyImport=entry.legacyImport||null;
+      // До исправления один переход к имени мог создать пустую очередь без основы.
+      // Сама очередь остаётся на диске до подтверждения с сервера или следующей записи.
+      if(entry.baseRev==null && !entry.sent && !entry.scoreDue && !entry.legacyImport && emptyDraft(entry.payload)){
+        raw=entry.origin||raw;
+      }else{
+        stateQueued=entry.payload;
+        stateBaseRev=entry.baseRev;
+        stateLoadedQueue=raw=stateQueued;
+        stateOrigin=entry.origin||null;stateSent=entry.sent||null;stateScoreDue=!!entry.scoreDue;legacyImport=entry.legacyImport||null;
+      }
     }
   }catch(e){}
   if(!raw) return false;
@@ -8529,18 +8649,26 @@ const CLOUD_READ_RETRIES = 3;
 // Сколько максимум держим заставку в ожидании облака. 5 секунд — заметно
 // дольше обычного ответа (доли секунды) и заведомо короче терпения человека.
 const CLOUD_RESTORE_MAX_WAIT_MS = 5000;
-function syncFromCloud(attempt){
+function syncFromCloud(attempt,round=restoreRound){
+  if(round!==restoreRound)return;
   const epoch=stateEpoch;
   attempt = attempt || 1;
-  if(!TG || !TG.CloudStorage){ cloudState = 'unavailable'; finishCloudRestore(); return; }
+  if(!TG?.CloudStorage || (typeof TG.isVersionAtLeast==='function' && !TG.isVersionAtLeast('6.9'))){
+    cloudState='unavailable';
+    finishCloudRestore();
+    return;
+  }
   try{
-    TG.CloudStorage.getItem(SAVE_KEY, (err, value)=>{
-      if(epoch!==stateEpoch) return;
+    let answered=false;
+    const reply=(err,value)=>{
+      if(answered || epoch!==stateEpoch || round!==restoreRound)return;
+      answered=true;
+      clearTimeout(timer);
       if(err){
         // Ошибка чтения — это НЕ «данных нет». Раньше мы их путали: молча
         // выходили, и дальше пустое состояние затирало облако. Пробуем ещё.
         if(attempt < CLOUD_READ_RETRIES){
-          setTimeout(()=>syncFromCloud(attempt+1), 700*attempt);
+          setTimeout(()=>{if(epoch===stateEpoch)syncFromCloud(attempt+1,round)}, 700*attempt);
           return;
         }
         cloudState = 'failed';
@@ -8549,8 +8677,13 @@ function syncFromCloud(attempt){
       }
       cloudState = 'ready';
       if(value){
+        let candidate;
+        try{candidate=JSON.parse(value)}catch(e){}
+        if(!validRestoreProfile(candidate)){
+          cloudState='failed';finishCloudRestore();return;
+        }
         const prior=legacyCandidate(value);
-        if(prior && TG?.initData && rankChatId()){
+        if(prior && TG?.initData && rankChatId() && !stateQueued){
           if(!legacyWaiting && !stateQueued){
             legacyWaiting={old:prior,token:null,epoch};
             offerLegacyRestore();
@@ -8558,12 +8691,18 @@ function syncFromCloud(attempt){
           finishCloudRestore();
           return;
         }
-        const localRaw = (function(){ try{ return progressStore.getItem(SAVE_KEY); }catch(e){ return null; } })();
+        if(restoreLocked){
+          if(candidate.onboarded || hasTraining(candidate))cloudBackup=value;
+          finishCloudRestore();
+          return;
+        }
+        const localRaw = (function(){ try{ return progressStore.getItem(profileKey()); }catch(e){ return null; } })();
         // Сравнение по ревизии, а не только «отличается от локального»: иначе
         // облако с более старым снимком могло бы откатить уже применённый
         // серверный, если тот успел прийти раньше.
         const rev = revOf(value);
-        if(!stateQueued && appliedSrc!=='server' && value !== localRaw && shouldApplyRestore(rev, 'cloud') && applyStateFromRaw(value)){
+        if(!stateQueued && appliedSrc!=='server' && (!S.onboarded || candidate.onboarded || hasTraining(candidate)) &&
+           value !== localRaw && shouldApplyRestore(rev, 'cloud') && applyStateFromRaw(value)){
           stateOrigin=value; appliedRev = rev; appliedSrc = 'cloud';
           /* Дневные счётчики принадлежат ДНЮ снимка, а не сегодняшнему.
              Снимок мог быть сделан вчера или на устройстве в другом часовом
@@ -8571,12 +8710,14 @@ function syncFromCloud(attempt){
              и заодно испортили бы стрик. ensureDay() умеет это разбирать, его
              просто забыли позвать на этом пути. */
           ensureDay();
-          try{ progressStore.setItem(SAVE_KEY, value); }catch(e){}
+          try{ progressStore.setItem(profileKey(), value); }catch(e){}
           if(S.onboarded && S.screen!=='raid' && S.screen!=='rest'){ S.screen='hub'; }
         }
       }
       finishCloudRestore();
-    });
+    };
+    const timer=setTimeout(()=>reply(true),15000);
+    try{TG.CloudStorage.getItem(SAVE_KEY,reply)}catch(e){reply(true)}
   }catch(e){
     cloudState = 'failed';
     finishCloudRestore();
@@ -8587,21 +8728,36 @@ function syncFromCloud(attempt){
    Отказ сервера — это НЕ «данных нет». Ровно как с облаком: при неудачном
    чтении писать туда запрещено, иначе мы затрём копию, которую не смогли
    прочитать. За это отвечает serverState. */
-function syncFromServer(attempt){
+function syncFromServer(attempt,round=restoreRound){
+  if(round!==restoreRound)return;
   attempt=attempt||1;
   if(!TG || !TG.initData || !rankChatId()){ serverState='unavailable';finishCloudRestore();return; }
   const epoch=stateEpoch;
-  fetch(STATE_API_URL+'?restore=2',{headers:{'X-Init-Data':TG.initData}})
-    .then(r=>{ if(!r.ok) throw Error('bad response');return r.json(); })
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  let timer;
+  const deadline=new Promise((_,reject)=>{
+    timer=setTimeout(()=>{controller?.abort();reject(Error('restore timeout'))},15000);
+  });
+  const request=fetch(STATE_API_URL+'?restore=2',{signal:controller?.signal,headers:{'X-Init-Data':TG.initData}})
+    .then(r=>{ if(!r.ok) throw Error('bad response');return r.json(); });
+  Promise.race([request,deadline]).finally(()=>clearTimeout(timer))
     .then(data=>{
-      if(epoch!==stateEpoch) return;
-      if(!data?.none && (typeof data?.payload!=='string' || !Number.isSafeInteger(data.rev) || data.rev<0)){
+      if(epoch!==stateEpoch || round!==restoreRound) return;
+      if(data?.none===true){
+        if(data.payload!=null || data.rev!=null || (data.staged && !legacyCandidate(data.staged.payload)))throw Error('ambiguous state');
+      }else if(data?.none || typeof data?.payload!=='string' || !Number.isSafeInteger(data.rev) || data.rev<0){
         throw Error('bad state');
       }
       const rev=data.none?null:data.rev;
       const compatible=data.stateProtocol===2;
+      const raw=data.none?null:data.payload;
+      const snapshot=raw && JSON.parse(raw);
+      if(!data.none && !validRestoreProfile(snapshot))throw Error('bad profile');
       const staged=compatible && data.staged && legacyCandidate(data.staged.payload);
       let old=staged || (!stateQueued && legacyCandidate(stateOrigin));
+      if(!old && !stateQueued && snapshot?.onboarded && sharedProfile){
+        old=legacyCandidate(JSON.stringify(sharedProfile));
+      }
       if(!old && !stateQueued){
         try{old=legacyCandidate(progressStore.getItem(stateLocalKey('conflict')))}catch(e){}
       }
@@ -8614,10 +8770,8 @@ function syncFromServer(attempt){
         showToast('Сервер обновляется. Прогресс сохранён на устройстве. Открой игру позже.');
         return;
       }
-      const raw=data.none?null:data.payload;
       // Только для прочитанного старого профиля. Храним основу для дельты
       // с той же версией D1, что и S. Сам ответ и неподтверждённую очередь не правим.
-      const snapshot=raw && JSON.parse(raw);
       const origin=snapshot && !snapshot.profileEpoch && !snapshot.trainingLog &&
         Number.isSafeInteger(snapshot.rev) && snapshot.rev>=0 && snapshot.rev!==rev
         ? JSON.stringify({...snapshot,rev}) : raw;
@@ -8633,20 +8787,25 @@ function syncFromServer(attempt){
       // Нельзя подставлять новую основу под старую очередь при совпадении только rev.
       const sameBase=stateBaseRev===rev && (data.none || stateOrigin===raw || stateOrigin===origin ||
         (!stateOrigin && !snapshot.profileEpoch));
-      if(stateQueued && (sameBase || (stateBaseRev===undefined && (data.none || stateOrigin===raw)))){
+      // Даже совпавшая основа не даёт анкете права заменить действующий профиль.
+      // Оставляем очередь на диске до успешного применения ответа.
+      const preferProfile=restoreLocked && stateQueued && snapshot && (snapshot.onboarded || hasTraining(snapshot));
+      if(stateQueued && !preferProfile && (sameBase || (stateBaseRev===undefined && (data.none || stateOrigin===raw)))){
         if(raw) stateOrigin=origin;
         stateBaseRev=rev;
         serverState='ready';
         persistStateQueue();
         scheduleStatePush();
-      }else if(stateQueued && reconcileTraining(data)){
+      }else if(stateQueued && !preferProfile && reconcileTraining(data)){
         // Очередь уже переведена на подтверждённую версию.
       }else if(stateQueued && (stateQueued!==stateLoadedQueue || data.none)){
         pauseStatePush();
       }else{
         if(raw){
           if(stateQueued || (stateOrigin && stateOrigin!==raw && (revOf(stateOrigin)>=rev || legacyCandidate(stateOrigin)))){
-            if(stateQueued)keepStateConflict(stateQueued,true);
+            if(stateQueued){
+              if(!preferProfile || !emptyDraft(stateQueued) || stateScoreDue || legacyImport || stateSent)keepStateConflict(stateQueued,true);
+            }
             else if(!progressStore.getItem(stateLocalKey('conflict')))keepStateConflict(stateOrigin);
           }
           const hadProfile=S.onboarded;
@@ -8657,7 +8816,7 @@ function syncFromServer(attempt){
           stateQueued=null;stateSent=null;stateLoadedQueue=null;stateScoreDue=false;legacyImport=null;
           persistStateQueue();
           ensureDay();
-          try{ progressStore.setItem(SAVE_KEY,raw); }catch(e){}
+          try{ progressStore.setItem(profileKey(),raw); }catch(e){}
           if(!hadProfile && S.onboarded && S.screen!=='raid' && S.screen!=='rest') S.screen='hub';
         }
         stateBaseRev=rev;
@@ -8673,9 +8832,9 @@ function syncFromServer(attempt){
       if(compatible) resumeSAttempts(raw);
     })
     .catch(()=>{
-      if(epoch!==stateEpoch) return;
+      if(epoch!==stateEpoch || round!==restoreRound) return;
       if(attempt<CLOUD_READ_RETRIES){
-        setTimeout(()=>{if(epoch===stateEpoch) syncFromServer(attempt+1)},700*attempt);
+        setTimeout(()=>{if(epoch===stateEpoch) syncFromServer(attempt+1,round)},700*attempt);
         return;
       }
       serverState='failed';
@@ -8683,25 +8842,51 @@ function syncFromServer(attempt){
     });
 }
 
-/* Пока идёт первое чтение резервных копий, а локального сохранения нет,
-   приложение не пускает в анкету: иначе человек успевает пройти её поверх
-   ещё не прочитанного прогресса.
-   Ждём ОБА источника — облако и сервер, — но общий потолок ожидания остаётся
-   прежним (5 секунд на всё вместе, см. boot()). Удваивать ожидание из-за
-   второго источника нельзя: человек ждёт заставку, а не наши запросы. */
+// Медленный ответ меняет только подсказку. Создание профиля требует успешной сверки.
 function restoreSourcesPending(){
   return cloudState === 'pending' || serverState === 'pending';
 }
-function finishCloudRestore(force){
+function finishCloudRestore(){
   if(serverState==='failed'){
     if(readRaidQueue())scheduleRaidRetry(60000);
   }else retryRaidEnds();
   if(serverState==='failed'){
     if(loadDailyQueue())scheduleDaily(60000);
   }else retryDaily();
-  if(!S.restoring) return;
-  if(!force && restoreSourcesPending()) return;
-  S.restoring = false;
+  if(!restoreLocked)return;
+  if(restoreSourcesPending() && !(S.onboarded && appliedSrc==='server' && serverState==='ready'))return;
+  if(serverState!=='ready' || (!S.onboarded && cloudState==='failed')){
+    restoreSlow=true;
+    render();
+    return;
+  }
+  if(!S.onboarded && cloudBackup && stateQueued){
+    // Не давать очереди незавершённой анкеты затереть найденный профиль Telegram.
+    serverState='conflict';
+    statePushPending=false;
+    render();
+    return;
+  }
+  if(!S.onboarded && cloudBackup){
+    const backup=JSON.parse(cloudBackup);
+    if(stateBaseRev===null && !legacyWaiting){
+      if(!applyStateFromRaw(cloudBackup) || !S.onboarded){render();return}
+      stateOrigin=cloudBackup;
+      appliedRev=revOf(cloudBackup);appliedSrc='cloud';
+      ensureDay();
+      progressStore.setItem(profileKey(),cloudBackup);
+      S.screen='hub';
+    }else if(!legacyWaiting && backup.onboarded){
+      legacyWaiting={old:backup,token:null,epoch:stateEpoch};
+    }
+  }
+  if(!S.onboarded && !legacyWaiting && sharedProfile && !stateQueued){
+    legacyWaiting={old:{...sharedProfile,onboarded:true},shared:true,token:null,epoch:stateEpoch};
+  }
+  sharedProfile=cloudBackup=null;
+  S.restoring=false;
+  restoreLocked=!!(!S.onboarded && legacyWaiting);
+  if(!restoreLocked)scheduleStatePush();
   render();
   offerLegacyRestore();
 }
@@ -10213,6 +10398,7 @@ function avatarBadge(o){
   const side = Math.round(B * (ringed ? AVB_CORE : 1));
   const core = avId
     ? avatarVisual(avId, side, name)
+    : o?.hunterPortrait ? `<span class="pf-hunter"><img src="${o.hunterPortrait}" alt="" onerror="this.remove()"></span>`
     : `<span class="av-stub" style="width:100%;height:100%;font-size:${Math.round(side * 0.42)}px">${
         escapeHtml(String(name || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
 
@@ -10442,7 +10628,7 @@ const AVATAR_IMAGES = {
 };
 function avatarVisual(id, size=44, name){
   const img = AVATAR_IMAGES[id];
-  if(img) return `<img src="${img}" width="${size}" height="${size}" alt="" style="display:block;border-radius:0}px">`;
+  if(img) return `<img src="${img}" width="${size}" height="${size}" alt="" style="display:block;border-radius:0">`;
   const letter = escapeHtml(String(name || '?').trim().charAt(0).toUpperCase() || '?');
   return `<span class="av-stub" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${letter}</span>`;
 }
@@ -11150,6 +11336,7 @@ function h(html){
   root.innerHTML = html; root.className=''; const el=root.firstElementChild; if(el && !_noFadeRender) el.classList.add('screen-fade');
 }
 function go(screen){
+  if(restoreLocked && screen==='quiz')return;
   if(S.screen==='victory' && screen!=='victory') S._showFirstWinOffer=false;
   if(screen!=='abyss') document.querySelector('.pit-cue')?.remove();
   if(screen!=='hub') finishHubArrival();
@@ -11308,8 +11495,8 @@ function rSplash(){
     <div class="aw-sigil">Пробуждение</div>
     <h1>ВРАТА</h1>
     <div class="bottom">
-      ${S.restoring
-        ? '<div class="aw-search" role="status">Ищу сохранение…</div>'
+      ${restoreLocked || S.restoring
+        ? profileRestoreUI()
         : '<h2>Первые врата открыты</h2><p>Твои движения наносят урон монстрам. Камера считает повторы.</p><button class="btn" onclick="S.step=0;go(\'quiz\')">Начать пробуждение</button>'}
     </div>
   </div>`);
@@ -11969,6 +12156,16 @@ function gateMonsterSrc(g){
   if(!m) return '';
   return (m.name && MOB_IMAGES[m.kind+'|'+m.name]) || MOB_IMAGES[m.kind] || '';
 }
+function gateLandscape(g){
+  const name=g.name || '';
+  if(g.stage==='exam'||g.stage==='trial'||/пепел|дракон|обсидиан|кузниц|вирма|дымн|бесов|огнен/i.test(name)) return 'volcano';
+  if(/курган|склеп|погост|кладбищ|храм|чертог|катакомб|воплей|грозов|шторма/i.test(name)) return 'graveyard';
+  if(/лес|лагер|чащ|топь|болот|стан|застав|привал|тропа|поля|заросл|кентавр|руин|гидры|засад/i.test(name)) return 'forest';
+  return 'cavern';
+}
+function gateFoeSrc(g,target){
+  return (target && (MOB_IMAGES[target.kind+'|'+target.name] || MOB_IMAGES[target.kind])) || gateMonsterSrc(g);
+}
 function gateMobsText(g){
   const n = (g.mobs || []).length;
   if(g.num && g.rank==='S') return n+' '+pluralRuClient(n,['фаза','фазы','фаз']);
@@ -11996,14 +12193,14 @@ function gateHeroHTML(track, g, i, opts){
   const st = gateStateOf(track, g, i);
   const rs = st==='open' ? raidSaveFor(track, g.id) : null;
   const target=rs && g.mobs[rs.idx];
-  const art=gateImgSrc(g), mon=compact ? '' : (target && (MOB_IMAGES[target.kind+'|'+target.name] || MOB_IMAGES[target.kind])) || gateMonsterSrc(g);
+  const mon=compact ? '' : gateFoeSrc(g,target);
   const total = trackProgress(track).total;
   const red = g.stage==='trial' || g.stage==='exam';
   const btn = st==='pay' ? 'Условия контракта' : st==='seq' ? 'Как открыть' : rs ? 'Продолжить бой' : 'Войти во врата';
   const no = (opts && opts.label ? opts.label+' · ' : '') + String(i+1).padStart(2,'0')+' / '+total;
   const hl = !compact && S._highlightGateId === g.id;
   return `<div class="ch-hero ${compact?'compact':''} ${red?'red':''} ${hl?'gate-hl':''}" data-gate-id="${g.id}" onclick="if(!event.target.closest('button')){${gateClick(track,g,i)}}">
-    ${art ? `<img class="ch-art" src="${art}" alt="">` : ''}<div class="ch-fx"></div>
+    <div class="ch-art gate-land ${gateLandscape(g)}"></div><div class="ch-fx"></div>
     ${mon ? `<img class="ch-mon" src="${mon}" alt="">` : ''}
     <div class="ch-in">
       <div class="ch-no">${escapeHtml(no)}${hl?'<span class="gate-hl-badge">★ ДОБЫЧА</span>':''}</div>
@@ -12288,6 +12485,7 @@ function rHub(){
       ${hubHeader}
       ${trialWarnHTML()}
       <div class="hb-first">
+        <div class="gate-land ${gateLandscape(g)}"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
           <span class="hb-first-badge">ШАГ 1 · ПЕРВЫЕ ВРАТА</span>
           <span class="sub" style="font-size:11.5px">${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}</span>
@@ -12337,10 +12535,12 @@ function rHub(){
       : 'Войти во врата ›';
     const ctaCls = st === 'pay' ? 'btn gold-btn' : 'btn';
     const ritShort = isPlank ? `${svgIco('bolt',12)} 15 сек` : `${svgIco('bolt',12)} 5 повт.`;
+    const foe=gateFoeSrc(g,rs && g.mobs[rs.idx]);
     termBody = `
       <div class="hb-hero-row">
-        <div class="hb-portal">${gateArt(g,196)}</div>
+        <div class="hb-portal"><div class="gate-land ${gateLandscape(g)}"></div></div>
         ${hubHunterMiniStageHTML(mood.key)}
+        ${foe ? `<img class="hb-foe" src="${foe}" alt="" onerror="this.remove()">` : ''}
         <div class="hb-route" style="min-width:0">
           <div class="hb-gate-nm" title="${escapeHtml(g.name)}">${escapeHtml(g.name.replace(/^(Испытание|Экзамен):\s*/i,''))}</div>
           <div class="hb-gate-sub">${escapeHtml(gateStageText(g))}${rs ? ` · Противник ${rs.idx+1} из ${rs.n}` : goalText ? ' · <b>' + goalText + '</b>' : ''}</div>
@@ -12425,28 +12625,28 @@ function rHub(){
     <div class="hb-modes">
       <button class="hb-mode dg${dgActive?' active-run':(dgReady?' ready':'')}" onclick="openDungeon()">
         <div>
-          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.dungeon}<span>Подземелье</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-h"><span class="hb-mode-t"><img class="hb-emblem" src="card-assets/img-4/85466772a438.jpg" alt="" onerror="this.remove()">${HUB_SVG.dungeon}<span>Подземелье</span></span><span class="hb-mode-arr">›</span></div>
           <div class="hb-mode-s" style="${dgActive?'color:var(--ok);font-weight:600':''}">${dgSub}</div>
         </div>
         <div class="hb-mode-f" style="${dgActive?'color:var(--ok);font-weight:700':(dgReady?'color:var(--gold);font-weight:700':'')}">${dgFoot}</div>
       </button>
       <button class="hb-mode ar" onclick="openDuelHome()">
         <div>
-          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.arena}<span>Арена</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-h"><span class="hb-mode-t"><img class="hb-emblem" src="card-assets/img-4/arena_ticket.webp" alt="" onerror="this.remove()">${HUB_SVG.arena}<span>Арена</span></span><span class="hb-mode-arr">›</span></div>
           <div class="hb-mode-s">Дуэли 1 на 1</div>
         </div>
         <div class="hb-mode-f">Отжимания · камера</div>
       </button>
       <button class="hb-mode ab${abSt && abCfg ? ' has-boss' : ''}" onclick="openAbyss('hub')">
         <div>
-          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.abyss}<span>Бездна</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-h"><span class="hb-mode-t"><img class="hb-emblem" src="card-assets/img-4/abyss_rel_portal.webp" alt="" onerror="this.remove()">${HUB_SVG.abyss}<span>Бездна</span></span><span class="hb-mode-arr">›</span></div>
           <div class="hb-mode-s">${abSub}</div>
         </div>
         <div class="hb-mode-f">${abFoot}</div>
       </button>
       <button class="hb-mode mp" onclick="go('map')">
         <div>
-          <div class="hb-mode-h"><span class="hb-mode-t">${HUB_SVG.map}<span>Карта врат</span></span><span class="hb-mode-arr">›</span></div>
+          <div class="hb-mode-h"><span class="hb-mode-t"><img class="hb-emblem" src="card-assets/img-2/59517815412a.webp" alt="" onerror="this.remove()">${HUB_SVG.map}<span>Карта врат</span></span><span class="hb-mode-arr">›</span></div>
           <div class="hb-mode-s">${escapeHtml(HUB_TRACK_NAMES[S.currentTrack] || T.short)}</div>
         </div>
         <div class="hb-mode-f">Пройдено ${tp.done}/${tp.total}</div>
@@ -12480,8 +12680,8 @@ function showMonarchRequirements(){
     return `<div class="monarch-check${passed?' passed':''}"><span>${escapeHtml(HUB_TRACK_NAMES[k])}</span><b>${passed?'✓ Сдан':'Не сдан'}</b></div>`;
   }).join('');
   showModal(`<div class="hub-news-sheet"><div class="monarch-access">
-    <div class="world-tag">Условия входа · Ранг S</div>
-    <h2>Разлом Монархов</h2>
+    <div class="rift-scene"><div class="world-tag">Условия входа · Ранг S</div>
+    <h2>Разлом Монархов</h2></div>
     <div class="monarch-check${S.level>=required?' passed':''}"><span>Уровень охотника</span><b>${S.level} / ${required}</b></div>
     <p>Сдай экзамен A в любых двух дисциплинах. Зачтено ${Math.min(2,rankAClearsCount())} из 2.</p>
     ${rows}
@@ -13323,6 +13523,35 @@ function pluralEssenceRu(n){
   if(n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return 'эссенции';
   return 'эссенций';
 }
+function shopCounterHTML(tab, w){
+  const stock = Shop.data?.supplies || [];
+  const flask = stock.find(item => item.id==='blood_flask');
+  const advice = !stock.length ? 'Загляни позже, я ещё раскладываю припасы.'
+    : stock.every(item => item.left<=0 || item.holdFull) ? 'На этот раз я больше ничего не могу тебе выдать.'
+    : flask?.canBuy ? 'В дорогу возьми флягу. Внизу колодцев нет.'
+    : 'Я всегда проверяю запасы перед спуском. А ты?';
+  const [heading, line] = ({
+    supplies:['Всё для рейда',advice],
+    avatars:['Портреты','Этот взгляд я бы узнала даже в толпе у врат.'],
+    relics:['Реликвии','Я храню их под стеклом. У каждой своя история.'],
+    packs:['Наборы','Я разложила всё по комплектам. Посмотри, что внутри.']
+  })[tab] || ['Лавка','Заходи, охотник.'];
+  return `
+    <section class="stall" aria-label="Прилавок">
+      <div class="stall-scene">
+        <div class="stall-art" aria-hidden="true">
+          <img src="card-assets/img-4/world_stalls.jpg" alt="" decoding="async" onerror="this.parentElement?.remove()">
+        </div>
+        <div class="sh-wbal">◈ ${w.balance} <span>${pluralEssenceRu(w.balance)}</span></div>
+        <h3>${heading}</h3>
+      </div>
+      <blockquote aria-label="Хозяйка лавки">«${line}»</blockquote>
+      <details class="stall-earn">
+        <summary>За повторы сегодня <b>${w.today} / ${w.cap}</b></summary>
+        <div class="sh-wnorm">${w.today>=w.cap?'Дневная норма выполнена. ':''}1 эссенция за ${w.perUnit||10} повт. Бонусы Бездны и босса недели S начисляются сверх нормы.</div>
+      </details>
+    </section>`;
+}
 function rShop(){
   const chatId = rankChatId();
   let body;
@@ -13338,10 +13567,10 @@ function rShop(){
     let inner = '';
     if(tab === 'supplies'){
       const sups = (Shop.data && Shop.data.supplies) || [];
-      inner = `<div class="sh-sec-h"><span>Припасы недели</span><span style="color:var(--gold)">сброс в пн</span></div>
+      inner = `<div class="sh-sec-h"><span>Припасы</span><span style="color:var(--gold)">За эссенции</span></div>
       <div class="sh-sup-grid">${sups.map(s => {
         const ico = shopMediaFor(s.id === 'chest_hunter' ? ('chest_' + ((Shop.data && Shop.data.progress && Shop.data.progress.rank) || 'E')) : s.id, 'item');
-        const limTxt = s.left > 0 ? `Осталось ${s.left}/${s.limit} ${s.periodLabel}` : `Лимит ${s.limit}/${s.limit}`;
+        const limTxt = s.left > 0 ? `Осталось ${s.left}/${s.limit} ${s.periodLabel}` : `Лимит ${s.limit}/${s.limit} ${s.periodLabel}`;
         const holdTxt = s.maxHold ? ` · в сумке ${s.ownedQty}/${s.maxHold}` : '';
         const btnLbl = s.holdFull ? 'Запас полон' : (s.left <= 0 ? 'Лимит' : `◈ ${s.price} эсс.`);
         return `<div class="sh-sup${(!s.canBuy && s.left<=0)?' dim':''}">
@@ -13350,7 +13579,7 @@ function rShop(){
             <div style="min-width:0"><div class="sh-sup-nm">${escapeHtml(s.name)}</div><div class="sh-sup-lim">${limTxt}${holdTxt}</div></div>
           </div>
           <div class="sh-sup-ds">${escapeHtml(s.desc)}</div>
-          <button class="sh-buy-btn" ${s.canBuy?'':'disabled'} onclick="buySupply('${s.id}')">${btnLbl}</button>
+          <button class="sh-buy-btn" aria-label="${escapeHtml(s.name)} · ${btnLbl}" ${s.canBuy?'':'disabled'} onclick="buySupply('${s.id}')">${btnLbl}</button>
         </div>`;
       }).join('')}</div>`;
     } else if(tab === 'avatars' || tab === 'relics'){
@@ -13404,10 +13633,11 @@ function rShop(){
               <div class="sub" style="font-size:11.5px;margin-top:3px">${escapeHtml(p.desc)}</div>
             </div>
           </div>
+          <details class="stall-contents"><summary>Состав набора</summary>
           <div class="sh-pack-items">${p.items.map(it => {
             const ic = shopMediaFor(it.id, it.type);
             return `<span class="sh-pack-chip">${ic ? `<img src="${ic}" alt="">` : ''}<span>${escapeHtml(it.name)}${it.qty>1?` ×${it.qty}`:''}</span></span>`;
-          }).join('')}</div>
+          }).join('')}</div></details>
           <div class="sh-pack-foot">
             <button class="btn ghost" style="flex:0 0 auto;padding:10px 14px" onclick="openPackModal('${p.id}')">${p.items.some(it=>HUNTER_ARMOR_SKINS[it.id])?'Примерить':'Состав'}</button>
             ${p.owned
@@ -13418,28 +13648,23 @@ function rShop(){
       }).join('')}`;
     }
     body = `
-      <div class="sh-wallet">
-        <div>
-          <div class="sh-wbal">◈ ${w.balance} <span>${pluralEssenceRu(w.balance)}</span></div>
-          <div class="sh-wnorm">За повторы · ${w.today}/${w.cap}${w.today>=w.cap?' — выполнена':''} · 1 за ${w.perUnit||10} повт.</div>
-      <div class="sh-wnorm">Бонусы Бездны и босса недели S начисляются сверх нормы.</div>
-        </div>
-        <button class="hb-ess-chip" style="margin:0;padding:6px 10px" onclick="openPass()">Сезон I ›</button>
-      </div>
-      <div class="sh-tabs">
-        <button class="sh-tab${tab==='supplies'?' on':''}" onclick="setShopTab('supplies')">Припасы</button>
-        <button class="sh-tab${tab==='avatars'?' on':''}" onclick="setShopTab('avatars')">Аватары</button>
-        <button class="sh-tab${tab==='relics'?' on':''}" onclick="setShopTab('relics')">Реликвии</button>
-        <button class="sh-tab${tab==='packs'?' on':''}" onclick="setShopTab('packs')">Наборы</button>
+      ${shopCounterHTML(tab,w)}
+      <div class="sh-tabs" role="group" aria-label="Разделы лавки">
+        <button class="sh-tab${tab==='supplies'?' on':''}" aria-pressed="${tab==='supplies'}" onclick="setShopTab('supplies')">Припасы</button>
+        <button class="sh-tab${tab==='avatars'?' on':''}" aria-pressed="${tab==='avatars'}" onclick="setShopTab('avatars')">Аватары</button>
+        <button class="sh-tab${tab==='relics'?' on':''}" aria-pressed="${tab==='relics'}" onclick="setShopTab('relics')">Реликвии</button>
+        <button class="sh-tab${tab==='packs'?' on':''}" aria-pressed="${tab==='packs'}" onclick="setShopTab('packs')">Наборы</button>
       </div>
       ${inner}
+      ${!Shop.data?.[tab]?.length && tab!=='relics' && !(tab==='avatars' && Shop.data?.weeklyDeal) ? '<p class="sub">Пока нет товаров в этом разделе.</p>' : ''}
       <div class="sub" style="font-size:11px;margin-top:16px;text-align:center;line-height:1.45">
         Эссенции дают за повторы и игровые награды. Облики не меняют силу охотника.
       </div>`;
   }
-  h(`<div class="screen store-view">
-    <div class="topbar"><button class="back" onclick="tgBack()">‹</button>
+  h(`<div class="screen store-view stall-view">
+    <div class="topbar"><button class="back" aria-label="Назад" onclick="tgBack()">‹</button>
       <h2 style="margin:0;font-size:20px">Лавка</h2>
+      ${chatId && !Shop.error && !(Shop.loading&&!Shop.data) ? '<button class="stall-pass" onclick="openPass()">Пропуск ›</button>' : ''}
     </div>
     ${body}
     ${navBar('shop')}
@@ -13484,7 +13709,7 @@ function rPass(){
     }).join('');
     body = `
       <div class="bp-hero">
-        <img class="bp-bg" src="${ITEM_IMAGES.season1_banner}" alt="">
+        <div class="bp-land" aria-hidden="true"></div>
         <div class="bp-hero-grad"></div>
         <div class="bp-hero-body">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#FDE68A;text-transform:uppercase">СЕЗОННЫЙ ПРОПУСК · ОСТАЛОСЬ ${p.daysLeft} ДН.</div>
@@ -13610,16 +13835,7 @@ function friendListHTML(top,chatId){
   }).join('');
   const link=Friends.data?.invite;
   return `<div class="fs-hero">
-    <svg viewBox="0 0 220 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <circle cx="146" cy="66" r="48" fill="#183953" stroke="#558da9"/>
-      <circle cx="146" cy="66" r="40" fill="none" stroke="#5188a2" stroke-dasharray="1 6"/>
-      <path d="M0 140L74 65L101 83L146 37L172 72L189 55L220 80V140Z" fill="#316581"/>
-      <path d="M40 140L146 37L117 86L150 71L203 140Z" fill="#92dbdc"/>
-      <path d="M220 140H0L85 100L119 111L146 63L175 94L198 81L220 104Z" fill="#16314b"/>
-      <path d="M15 140L105 113L146 91L170 110L220 87V140Z" fill="#0e1d32"/>
-      <path d="M146 38V7" stroke="#ffdfa2" stroke-width="2"/>
-      <path d="M147 8L175 12L166 16L171 21L147 18Z" fill="#ffcd81"/>
-    </svg>
+    <div class="fs-land" aria-hidden="true"></div>
     <div>Твой результат${place}</div>
     <strong>${score}</strong> ${pluralRepsRu(score)}
     <p>${caption}</p>
@@ -13788,7 +14004,7 @@ function rRank(){
       }
     }
   }
-  h(`<div class="screen board">
+  h(`<div class="screen board${S.rankTab==='duel'?' board-duel':''}">
     <div class="hdr"><h2>Рейтинг</h2>${profileIconHTML()}</div>
     ${rankTools()}
     <div class="board-list">${body}</div>
@@ -17412,6 +17628,11 @@ function equipSlotDirect(slot, itemId){
   }).catch(()=>{ Items.equip[targetSlot] = prev; render({ keepScroll:true }); });
 }
 
+function profileAvatarArt(id,size,name){
+  const initial=escapeHtml(String(name||'Аватар').trim().charAt(0).toUpperCase()||'А');
+  if(!Object.prototype.hasOwnProperty.call(AVATAR_IMAGES,id))return initial;
+  return `<img class="profile-avatar" src="${AVATAR_IMAGES[id]}" width="${size}" height="${size}" alt="${initial}" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
+}
 function hunterSlotBtnHTML(slot, extraCls){
   const eq = Items.equip || {};
   const isSkinSlot = slot.startsWith('skin_');
@@ -17424,8 +17645,7 @@ function hunterSlotBtnHTML(slot, extraCls){
     const col = eqId === 'skel_igris' ? '#FF5A5F' : eqId === 'skel_frost' ? '#58D5FF' : eqId === 'skel_monarch' ? '#F4C96B' : '#4CC9FF';
     ico = `<span class="ht-skel-swatch" style="background:${col};box-shadow:0 0 10px ${col}"></span>`;
   } else if(slot === 'avatar'){
-    const avImg = eqId && AVATAR_IMAGES[eqId];
-    if(avImg) ico = `<img src="${avImg}" alt="" style="border-radius:50%">`;
+    if(eqId) ico=profileAvatarArt(eqId,44,avDef?.name||def?.name);
   } else if(def){
     const fullArt = hunterWeaponArt(def.id);
     ico = fullArt ? `<img class="wh-icon-art" src="${fullArt}" alt="" onerror="this.onerror=null;this.src=ITEM_IMAGES['${def.id}'];this.classList.remove('wh-icon-art')">` : itemIcon(def.id, 32);
@@ -17434,7 +17654,7 @@ function hunterSlotBtnHTML(slot, extraCls){
   const hasQ = !!(def && q > 0);
   const qDot = hasQ ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
   const skinDot = hasSkinOverride ? `<span class="ht-skin-dot" title="Поверх надет облик">✨</span>` : '';
-  const badgesHTML = (skinDot || qDot) ? `<span class="ht-slot-badges">${skinDot}${qDot}</span>` : '';
+  const badgesHTML = (skinDot || qDot) ? `<div class="ht-slot-badges">${skinDot}${qDot}</div>` : '';
   const slotLbl = SLOT_NAMES[slot] || slot;
   let valLbl = 'Пусто';
   if(slot === 'avatar'){
@@ -17446,9 +17666,9 @@ function hunterSlotBtnHTML(slot, extraCls){
   }
   const cls = `ht-slot${(def || (slot==='avatar' && eqId))?' has':''}${q>0?' q-'+q:''}${hasSkinOverride?' has-skin':''}${hasQ?' has-q':''}${extraCls?' '+extraCls:''}`;
   return `<button class="${cls}" onclick="openSlotDrawer('${slot}')" aria-label="${escapeHtml(slotLbl)}">
-    <div class="ht-slot-ico"${slot==='avatar'?' style="border-radius:50%"':''}>${ico}</div>
+    <div class="ht-slot-ico"${slot==='avatar'?' style="border-radius:50%"':''}>${ico}${badgesHTML}</div>
     <div class="ht-slot-meta">
-      <div class="ht-slot-top"><span class="ht-slot-k">${escapeHtml(slotLbl)}</span>${badgesHTML}</div>
+      <div class="ht-slot-top"><span class="ht-slot-k">${escapeHtml(slotLbl)}</span></div>
       <span class="ht-slot-lbl">${valLbl}</span>
     </div>
   </button>`;
@@ -17512,7 +17732,8 @@ function slotDrawerHTML(){
   } else {
     const allForSlot = (Items.catalog.gear || []).filter(g => g.slot === slot && itemCount(g.id) > 0);
     const hasCosmetics = allForSlot.some(g => isCosmeticItem(g));
-    const owned = allForSlot.filter(g => !isCosmeticItem(g));
+    const owned = allForSlot.filter(g => !isCosmeticItem(g))
+      .sort((a,b)=>RANK_ORDER.indexOf(b.rank)-RANK_ORDER.indexOf(a.rank));
     if(!owned.length){
       rows = `<div class="inv-empty" style="padding:18px 0">В боевом слоте «${SLOT_NAMES[slot]||slot}» пока нет предметов.<br>Добывай в Подземелье, во Вратах или куй в Кузне.</div>`;
     } else {
@@ -17843,6 +18064,7 @@ function rForgeTabHTML(){
   const pct = sm.nextXp > sm.prevXp ? Math.min(100, Math.round((sm.xp - sm.prevXp) / (sm.nextXp - sm.prevXp) * 100)) : 100;
   const sub = Items.forgeTab || 'gear';
 
+  let readyCount = 0;
   let catPillsHTML = '';
   let listHTML = '';
   if(sub === 'alchemy'){
@@ -17865,6 +18087,7 @@ function rForgeTabHTML(){
         ready = rows.every(x => x.ok);
         chipsHTML = rows.map(r => `<span class="fg-chip ${r.ok?'ok':'no'}" onclick="openItem('${r.id}')">${itemIcon(r.id,14)}<span>${escapeHtml(itemName(r.id))} ${r.have}/${r.qty}</span></span>`).join('');
       }
+      if(ready) readyCount++;
       const alchType = a.anyTrophyRank ? 'Переработка' : (res && res.kind === 'key' ? 'Ключ' : 'Зелье');
       const qtyLbl = (a.qty && a.qty > 1) ? ` ×${a.qty}` : '';
       return `<div class="fg-rcp${ready?' ready':''}">
@@ -17878,7 +18101,7 @@ function rForgeTabHTML(){
         </div>
         <div class="fg-chips">${chipsHTML}</div>
       </div>`;
-    }).join('');
+    }).join('') || '<div class="inv-empty">Рецептов для алхимии пока нет.</div>';
   } else {
     const allRecs = (Items.catalog.recipes || []).map(r => ({ r, res: itemDef(r.result), st: recipeState(r) })).filter(x => !!x.res);
     const newRecs = allRecs.filter(x => itemCount(x.res.id) === 0);
@@ -17923,6 +18146,7 @@ function rForgeTabHTML(){
       return x.res.slot === cat;
     });
 
+    readyCount = filtered.filter(x=>x.st.ready).length;
     const rankOrder = ['E','D','C','B','A','S'];
     const byRank = new Map();
     for(const rk of rankOrder) byRank.set(rk, []);
@@ -17978,14 +18202,29 @@ function rForgeTabHTML(){
     listHTML = (blocks.length ? blocks.join('') : `<div class="inv-empty">${emptyMsg}</div>`) + maxedNote;
   }
 
+  const alchemy = sub==='alchemy';
+  const improve = !alchemy && Items.forgeMode==='upgrade';
+  const heading = alchemy ? 'Алхимия' : improve ? 'Перековка' : 'У горна';
+  const line = alchemy
+    ? (readyCount ? 'Здесь молот не нужен. Дай-ка я смешаю ингредиенты.' : 'Сначала собери ингредиенты. Я пока разогрею котёл.')
+    : improve
+      ? (readyCount ? 'Узнаю свою работу. Ну что, закалим ещё раз?' : 'Дай взглянуть, что у тебя в сумке. Не всё стоит перековывать.')
+      : readyCount ? 'Я уже раздула горн. Что куём первым?' : 'Не хватает материала? Нажми на него в рецепте, покажу, где искать.';
   return `
-    <div class="fg-smith"><img class="smith-logo" src="card-assets/img-4/forge_anvil.webp" alt="">
-      <div class="fg-smith-top">
-        <span><b style="color:var(--gold)">Кузнец ур. ${sm.level}</b></span>
-        <span style="color:var(--muted);font-size:11.5px">Выковано ${sm.forgedTotal} · Мастер. ${sm.masterTotal}</span>
+    <section class="smith-counter">
+      <div class="smith-panorama">
+        <img class="smith-portrait" src="card-assets/img-4/forge_master.webp" alt="Розововолосая кузнечиха с молотом у горна" decoding="async"
+          onerror="this.onerror=null;this.className='smith-fallback';this.alt='';this.src='card-assets/img-4/forge_anvil.webp'">
+        <div class="smith-coals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="smith-caption"><small>Мастерица</small><h3>${heading}</h3></div>
       </div>
-      <div class="fg-smith-bar"><i style="width:${pct}%"></i></div>
-    </div>
+      <blockquote>«${line}»</blockquote>
+      <div class="fg-smith-top">
+        <b>Кузнец · ур. ${sm.level}</b>
+        <span>Выковано ${sm.forgedTotal} · Мастер ${sm.masterTotal}</span>
+      </div>
+      <div class="fg-smith-bar" role="progressbar" aria-label="Опыт кузнеца" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+    </section>
     <div class="fg-subtabs">
       <button class="ht-tab${sub==='gear'?' on':''}" onclick="Items.forgeTab='gear';render({keepScroll:true})">Ковка</button>
       <button class="ht-tab${sub==='alchemy'?' on':''}" onclick="Items.forgeTab='alchemy';render({keepScroll:true})">Алхимия</button>
@@ -17996,6 +18235,7 @@ function rForgeTabHTML(){
 }
 
 function bagArt(def, size=44){
+  if(Object.prototype.hasOwnProperty.call(AVATAR_IMAGES,def.id) || def.kind==='avatar')return profileAvatarArt(def.id,size,def.name);
   if(def.slot==='skel_style') return `<span class="ht-skel-swatch" style="background:${def.skelColor||'#4CC9FF'}"></span>`;
   const weapon=hunterWeaponArt(def.id);
   const armor=def.slot==='armor' && Object.prototype.hasOwnProperty.call(HUNTER_ARMOR_SKINS,def.id);
@@ -18595,15 +18835,19 @@ function hubCheckinHTML(calendar=false){
       ${d.days.map((x, idx) => {
         const meta = CHECKIN_ICONS[idx] || { svg:'chest', q:'×1' };
         const cls = x.done ? 'done' : (x.current ? 'cur' : (x.day === 7 ? 'big' : ''));
-        return `<div class="chk-cell ${cls}">
+        return `<div class="chk-cell ${cls}" ${x.current?'aria-current="date"':''}>
           <div class="chk-d">Д${x.day}</div>
-          <div class="chk-ico">${x.done ? svgIco('check', 16) : svgIco(meta.svg, 16)}</div>
-          <div class="chk-q">${meta.q}</div>
+          <div class="chk-ico">${x.done ? svgIco('check', 16) : x.items?.[0]?.id && Object.hasOwn(ITEM_IMAGES,x.items[0].id) ? itemIcon(x.items[0].id,18) : svgIco(meta.svg, 16)}</div>
+          <div class="chk-q">${x.items?.length>1?'+'+(x.items.length-1):x.items?.length?'×'+Number(x.items[0].qty||1):meta.q}</div>
         </div>`;
       }).join('')}
     </div>`;
 
-  if(calendar) return gridHTML;
+  if(calendar){
+    const art=(curDayObj?.items||[]).find(x=>/^chest_[EDCBAS]$/.test(x.id)||Object.hasOwn(ITEM_IMAGES,x.id));
+    const state=d.claimedToday?'Получено':actReady?'Можно забрать в Штабе':'После тренировки';
+    return `<div class="daily-focus">${art?itemIcon(art.id,68):svgIco(curMeta.svg,44)}<div><small>День ${curIdx+1} · ${state}</small><strong>${escapeHtml(rwNames)}</strong></div></div>${gridHTML}`;
+  }
   // 1) Награда сегодняшнего дня разблокирована — яркая зелёная 1-строчная кнопка «Взять»
   if(!d.claimedToday && actReady){
     return `<div class="chk-wrap">
@@ -19454,7 +19698,7 @@ function rDungeon(){
         <h2 style="margin:0;font-size:20px">Глубокое подземелье</h2>
       </div>
       <div class="dg-entry-box depth-entry">
-        <div class="depth-hero"><img src="${GATE_IMAGES.C_trial}" alt=""><div><small>Экспедиция · 72 часа</small><strong>Охота за рудой</strong></div></div>
+        <div class="depth-hero"><div><small>Экспедиция · 72 часа</small><strong>Охота за рудой</strong></div></div>
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
           <div class="dg-act-ico" style="width:56px;height:56px">${itemIcon('dungeon_key', 56)}</div>
           <div style="flex:1">
@@ -19805,7 +20049,7 @@ function rClanDungeon(){
       ${profileIconHTML()}
     </div>
     <div class="cd-hero">
-      <img class="ct-standard" src="card-assets/img-4/relic_citadel_banner.webp" alt=""><div class="ct-eyebrow">Гильдия · Побеждено ${(st.mobs||[]).filter(m=>m.dead).length} из ${(st.mobs||[]).length}</div><div class="cd-hero-top">
+      <div class="ct-eyebrow">Гильдия · Побеждено ${(st.mobs||[]).filter(m=>m.dead).length} из ${(st.mobs||[]).length}</div><div class="cd-hero-top">
         <h3>Этаж ${st.floor}</h3>
         <span class="cd-hero-wk">до сброса ${typeof abLeftText==='function' ? abLeftText(st.endsInMs) : '—'}</span>
       </div>
@@ -20142,7 +20386,7 @@ function rGuildPreview(){
     }
 
     const previewCrest = guildCrestImgHTML(g.crestId, '');
-    body = `<div class="gd-hero">
+    body = `<div class="gd-hero gh-fort">
         ${previewCrest
           ? `<div class="gd-hero-head"><div class="gd-crest-lg">${previewCrest}</div><div class="gd-hero-head-body"><div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div><div class="gd-sub">${g.members} из ${g.slots} · активны сегодня ${trainedToday}</div></div></div>`
           : `<div class="gd-name"><span class="gd-tag">${escapeHtml(g.tag)}</span>${escapeHtml(g.name)}</div><div class="gd-sub">${g.members} из ${g.slots} · активны сегодня ${trainedToday}</div>`}
@@ -20261,8 +20505,7 @@ function guildBrowseHTML(){
     ? `<div class="gd-frozen">Ты недавно вышел из гильдии. Вступить в новую можно будет чуть позже — так никто не сможет перебегать к победителям перед раздачей наград.</div>`
     : '';
 
-  return `<div class="gd-hero gh-welcome"><img src="card-assets/img-4/relic_citadel_banner.webp" alt="">
-      <div class="gd-name">Зал гильдий</div>
+  return `<div class="gd-hero gh-welcome"><div class="gd-name">Зал гильдий</div>
       <div class="gd-sub">Тренируйтесь вместе. Для сундука с трофеями нужно выполнить цель гильдии и личный минимум за неделю.</div>
     </div>
     ${cd}
@@ -20416,7 +20659,7 @@ function guildMineHTML(g){
         : '');
 
   return `
-    <div class="gd-hero">
+    <div class="gd-hero gh-fort">
       <div class="gd-hero-head">
         ${crestBox}
         <div class="gd-hero-head-body">
@@ -20424,6 +20667,7 @@ function guildMineHTML(g){
           <div class="gd-sub">${g.members} из ${g.slots} · активны сегодня ${trainedToday}</div>
         </div>
       </div>
+      <div class="gh-call"><b>Система</b> ${pct>=100 ? 'Охотник, общая цель достигнута. Проверь свой вклад.' : 'Охотник, каждый повтор приближает гильдию к цели.'}</div>
       <div class="gd-goal">
         <div class="gd-goal-top">
           <span>Общая цель недели</span>
@@ -20819,7 +21063,7 @@ function openItem(id, opts){
   if(inspectOnly){
     extra += `<button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">Закрыть</button>`;
   }
-  const kindLbl = def.kind==='crest' ? 'Герб' : def.kind==='material' ? (String(def.id||'').startsWith('ore_') ? 'Руда' : 'Материал') : def.kind==='key' ? 'Ключ' : def.kind==='consumable' ? 'Расходник' : (isTrophy ? 'Трофей' : (SLOT_NAMES[def.slot]||''));
+  const kindLbl = Object.prototype.hasOwnProperty.call(AVATAR_IMAGES,id) ? 'Аватар' : def.kind==='crest' ? 'Герб' : def.kind==='material' ? (String(def.id||'').startsWith('ore_') ? 'Руда' : 'Материал') : def.kind==='key' ? 'Ключ' : def.kind==='consumable' ? 'Расходник' : (isTrophy ? 'Трофей' : (SLOT_NAMES[def.slot]||''));
   const equipped=owned&&def.slot&&Items.equip?.[def.slot]===id;
   const applied=owned&&def.slot&&Items.equip?.['skin_'+def.slot]===id;
   const blocked=owned && !isCosmeticItem(def) && ['armor','weapon','frame','aura'].includes(def.slot) && Items.equip?.['skin_'+def.slot];
@@ -20985,6 +21229,12 @@ function openRecipe(rcpId, pickedEx, seal=false){
       : `<div style="font-size:11.5px;color:var(--ok);margin-top:6px;background:rgba(95,211,154,.08);border:1px solid rgba(95,211,154,.3);padding:6px 8px">Улучшение · сейчас: <b>${QUALITY_NAMES_RU[curQ]}</b>. Сделай больше повторов на камере, чтобы поднять качество до ★ (статы не могут упасть).</div>`)
     : '';
   const forgeBtnLbl = ownedIt ? (curQ >= 2 ? 'Улучшить (ради опыта)' : 'Улучшить на камере') : 'Ковать на камере';
+  const smithHint = !st.ready ? 'Покажи, чего не хватает. Подскажу, где найти.'
+    : seal ? 'Печать на месте. Смотри, порог мастера стал ниже.'
+    : ownedIt ? 'Посмотрим, как вещь выдержит второй жар.'
+    : res?.slot==='armor' ? 'Проверим, как держат пряжки.'
+    : res?.slot==='weapon' ? 'Я держу заготовку. С тебя ритм ударов.'
+    : 'Горн готов. Выбирай упражнение.';
   showModal(`<div class="item-card smith-recipe rank-${res?res.rank:'E'}" style="max-height:calc(var(--tg-vh,100vh) - 56px);overflow-y:auto">
     <button class="smith-close" aria-label="Закрыть" onclick="closeModal()">×</button><div class="item-card-ico">${res && res.slot==='skel_style'?`<span class="ht-skel-swatch" style="width:54px;height:54px;background:${res.skelColor||'#4CC9FF'}"></span>`:res?bagArt(res,72):itemIcon(r.result,72)}</div>
     <div class="item-card-name">${escapeHtml(itemName(r.result))}</div>
@@ -20992,6 +21242,7 @@ function openRecipe(rcpId, pickedEx, seal=false){
     ${statStr ? `<div style="font-size:12px;color:var(--ok);margin-top:5px">База: ${escapeHtml(statStr)}</div>` : ''}
     ${diffHtml}
     ${reforgeBanner}
+    <div class="smith-hint">«${smithHint}»</div>
     <div class="fg-tiers">
       <div class="fg-tier"><b>${tiers[0]}</b>Обыч. ×1</div>
       <div class="fg-tier t1"><b>${tiers[1]}</b>Закал. ×1.35</div>
@@ -21040,20 +21291,21 @@ function openOtherProfile(uid){
 function otherSlotCardHTML(d, slot){
   const eqId = d.equip && d.equip[slot];
   const def = eqId ? itemDef(eqId) : null;
-  const q = (eqId && d.qualities && Number(d.qualities[eqId])) || 0;
+  const q = slot==='avatar' ? 0 : Number(d.qualities?.[eqId] || 0);
   let ico = `<span style="color:var(--muted);font-size:15px">—</span>`;
   if(slot === 'skel_style'){
     const col = eqId === 'skel_igris' ? '#FF5A5F' : eqId === 'skel_frost' ? '#58D5FF' : eqId === 'skel_monarch' ? '#F4C96B' : '#4CC9FF';
     ico = `<span class="ht-skel-swatch" style="background:${col};box-shadow:0 0 10px ${col}"></span>`;
+  } else if(slot==='avatar' && eqId){
+    ico=profileAvatarArt(eqId,46,def?.name||shopAvatar(eqId)?.name);
   } else if(def){
     ico = bagArt(def,42);
   }
   const qDot = (def && q > 0) ? `<span class="ht-qdot q${q}">${QUALITY_SHORT_RU[q]}</span>` : '';
   const clickAttr = def ? `onclick="openItem('${def.id}',{inspectOnly:true,quality:${q}})"` : 'disabled';
   return `<button class="ht-slot${def?' has':''}${q>0?' q-'+q:''}" ${clickAttr} aria-label="${SLOT_NAMES[slot]||slot}">
-    ${qDot}
-    <div class="ht-slot-ico">${ico}</div>
-    <span class="ht-slot-k">${escapeHtml(SLOT_NAMES[slot]||slot)}</span><span class="ht-slot-lbl">${def ? escapeHtml(def.name) : (SLOT_NAMES[slot]||slot)}</span>
+    <div class="ht-slot-ico">${ico}${qDot?'<div class="ht-slot-badges">'+qDot+'</div>':''}</div>
+    <span class="ht-slot-k">${escapeHtml(SLOT_NAMES[slot]||slot)}</span><span class="ht-slot-lbl">${escapeHtml(def?.name || (slot==='avatar' && shopAvatar(eqId)?.name) || SLOT_NAMES[slot] || slot)}</span>
   </button>`;
 }
 
@@ -21075,7 +21327,7 @@ function rOtherProfile(){
     const eff = effectiveEquip(eq);
     const st = d.stats || { maxHp:100, armor:0, vamp:0, block:0, campfire:0, oreBonus:0 };
     const rank=RANK_ORDER.includes(d.rank)?d.rank:'E';
-    const skins=['skin_weapon','skin_armor','skin_aura','skin_frame','avatar'].filter(k=>eq[k]&&itemDef(eq[k]));
+    const skins=['skin_weapon','skin_armor','skin_aura','skin_frame','avatar'].filter(k=>eq[k]&&(itemDef(eq[k])||(k==='avatar'&&Object.prototype.hasOwnProperty.call(AVATAR_IMAGES,eq[k]))));
     const smithLvl = (d.smith && d.smith.level) || 1;
     const bestFloor = (d.dungeonBest && d.dungeonBest.maxFloor) || 0;
     const pct = d.total ? Math.round(d.collected / d.total * 100) : 0;
@@ -21672,7 +21924,7 @@ function rGatePreview(){
       <div style="width:34px"></div>
     </div>
 
-    <div class="gp-hero">${gateArt(g,150)}${seqLocked || gateBlocked(g) ? '<div class="gp-hero-lock">'+icon('lock',34,'🔒')+'</div>' : ''}</div>
+    <div class="gp-hero"><div class="gate-land ${gateLandscape(g)}"></div>${seqLocked || gateBlocked(g) ? '<div class="gp-hero-lock">'+icon('lock',34,'🔒')+'</div>' : ''}</div>
     <h2 class="gp-title">${escapeHtml(g.name)}</h2>
     <div class="gp-meta">${metaLine}</div>
 
@@ -23075,7 +23327,7 @@ function rVictory(){
     ${firstWinPathHTML()}
     ${offer?'<button class="btn ghost report-offer" onclick="viewVictoryContract()">Что даёт Контракт охотника?</button>':''}
     ${examOfferHTML()}
-    ${hintHTML()}
+    ${hintHTML(true)}
     <div class="bottom" style="width:100%;display:flex;flex-direction:column;gap:8px">
       ${act.primary}
       <button class="btn ghost" onclick="returnFromGate()">Вернуться в штаб</button>
@@ -23389,7 +23641,7 @@ function rRename(){
 function rProfile(){
   const a = S.ans;
   const eq = effectiveEquip(Items.equip);
-  const hasLook = !!(eq.avatar || eq.frame || eq.aura);
+  const portrait=HUNTER_ARMOR_SKINS[eq.armor]?.body || HUNTER_SILHOUETTE_IMG;
   const t = selectedTitleObj();
   h(`<div class="screen pf dossier">
     <div class="pf-top">
@@ -23398,9 +23650,7 @@ function rProfile(){
       <button class="back pf-gear" onclick="S.prevScreen=S.screen;go('settings')" aria-label="Настройки">${icon('settings_gear',18,'⚙️')}</button>
     </div>
     <div class="pf-hero">
-      <button class="pf-ava" onclick="openShop()" role="button" aria-label="Лавка аватаров">${hasLook
-        ? avatarBadge({ size:96, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:(eq.avatar && (shopAvatar(eq.avatar)||{}).name) || a.name })
-        : rankSeal(S.rank)}</button>
+      <button class="pf-ava" onclick="openShop()" role="button" aria-label="Лавка аватаров">${avatarBadge({size:96, avatar:eq.avatar, frame:eq.frame, aura:eq.aura, name:a.name, hunterPortrait:portrait})}<span class="pf-insignia">${rankSeal(S.rank)}</span></button>
       <div class="pf-who">
         <button class="name-tap" onclick="openRename()" aria-label="Сменить имя"><span>${escapeHtml(a.name)||'Безымянный'}</span><i class="name-edit">✎</i></button>
         ${t ? `<div class="pf-title">«${escapeHtml(t.name)}»</div>` : ''}
@@ -23559,6 +23809,15 @@ function rTitlesTitlesTab(){
 // лора — прогресс полностью скрыт), встречен, но не повержен (art виден,
 // лор ещё скрыт), повержен (полная карточка с лором). Видимый прогресс
 // вместо простого "???" — важный вывод из анализа удержания в ТЗ.
+function showBeastPortrait(kind){
+  const b=BESTIARY[kind],entry=S.bestiary[kind];
+  if(!b||!entry?.seen)return;
+  showModal(`<section class="beast-view"><div>${mobVisual(kind,216,b.name)}</div>
+    <h2>${escapeHtml(b.name)}</h2>
+    <p>${entry.killed?escapeHtml(b.lore):'Встречен во вратах, но ещё не повержен.'}</p>
+    ${entry.killed?beastFactsHTML(kind):''}
+    <button class="btn ghost" onclick="closeModal()">К бестиарию</button></section>`);
+}
 function beastCardHTML(kind){
   const b = BESTIARY[kind];
   const entry = S.bestiary[kind] || {};
@@ -23570,7 +23829,7 @@ function beastCardHTML(kind){
   }
   const killed = !!entry.killed;
   return `<div class="beast-card ${killed?'killed':'seen'}">
-    <div class="bc-portrait">${mobVisual(kind,68,b.name)}</div>
+    <button class="bc-portrait" aria-label="Увеличить портрет · ${escapeHtml(b.name)}" onclick="showBeastPortrait('${kind}')">${mobVisual(kind,68,b.name)}</button>
     <div class="bc-body">
       <div class="bc-name">${escapeHtml(b.name)}</div>
       <div class="bc-lore">${killed ? escapeHtml(b.lore) : 'Встречен во вратах, но ещё не повержен.'}</div>
@@ -23578,31 +23837,43 @@ function beastCardHTML(kind){
     </div>
   </div>`;
 }
-/* Что открывается ВМЕСТЕ с лором после победы: что этот вид роняет и где его
-   искать. Обе строки выводятся из уже существующих данных — трофей ищется по
-   полю mob в каталоге предметов, врата через whereMobLives(), — поэтому новых
-   таблиц и миграций не нужно, и разойтись с игрой они не могут по построению.
-   Показываем только повержённым: пока вид не убит, это была бы подсказка, как
-   пройти то, что ещё не пройдено. */
+// Совместимо с уже опубликованным каталогом. Соответствия сверяет тест с Worker.
+const S_MOB_TROPHY_ALIAS = {
+  s_ant_reaper:    'trophy_berus_mandible',
+  s_frost_elf:     'trophy_barr_heart',
+  s_high_orc:      'trophy_kargan_fang',
+  s_shadow_knight: 'trophy_igvar_plume',
+  s_ash_archon:    'trophy_antar_horn',
+  s_void_eater:    'trophy_twin_sigil',
+  s_boss_vel:      'trophy_twin_sigil',
+  s_boss_vulkar:   'trophy_antar_horn',
+  s_boss_steel:    'trophy_kargan_fang',
+  s_boss_frost:    'trophy_barr_heart',
+};
+function toggleBeastGates(button){
+  const extra=button.previousElementSibling;
+  extra.hidden=!extra.hidden;
+  button.setAttribute('aria-expanded',String(!extra.hidden));
+  button.textContent=extra.hidden?'Ещё '+button.dataset.count:'Свернуть';
+}
 function beastFactsHTML(kind){
   const rows = [];
   /* Каталог предметов приходит с сервера и в момент открытия экрана может быть
      ещё не загружен. Тогда строку просто не рисуем: пустое место лучше, чем
      «Роняет: undefined». Экран перерисуется сам, когда каталог доедет. */
-  const drop = (Items.catalog && Items.catalog.trophies || []).find(t=>t.mob===kind);
+  const trophies=Items.catalog?.trophies || [];
+  const drop=trophies.find(t=>t.mob===kind) || trophies.find(t=>t.id===S_MOB_TROPHY_ALIAS[kind]);
   if(drop){
     rows.push(`<div class="bc-fact"><span class="bc-fact-k">Роняет</span>
       <span class="bc-fact-v">${itemIcon(drop.id, 18)}${escapeHtml(drop.name)}</span></div>`);
   }
   const w = whereMobLives(kind);
   if(w && w.gates.length){
-    /* Больше трёх врат не показываем: карточка в списке, а не отдельный экран.
-       Виды из испытаний и экзаменов встречаются ровно в одних вратах, так что
-       обрезание задевает только рядовых мобов, живущих во многих. */
-    const names = w.gates.slice(0, 3).map(g=>escapeHtml(g.name)).join(', ');
-    const more = w.gates.length > 3 ? ` и ещё ${w.gates.length - 3}` : '';
+    const names=w.gates.map(g=>escapeHtml(g.name));
+    const extra=names.length-3;
+    const more=extra>0 ? `<span hidden>, ${names.slice(3).join(', ')}</span> <button type="button" class="bc-more" data-count="${extra}" aria-expanded="false" onclick="toggleBeastGates(this)">Ещё ${extra}</button>` : '';
     rows.push(`<div class="bc-fact"><span class="bc-fact-k">Водится</span>
-      <span class="bc-fact-v">${names}${more}</span></div>`);
+      <span class="bc-fact-v"><span>${names.slice(0,3).join(', ')}${more}</span></span></div>`);
   }
   return rows.length ? `<div class="bc-facts">${rows.join('')}</div>` : '';
 }
@@ -23824,6 +24095,7 @@ function resetProgress(){
 }
 function doLocalReset(){
   stateEpoch++;
+  restoreRound++;restoreLocked=S.restoring=false;sharedProfile=cloudBackup=null;
   clearRaidQueue();
   clearDailyQueue();
   clearSAttempts();
@@ -23869,7 +24141,10 @@ function doLocalReset(){
     Checkin.data=null; Checkin.loading=false; Checkin.busy=false; S.ritual=null;
     Guild.data=null; Guild.meta=null; Guild.list=null; Guild.preview=null; Guild.previewId=null;
     Guild.loading=false; Guild.error=false; Guild.listLoading=false; Guild.listError=false; Guild.busy=false;
-    try{ progressStore.removeItem(SAVE_KEY); }catch(e){}
+  try{
+    if(profileKey()!==SAVE_KEY)progressStore.setItem(stateLocalKey('ignore-shared'),'1');
+    progressStore.removeItem(profileKey());
+  }catch(e){}
     go('splash');
   }
 }
@@ -23920,18 +24195,8 @@ function startGame(){
   ensureDay();
   if(hasProfile) S.screen = 'hub'; // профиль уже есть — сразу к карте, минуя онбординг
   tgInit();
-  /* Локального сохранения нет — но это ещё не значит, что человек новый.
-     На iPhone система может вычистить хранилище сама, и тогда единственная
-     копия прогресса лежит в облаке Telegram. Придерживаем заставку, пока не
-     узнаем, есть ли она: без этого человек уходит в анкету и проходит её
-     поверх собственного прогресса.
-     Ждём недолго и с потолком по времени — приложение не должно зависнуть
-     из-за молчащего облака. */
-  if(!hasProfile && TG && (TG.CloudStorage || TG.initData)){
-    S.restoring = true;
-    // force=true: потолок ожидания срабатывает независимо от того, ответили
-    // ли источники. Иначе молчащий сервер держал бы заставку бесконечно.
-    setTimeout(()=>{ finishCloudRestore(true); }, CLOUD_RESTORE_MAX_WAIT_MS);
+  if(!hasProfile && telegramEntry()){
+    beginProfileRestore();
   }
   render();
   applyStartDeepLink(hasProfile);
