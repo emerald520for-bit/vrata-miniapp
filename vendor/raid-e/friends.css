@@ -35,3 +35,8 @@
 .fs-note{font:12px/1.5 system-ui;color:var(--muted)}
 @keyframes friendFill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.fs-track i{animation:none}}
+
+.fs-hero .fs-land{position:absolute;inset:0;z-index:-2;background:url("../../card-assets/img-4/profile_worlds.webp") center 33.45%/100% 404% no-repeat}
+.fs-hero:after{background:linear-gradient(90deg,#081626e6,#081626b8 41%,transparent 78%)}
+.fs-hero{text-shadow:0 1px 4px #040911}
+.fs-hero p{max-width:68%}

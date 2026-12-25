@@ -17,3 +17,9 @@
 .visitor .inv-empty button{display:block;margin:18px auto}
 .visitor .btn.ghost{background:#142238;border:1px solid #395377;color:#addfff;font-size:14px;text-transform:none;border-radius:10px}
 .visitor .wh-caption{white-space:normal;height:auto;line-height:1.4}
+
+.visit-skins>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,86px),1fr));gap:9px 5px}
+.visit-skins .ht-slot-lbl{display:block;line-height:1.28;text-wrap:balance;word-break:normal;hyphens:auto}
+.visitor .wh-caption{overflow-wrap:break-word;text-wrap:balance}
+
+.visit-skins .ht-slot-lbl{max-width:100%;letter-spacing:normal;hyphens:none}

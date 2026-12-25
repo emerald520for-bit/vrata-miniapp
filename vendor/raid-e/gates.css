@@ -187,3 +187,34 @@
 .hb-mini .hb-portal+.hb-hero-stage{width:60px}
 .hb-mini .hb-head.has-utils .hb-pbar{padding-block:0}
 .hb-mini .hb-hero-row:has(.hb-portal){padding-block:3px}
+
+/* Четыре полосы с запасом на стыках. */
+.gate-land,.ch .ch-art.gate-land{
+ position:absolute;inset:0;width:auto;height:auto;pointer-events:none;
+ background:#101827 url("../../card-assets/img-4/gate_worlds.webp") center var(--land-y,.5%)/100% 404% no-repeat;
+ opacity:1;transform:none;filter:none;animation:none
+}
+.gate-land.forest{--land-y:33.5%;--light:#75ffbe}
+.gate-land.graveyard{--land-y:66.5%;--light:#c681ff}
+.gate-land.volcano{--land-y:99.5%;--light:#ff963c}
+@media(prefers-reduced-motion:no-preference){
+ .gate-land:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 17% 49% at 50% 45%,var(--light,#69e9ff),transparent);animation:gate-breath 4s ease-in-out infinite alternate}
+}
+@keyframes gate-breath{from{opacity:.04}to{opacity:.32}}
+.hb-full .hb-portal:after{background:linear-gradient(90deg,#0a1020fa 3%,#0a1020cc 32%,transparent 61%,#09102566),linear-gradient(0deg,#070c18b3,transparent 40%)}
+.hb-full .hb-hero-row .hb-route{max-width:54%;text-shadow:0 1px 4px #020512}
+.hb-full .hb-foe{position:absolute;right:22%;top:50%;transform:translateY(-50%);width:19%;max-width:76px;aspect-ratio:1;object-fit:contain;background:#0b111d;border:1px solid #9389c8;border-radius:50%;box-shadow:0 3px 14px #020410;pointer-events:none;opacity:1;mix-blend-mode:normal}
+.hb-full .hb-emblem{width:19px;height:19px;object-fit:cover;border-radius:4px}
+.hb-full .hb-mode-t .hb-emblem+svg{display:none}
+.hb-mini .hb-emblem{width:15px;height:15px}
+.aw-hub .hb-first{position:relative;isolation:isolate;overflow:hidden;background:#101728}
+.aw-hub .hb-first .gate-land{z-index:-1;bottom:36%;left:22%;right:-20%}
+.aw-hub .hb-first .gate-land:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101728,transparent 85%),linear-gradient(0deg,#101728 3%,transparent 54%,#101728bc)}
+.aw-hub .hb-first-row{text-shadow:0 1px 4px #030615}
+.ch .ch-art.gate-land{bottom:48px}
+.ch .ch-fx{background:linear-gradient(90deg,#111628fa,#111628b3 36%,transparent 66%),linear-gradient(0deg,#111524 22%,transparent 66%)}
+
+.gate-preview .gp-hero:has(.gate-land){width:100%;max-width:400px;border-radius:11px;container-type:size}
+.gp-hero .gate-land{width:min(100%,266cqh);margin:auto;background-size:auto 404%;background-color:#090f1e;mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent)}
+.hb-full .hb-mode-t .hb-emblem{filter:brightness(1.65) saturate(1.25)}
+.aw-hub .hb-first .sub{color:#d1dcf1;text-shadow:0 1px 3px #020614}

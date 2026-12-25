@@ -61,3 +61,11 @@
 .citadel-camera .cd-cam-bot{background:#0d1322;border:1px solid #37415d;border-radius:14px}
 .citadel-result .ct-score{margin:14px auto}
 .citadel-result .btn{margin-top:14px}
+
+.citadel .cd-hero{
+ background:linear-gradient(90deg,#0b0e1efa,#0b0e1eaa 47%,transparent 74%),#101527 url("../../card-assets/img-4/guild_worlds.webp") center 99.6%/100% 404% no-repeat;
+ min-height:clamp(106px,34vw,164px);display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 4px #000
+}
+.citadel .cd-hero-top,.citadel .cd-hero-stats{flex-wrap:wrap;row-gap:3px}
+.citadel .cd-hero-st span{color:#e7e3f4}
+.citadel .cd-hero-wk{color:#f3eaff}

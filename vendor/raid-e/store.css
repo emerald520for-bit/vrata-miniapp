@@ -52,3 +52,109 @@
 .store-view .sh-sec-h{font-size:12px;letter-spacing:.04em}
 .store-sheet .item-card-meta,.store-sheet .item-card-desc{color:#bdc6da;font-size:13px;font-style:normal}
 .store-view .bp-cell.claimed,.store-view .bp-cell.locked,.store-view .shop-cell.locked,.store-view .sh-sup.dim{opacity:1}
+
+/* Лавка. На общем листе 3 × 3 прилавок находится справа в среднем ряду. */
+.screen.store-view.stall-view{
+ --brass:#ffda98;--shelf:#38313a;--gutter:clamp(14px,4.5vw,22px);
+ background:#0e1017;color:#f8f2e8;padding-inline:var(--gutter);
+}
+.screen.stall-view>.topbar{
+ display:grid;grid-template-columns:1fr auto 1fr;width:100%;margin:0 0 6px;
+}
+.screen.stall-view>.topbar>.back:first-child{justify-self:start;width:44px;height:44px;margin-left:-9px}
+.screen.stall-view>.topbar>h2{font-size:22px!important}
+.stall-pass{justify-self:end;background:none;border:0;min-height:44px;color:var(--brass);padding:0;font:600 13px var(--vr-ui)}
+.stall{flex:none;min-width:0}
+.stall-scene{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+ margin-inline:calc(-1 * var(--gutter));padding:14px var(--gutter) 4px;
+ min-height:clamp(146px,44vw,216px);background:radial-gradient(ellipse at 70% 25%,#704c44,#1c1520 69%);
+}
+.stall-art{position:absolute;z-index:-2;width:102%;aspect-ratio:1.5;left:-1%;top:50%;transform:translateY(-45%);pointer-events:none}
+.stall-art img{position:absolute;width:300%;height:300%;max-width:none;max-height:none;right:0;top:-100%;display:block}
+.stall-art::before,.stall-art::after{
+ content:"";position:absolute;z-index:1;width:26%;aspect-ratio:1;top:3%;left:-2%;
+ background:radial-gradient(circle,#fff6bf9c,#ffc05135 31%,transparent 69%);opacity:.7;
+}
+.stall-art::after{left:73%;top:0}
+.stall-scene::after{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(0deg,#0e1017,rgba(14,16,23,.65) 20%,transparent 57%),linear-gradient(60deg,#080913cf,transparent 58%);
+}
+.stall .sh-wbal{font:700 14px/1.35 var(--vr-ui);letter-spacing:.015em;color:var(--brass);text-shadow:0 1px 4px #000}
+.stall .sh-wbal span{font:inherit;color:inherit}
+.stall h3{margin:2px 0 0;font:normal clamp(26px,7.6vw,33px)/1.08 var(--vr-display);color:#fff4dc;text-transform:none;letter-spacing:-.025em}
+.stall blockquote{
+ margin:12px 0 0;padding:1px 6px 1px 13px;border-left:2px solid #daab66;
+ font:italic 16px/1.32 var(--vr-display);color:#ffe1b6;text-wrap:pretty;
+}
+.stall-earn summary{display:flex;gap:8px;align-items:center;min-height:44px;font:500 12px var(--vr-ui);color:#c3c6d4;cursor:pointer;list-style:none}
+.stall-earn summary::-webkit-details-marker{display:none}
+.stall-earn b{font-variant-numeric:tabular-nums;color:var(--brass)}
+.stall-earn summary::after{content:"";width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin:-3px 3px 0 auto}
+.stall-earn[open] summary::after{transform:rotate(225deg)}
+.stall-earn .sh-wnorm{margin:0 0 10px}
+.stall-view .sh-tabs{border-color:var(--shelf);margin:0 0 10px}
+.stall-view .sh-tab{font-size:clamp(12px,3.5vw,15px);color:#bec4d2}
+.stall-view .sh-tab.on{color:var(--brass);box-shadow:inset 0 -2px #ffc878;background:linear-gradient(transparent,#ffc8780d)}
+.stall-view .sh-sec-h,.stall-view .shop-tier{font:650 11px/1.4 var(--vr-ui);color:#d4cbd0;letter-spacing:.055em;margin:8px 0}
+.stall-view .sh-sup-grid{grid-template-columns:1fr;gap:0}
+.stall-view .sh-sup{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;
+ padding:12px 0;border:none;border-bottom:1px solid var(--shelf);border-radius:0;background:none;
+}
+.stall-view .sh-sup-top{flex-wrap:nowrap;gap:10px}
+.stall-view .sh-sup-ico{width:42px;height:42px;flex-basis:42px;border-radius:7px;border-color:#463949}
+.stall-view .sh-sup-ds{grid-column:1/-1;padding-left:52px}
+.stall-view .sh-buy-btn{
+ grid-column:2;grid-row:1;width:auto;max-width:100px;margin:0;min-width:74px;padding:7px;
+ background:#ffda98;color:#261907;border:0;box-shadow:none;border-radius:8px;font:700 12px/1.25 var(--vr-ui);white-space:normal;
+}
+.stall-view .sh-buy-btn:disabled{background:#20232d;color:#c3c7d1}
+.stall-view :is(.sh-rel,.shop-cell){border-color:var(--shelf);background:#191922;border-radius:8px}
+.stall-view .shop-price{color:var(--brass)}
+.stall-view .shop-cell.owned{border-color:#80d9c8}
+.stall-view :is(.sh-pack,.sh-deal){border-radius:10px;border-color:#534251;background:linear-gradient(140deg,#2c2126,#141620 68%)!important}
+.stall-view .sh-pack.myth{border-color:#906a40}
+.stall-view .sh-pack .display{font-size:clamp(19px,5.6vw,24px)!important;color:#fff0cf}
+.stall-view .sh-pack-chip{border-radius:6px;color:#e2dfed}
+.stall-view :is(.sh-tab,.sh-buy-btn,.sh-rel,.shop-cell,.stall-pass,summary):focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ .stall-art::before,.stall-art::after{animation:stallLamp 3.2s ease-in-out infinite alternate}
+ .stall-art::after{animation-delay:-2s}
+ @keyframes stallLamp{from{opacity:.3}to{opacity:.94}}
+}
+@media(max-width:340px),(max-height:680px){
+ .stall-scene{min-height:128px}
+ .stall blockquote{font-size:15px;margin-top:8px}
+ .stall-view .sh-sup-ds{padding-left:0}
+}
+
+.stall-contents summary{
+ cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;
+ font:600 13px var(--vr-ui);color:var(--brass);list-style:none;border-top:1px solid #ffffff1f;
+}
+.stall-contents summary::-webkit-details-marker{display:none}
+.stall-contents summary::after{content:"＋";font-size:17px}
+.stall-contents[open] summary::after{content:"−"}
+.stall-contents .sh-pack-items{margin-bottom:12px}
+.stall-view .sh-pack-foot{margin-top:0}
+.stall-view .sh-pack-head{margin-bottom:9px}
+
+@media(max-height:680px){
+ .stall-view .sh-sec-h:has(+.sh-pack){display:none}
+ .stall-view .sh-pack{padding:9px;gap:4px}
+ .stall-view .sh-pack-head{margin-bottom:2px;gap:8px}
+ .stall-view .sh-pack-hero{width:56px;height:56px;flex-basis:56px}
+ .stall-view .sh-pack-head .sub{line-height:1.3}
+}
+
+.store-view .bp-land{position:absolute;inset:0;background:url("../../card-assets/img-4/profile_worlds.webp") center 99.6%/100% 404% no-repeat}
+.store-view .bp-hero-grad{background:linear-gradient(90deg,#0d0e1ceb,#1012209e 43%,transparent 74%),linear-gradient(0deg,#0b0d19,transparent 55%)}
+.store-view .bp-hero-body{text-shadow:0 1px 4px #000}
+.store-view .bp-hero-body .display{max-width:63%;font-size:clamp(20px,6vw,26px)!important;overflow-wrap:anywhere}
+.store-view .bp-hero-body>div:first-child{max-width:61%;line-height:1.4}
+.store-view .bp-hero-body>div:nth-child(3){align-items:center;gap:4px;flex-wrap:wrap}
+
+/* Заголовок без панорамы при ошибке загрузки. */
+.stall-scene:not(:has(.stall-art)){min-height:0;padding-block:12px 6px}

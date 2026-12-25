@@ -101,3 +101,121 @@
  .system-tip .syswin .sys-tag{margin-bottom:6px}
  .system-tip .syswin .instr-gallery+div+div{margin-block:6px!important;line-height:1.3!important}
 }
+
+/* Общая типографика и навигация. Геометрия боевых экранов и безопасные отступы остаются у разделов. */
+:root{
+ --vr-display:Georgia,"Times New Roman",serif;
+ --vr-ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --vr-ink:#f7f4ed;--vr-ice:#91ddfa;--vr-rim:#344258;
+ --vr-action:#cdbfff;
+}
+.screen:is(.store-view,.citadel,.depth-page){--vr-action:#ffda99}
+.screen:is(.fs-page,.guild-hall){--vr-action:#9ce2e4}
+.screen:is(.wh,.arena-hall,.arena-report,.gate-preview){--vr-action:#a2e1ff}
+.screen:is(.store-view,.archive-page,.dossier,.board,.arena-hall,.guild-hall,.fs-page,.pr-view,.depth-page,.wh,.citadel,.ch)
+ >:is(.topbar,.hdr,.pf-top){
+ position:relative;align-items:center;gap:10px;
+}
+.screen:is(.store-view,.archive-page,.dossier,.board,.arena-hall,.guild-hall,.fs-page,.pr-view,.depth-page,.wh,.citadel,.ch)
+ >:is(.topbar,.hdr,.pf-top)>h2{
+ font:normal clamp(21px,6.5vw,27px)/1.12 var(--vr-display)!important;
+ color:var(--vr-ink);letter-spacing:-.02em;text-transform:none;min-width:0;
+}
+.screen:is(.wh,.citadel,.depth-page)>.topbar>h2{font-size:clamp(18px,5.6vw,23px)!important}
+.screen:is(.store-view,.archive-page,.dossier,.arena-hall,.guild-hall,.fs-page,.pr-view,.depth-page,.wh,.citadel,.ch)
+ >:is(.topbar,.hdr,.pf-top)>.back:first-child{
+ background:none;border-color:transparent;box-shadow:none;color:var(--vr-action);
+ font:normal 31px/1 var(--vr-display);border-radius:50%;
+}
+.screen :is(.topbar,.hdr,.pf-top)>.back:first-child:active{background:#ffffff12}
+body .screen .nav.nav5{
+ background:#0d1522;border:1px solid #293749;border-radius:12px;box-shadow:0 5px 20px #03071355;
+}
+body .screen .nav.nav5 .nb{
+ color:#bac6d8;font-family:var(--vr-ui);font-weight:500;letter-spacing:0;border-radius:7px;
+}
+body .screen .nav.nav5 .nb.on{
+ background:linear-gradient(#193446,transparent);box-shadow:inset 0 2px var(--vr-ice);color:#a0e6ff;
+}
+body .screen .nav.nav5 .nav-fight{
+ border:1px solid #548da8;background:radial-gradient(circle at 50% 20%,#224962,#102538 90%);
+ box-shadow:inset 0 0 0 3px #102335,0 0 12px #5ccfff18;
+}
+body .screen .nav.nav5 .nav-fight svg{fill:#98e7ff}
+body .screen .nav.nav5 .nav-fight:active{background:#356580}
+.screen:is(.arena-hall,.guild-hall,.fs-page,.store-view,.depth-page,.citadel,.gate-preview,.pr-view,.archive-page,.board,.dossier,.hb,.ch)
+ :is(.btn,.gp-btn2):not(.nav-fight){
+ font-family:var(--vr-ui);font-weight:650;text-transform:none;letter-spacing:0;
+ border-radius:10px;box-shadow:none;
+}
+.screen:is(.arena-hall,.guild-hall,.fs-page,.depth-page)
+ .btn:not(.ghost,.gold-btn,:disabled,[style*="danger"],[style*="background"]){
+ background:var(--vr-action);color:#111625;
+}
+.screen :is(.btn,.gp-btn2,.nb,.back,.nav-fight):focus-visible{
+ outline:2px solid var(--vr-ice);outline-offset:1px;
+}
+
+/* Окна Системы. Рамка рисуется внутри панели без дополнительной разметки. */
+.mdl.system-decision,.system-tip,.ms-backdrop{--signal:var(--vr-ice);--glint:#4884a643}
+.mdl.system-decision.is-danger,.ms-sheet.tone-crimson{--signal:#ffacac;--glint:#983b484d}
+.mdl.system-title,.ms-sheet.tone-gold{--signal:#ffda99;--glint:#b7823845}
+.ms-sheet.tone-ok{--signal:#97e5ce;--glint:#31847642}
+.mdl:is(.system-decision,.system-title,.system-tip) .syswin,.ms-backdrop .ms-sheet{
+ --edge:linear-gradient(var(--signal),var(--signal));
+ border-radius:5px;border:1px solid #45516a;
+ background:
+ var(--edge) left top/26px 2px,var(--edge) left top/2px 20px,
+ var(--edge) right top/26px 2px,var(--edge) right top/2px 20px,
+ var(--edge) left bottom/26px 2px,var(--edge) left bottom/2px 20px,
+ var(--edge) right bottom/26px 2px,var(--edge) right bottom/2px 20px,
+ radial-gradient(ellipse 86% 75% at 50% 0%,var(--glint),transparent),
+ linear-gradient(165deg,#121e30,#0a101c 76%)!important;
+ background-repeat:no-repeat!important;
+ box-shadow:0 18px 55px #000a,inset 0 0 0 5px #0b132166,inset 0 0 0 6px #ffffff12;
+}
+.system-decision .syswin{text-align:center}
+.mdl:is(.system-decision,.system-title,.system-tip) .sys-tag,
+.ms-backdrop .ms-kicker{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ font:700 11px/1.4 var(--vr-ui);letter-spacing:.1em;text-transform:uppercase;
+}
+.mdl:is(.system-decision,.system-title,.system-tip) .sys-tag::before,
+.mdl:is(.system-decision,.system-title,.system-tip) .sys-tag::after,
+.ms-backdrop .ms-kicker::before,.ms-backdrop .ms-kicker::after{
+ content:"";flex:1;height:1px;background:currentColor;opacity:.42;
+}
+.mdl:is(.system-decision,.system-title,.system-tip) .sys-tag .bang{
+ border:none;width:auto;background:none;font-size:18px;
+}
+.system-decision .syswin h2,.ms-backdrop .ms-sheet .ms-title{
+ color:var(--vr-ink);font:normal clamp(24px,7.4vw,31px)/1.12 var(--vr-display);
+ letter-spacing:-.015em;text-wrap:balance;
+}
+.system-decision .syswin p,.ms-backdrop .ms-text{color:#d4deeb;text-wrap:pretty}
+.ms-backdrop .ms-sheet .ms-crest{
+ border-radius:50%;background:radial-gradient(circle,var(--glint),#0a1423);
+ border:1px solid currentColor;box-shadow:0 0 0 4px #ffffff10,0 0 26px var(--glint);
+ font-family:var(--vr-display);
+}
+.mdl:is(.system-decision,.system-title,.system-tip) .syswin :is(.btn,.gp-btn2),
+.ms-backdrop .ms-actions .btn{
+ font-family:var(--vr-ui);font-weight:650;border-radius:10px;letter-spacing:0;
+}
+.mdl:is(.system-decision,.system-title,.system-tip) .syswin .btn:not(.ghost,.gold-btn),
+.ms-backdrop .ms-actions .btn:not(.ghost){
+ background:var(--signal);color:#101521;box-shadow:inset 0 1px #ffffff60;
+}
+.mdl .syswin .system-actions .btn.system-cancel{
+ background:transparent;border:1px solid transparent;color:#d0d8e6;font-weight:500;
+}
+.mdl .syswin .system-actions .btn.system-cancel:focus-visible{
+ outline:1px solid #8fa4be;outline-offset:-3px;
+}
+.system-banner{border-radius:6px;background:linear-gradient(110deg,#19263c,#0c1524);font-family:var(--vr-ui)}
+
+.hub-news-sheet .daily-focus{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#372538,#161e32);border-radius:12px;padding:10px;margin:10px 0 14px}
+.daily-focus small{color:#ffdd9d;font:600 12px system-ui}
+.daily-focus strong{display:block;margin-top:5px;font:600 15px/1.35 system-ui;color:#fff4e0;overflow-wrap:anywhere}
+.daily-focus img,.daily-focus svg{flex:none;object-fit:contain}
+.hub-news-sheet .chk-cell[aria-current]{border-color:#f8ce83;box-shadow:inset 0 0 0 1px #f8ce83;color:#ffe6ae}

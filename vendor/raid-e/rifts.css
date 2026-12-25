@@ -98,3 +98,44 @@
 .monarch-check b{color:#c2cbe0;font-weight:600}
 .monarch-check.passed b{color:#99e5ce}
 .monarch-access .btn{min-height:44px;border-radius:8px;width:100%;margin:15px 0 0;font:600 14px system-ui;letter-spacing:0;text-transform:none}
+
+/* Пейзажи остаются в заголовках, за пределами портретов. */
+.rift-scene,.gates-rift .ch-top{
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ background:#0a1120;text-shadow:0 1px 4px #020819
+}
+.rift-scene:before,.gates-rift .ch-top:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(90deg,#080f20e6,#090e21a6 40%,transparent 77%),url("../../card-assets/img-4/rift_worlds.webp") center var(--rift-y,33.45%)/100% 404% no-repeat
+}
+.rift-scene{display:flex;flex-direction:column;justify-content:center;margin:-18px -15px 10px;padding:10px 15px;min-height:clamp(94px,27vw,132px)}
+.rift-scene .world-tag{color:#e0d8ff;letter-spacing:.06em;max-width:65%}
+.rift-scene .world-tag span{display:block}
+.rift-scene h2{margin:5px 0 0;font-size:clamp(21px,6.5vw,27px)}
+.world-content .rift-rew{margin-top:9px;padding-top:8px;gap:5px}
+.world-content .rift-rew-chip img{width:26px;height:26px}
+.world-content .done .rift-scene:before{filter:saturate(.45)}
+.monarch-access .rift-scene{--rift-y:66.55%;margin:0 0 7px;border-radius:10px;min-height:106px;padding:11px}
+.monarch-access .rift-scene h2{max-width:58%;font-size:22px}
+.gates-rift .ch-top{
+ --rift-y:99.6%;border-radius:12px;display:grid;grid-template-columns:40px 1fr;gap:4px;
+ align-content:center;justify-items:start;min-height:clamp(92px,28vw,136px);padding:8px
+}
+.gates-rift .ch-top .ch-title{max-width:56%;font-size:clamp(19px,5.8vw,25px);color:#fff2e6}
+.gates-rift .ch-top .ch-chip{grid-column:2;margin-left:8px;color:#ffddb5;background:#190f20;border-color:#954b5f;padding:3px 8px}
+@media(prefers-reduced-motion:no-preference){
+ .world-content .rift-card:not(.done) .rift-scene:before{animation:riftStorm 6s ease-in-out infinite}
+ .gates-rift .ch-top:before{animation:monarchGlow 4s ease-in-out infinite alternate}
+}
+@keyframes riftStorm{0%,61%,74%,100%{filter:brightness(1)}66%{filter:brightness(1.36)}}
+@keyframes monarchGlow{from{filter:brightness(.94)}to{filter:brightness(1.16)}}
+
+@media(max-height:810px){
+ .gates-rift .sr-weekly{margin-top:8px;padding:10px}
+ .gates-rift .star-drop{margin:6px 0;padding:6px 0}
+ .gates-rift .star-actions{margin-top:8px}
+ .gates-rift .ch-track{margin:10px 0 7px}
+ .gates-rift .ch-hero{min-height:202px;gap:8px;padding:11px}
+ .gates-rift .ch-in{min-height:118px}
+ .gates-rift .ch-mon{top:13px}
+}

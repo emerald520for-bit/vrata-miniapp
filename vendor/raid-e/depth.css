@@ -6,8 +6,12 @@
 .depth-page .dg-bag-btn{border-radius:7px;padding:7px;background:#172f45;border-color:#325776}
 .depth-page .dg-hud{padding:8px 11px}
 .depth-hero{height:142px;position:relative;overflow:hidden;border-radius:10px;background:#090f1b;margin-bottom:12px}
-.depth-hero img{position:absolute;right:-8%;width:72%;height:100%;object-fit:cover;animation:depthGate 1.1s ease-out}
-.depth-hero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#090f1b 10%,#090f1bea 32%,transparent 85%);padding:12px}
+.depth-hero:before{content:"";position:absolute;inset:0;background:url("../../card-assets/img-4/rift_worlds.webp") center .4%/100% 404% no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ .depth-hero:before{animation:mineLight 5s ease-in-out infinite alternate}
+}
+@keyframes mineLight{from{filter:brightness(.93)}to{filter:brightness(1.12)}}
+.depth-hero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#090f1baa 5%,#090f1b88 32%,transparent 73%);padding:12px}
 .depth-hero strong{font:700 28px/1.06 Georgia,serif;max-width:140px;margin-top:8px}
 .depth-hero small,.depth-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice)}
 .depth-page .dg-grid{border-radius:14px;background:#070d17;border-color:#2c435e;gap:4px;padding:5px;grid-template-columns:repeat(5,minmax(0,1fr));margin:8px auto;width:100%;max-width:440px}

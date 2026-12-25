@@ -54,3 +54,81 @@
 .smith-page .ht-bpill,.smith-page .fg-mode-btn{min-height:34px;border-radius:8px;text-transform:none}
 .smith-page .fg-cat-pills{gap:5px;margin:10px 0}
 .smith-page .ht-bpill{padding:6px 8px}
+
+/* Мастерица появляется только на вкладке Кузни, вне окна камеры. */
+.screen.wh.smith-page{
+ --vr-action:#ffcb8e;--fire:#ffcb8e;--forge-line:#483539;
+ background:linear-gradient(#21151c,#100f17 360px);
+}
+.smith-counter{flex:none;margin-bottom:8px}
+.smith-panorama{
+ position:relative;isolation:isolate;overflow:hidden;margin:0 -13px;
+ height:clamp(136px,44vw,224px);background:radial-gradient(ellipse at 20% 65%,#6a321a,#19121b 78%);
+}
+.smith-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.smith-fallback{position:absolute;right:7%;top:6%;height:85%;width:45%;object-fit:contain}
+.smith-panorama::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(0deg,#100f17,transparent 33%),linear-gradient(35deg,#0f0911 1%,transparent 44%);
+}
+.smith-caption{position:absolute;z-index:1;bottom:6px;left:14px;color:#fff3dc;text-shadow:0 2px 4px #100811}
+.smith-caption small{font:700 10px/1.4 var(--vr-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--fire)}
+.smith-caption h3{font:normal clamp(26px,7.6vw,33px)/1.08 var(--vr-display);margin:1px 0 0;text-transform:none;letter-spacing:-.02em}
+.smith-counter blockquote{
+ margin:10px 0 12px;border-left:2px solid #ee9b54;padding:1px 6px 1px 12px;
+ font:italic 16px/1.3 var(--vr-display);color:#ffdab2;text-wrap:pretty;
+}
+.smith-counter .fg-smith-top{font:500 12px/1.35 var(--vr-ui);color:#d6c7c7;letter-spacing:0;text-transform:none;gap:4px}
+.smith-counter .fg-smith-top b{color:var(--fire)}
+.smith-counter .fg-smith-bar{background:#392a2c;border-radius:3px;height:4px}
+.smith-counter .fg-smith-bar i{background:linear-gradient(90deg,#df6341,#ffda86)}
+.smith-page .ht-tabs{background:#16141e}
+.wh.smith-page .ht-tab.on{background:linear-gradient(transparent,#f5a25211);color:var(--fire);box-shadow:inset 0 -2px #ffaa62}
+.wh.smith-page .ht-tab{min-height:40px}
+.smith-page .fg-mode-bar{margin:0 0 8px}
+.smith-page .fg-mode-btn,.smith-page .ht-bpill{min-height:36px;font:600 12px var(--vr-ui)}
+.smith-page .fg-cat-pills{margin:6px 0 0;gap:5px}
+.smith-page .fg-rcp{border-radius:10px;background:#151721;border-color:#363341}
+.smith-page .fg-rcp.ready{background:linear-gradient(120deg,#34231e,#191722 75%);border-color:#885334}
+.smith-page .fg-rcp-h{gap:8px;overflow-wrap:anywhere}
+.smith-page .fg-rcp-h .btn,.mdl .smith-recipe .btn{
+ color:#27180f;background:linear-gradient(110deg,#ffe1ad,#ffb56c);
+ box-shadow:none;border:none;border-radius:9px;font:700 15px/1.25 var(--vr-ui);text-transform:none;letter-spacing:0;min-height:44px
+}
+.smith-page .fg-rcp-h .btn:disabled{opacity:1!important;background:#272737;color:#c2c0cd}
+.mdl .smith-recipe{background:linear-gradient(150deg,#39241f,#11121d 48%);border-radius:10px}
+.mdl .smith-recipe .item-card-ico{height:96px;width:96px}
+.mdl .smith-recipe .item-card-ico img.bag-art{height:94px;width:94px}
+.mdl .smith-recipe .item-card-name{font:normal 22px/1.12 var(--vr-display);letter-spacing:0;text-transform:none}
+.smith-recipe .smith-hint{font:italic 14px/1.3 var(--vr-display);margin:7px 0;color:#ffd4a6}
+.mdl .smith-recipe .ht-bpill.on{background:#412918;color:#ffcf91;border-color:#d89555}
+.smith-coals{position:absolute;left:3%;top:19%;width:25%;height:51%;pointer-events:none}
+.smith-coals::before{content:"";position:absolute;inset:-15%;background:radial-gradient(ellipse,#fff39578,#ff7f1733 42%,transparent 72%)}
+@media(prefers-reduced-motion:no-preference){
+ .smith-coals::before{animation:forgeFlicker 1.8s ease-in-out infinite alternate}
+ .smith-coals i{position:absolute;bottom:10%;left:28%;width:2px;height:4px;border-radius:50%;background:#fff8a3;box-shadow:0 0 5px 1px #ff7929;animation:forgeCinder 2.4s ease-out infinite}
+ .smith-coals i:nth-child(2){left:44%;animation-delay:-1.1s}
+ .smith-coals i:nth-child(3){left:83%;animation-delay:-1.9s}
+ .smith-coals i:nth-child(4){left:13%;animation-delay:-.6s}
+ .smith-coals i:nth-child(5){left:67%;animation-delay:-1.5s}
+ @keyframes forgeFlicker{0%,47%{opacity:.32;transform:scale(.87)}30%,78%{opacity:.85;transform:scale(1.06)}100%{opacity:.6;transform:scale(.94)}}
+ @keyframes forgeCinder{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(15px,-90px) rotate(36deg)}}
+}
+@media(max-height:680px){
+ .smith-panorama{height:128px}
+ .smith-counter blockquote{font-size:15px;margin:7px 0}
+ .mdl .smith-recipe .item-card-ico,.mdl .smith-recipe .item-card-ico img.bag-art{height:72px;width:72px}
+}
+
+.mdl .smith-recipe .ht-bpill{letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+.mdl .smith-recipe .fg-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:350px),(max-height:680px){
+ .mdl .item-card.smith-recipe{padding:10px;scrollbar-width:thin}
+ .mdl .smith-recipe .item-card-name{font-size:18px;line-height:1.1}
+ .mdl .smith-recipe .ht-bpill{font-size:11px;padding:9px 0}
+ .mdl .smith-recipe .fg-live-seal{font-size:12px!important;padding:6px 2px!important}
+ .mdl .smith-recipe .fg-tier{padding:4px 1px}
+ .mdl .smith-recipe .item-card-ico,.mdl .smith-recipe .item-card-ico img.bag-art{width:60px;height:60px;margin-bottom:2px}
+ .mdl .smith-recipe .smith-hint{margin:4px 0}
+ .smith-page .fg-cat-pills .ht-bpill{font-size:11px;padding:5px}
+}

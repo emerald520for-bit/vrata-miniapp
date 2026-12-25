@@ -151,3 +151,28 @@
  .arena-hall .bottom{margin-top:5px}
  .arena-hall .ae-limits,.arena-hall .ae-odds{margin-top:3px}
 }
+
+/* Зал до боя */
+.arena-hall .ae-tier{
+ background:linear-gradient(90deg,#090e1ceb 0%,#090e1cbe 36%,transparent 69%),#101728 url("../../card-assets/img-4/guild_worlds.webp") center .4%/100% 404% no-repeat;
+ min-height:clamp(94px,29vw,132px);border-radius:12px;gap:6px;padding:5px 7px;text-shadow:0 1px 4px #020512;position:relative
+}
+.arena-hall .ae-tier .md,.arena-hall .ae-tier .md img{width:clamp(40px,13vw,60px);height:clamp(40px,13vw,60px)}
+.arena-hall .ae-tier .ae-tk{letter-spacing:.05em;font-size:10px;color:#ffe2bb}
+.arena-hall .ae-tier .ae-tn{font-size:20px}
+@media(max-height:700px){
+ .arena-hall .ae-tier{min-height:68px;padding-block:1px}
+ .arena-hall .ae-tier>div:last-child{display:block}
+ .arena-hall .ae-tier :is(.ae-tn,.ae-elo){font-size:16px;line-height:1.1;margin:2px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .arena-hall .ae-tier:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 72% 50%,#fff8cf,transparent 9%);animation:arena-sparks 4s ease-in-out infinite}
+}
+@keyframes arena-sparks{0%,45%,70%,100%{opacity:.08}54%{opacity:.85}61%{opacity:.2}}
+
+@media(max-height:700px){
+ .arena-hall .ae-odds,.arena-hall .ae-odds span{padding-block:0}
+ .arena-hall .ae-tri{padding-block:2px}
+ .arena-hall .ae-tier{min-height:64px}
+ .arena-hall .ae-opp{padding-block:2px}
+}

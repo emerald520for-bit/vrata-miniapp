@@ -52,3 +52,26 @@
 .guild-hall .gd-card-top span.gd-bn:empty{display:none}
 .guild-hall .gd-card-top .gd-nm{min-width:0}
 .guild-hall .gd-card-top img{flex:none}
+
+.guild-hall .gd-hero:is(.gh-fort,.gh-welcome){
+ --sky:clamp(94px,30vw,150px);position:relative;padding-top:var(--sky);overflow:hidden;background:#121a2b
+}
+.guild-hall :is(.gh-fort,.gh-welcome):before{
+ content:"";position:absolute;inset:0 0 auto;height:var(--sky);pointer-events:none;
+ background:linear-gradient(transparent 72%,#121a2b),url("../../card-assets/img-4/guild_worlds.webp") center 33.45%/100% 404% no-repeat
+}
+.guild-hall .gh-fort .gd-crest-lg{
+ position:absolute;left:16.5%;top:calc(var(--sky)*.39);transform:translate(-50%,-50%);
+ width:44px;height:44px;background:none;border:0;box-shadow:none;display:grid;place-items:center;padding:0
+}
+.guild-hall .gh-fort .gd-crest-lg img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 48%,transparent 74%)}
+.guild-hall .gh-fort .gd-crest-lg.tap:hover{filter:brightness(1.35)}
+.guild-hall .gh-call{margin-top:8px;font:13px/1.35 system-ui;color:#ced8ea}
+.guild-hall .gh-call b{color:#f8ce84;font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin-right:4px}
+.guild-hall .war:has(.war-vs){overflow:hidden;background:#10192b}
+.guild-hall .war:has(.war-vs) .war-head{
+ margin:-14px -13px 6px;padding:0 13px 5px;min-height:clamp(78px,24vw,115px);align-items:end;
+ background:linear-gradient(transparent 34%,#10192b 99%),url("../../card-assets/img-4/guild_worlds.webp") center 66.55%/100% 404% no-repeat
+}
+.guild-hall .war-head .war-tag{color:#ffcea1;letter-spacing:.12em}
+.guild-hall .war-head .war-elo{color:#fff}
